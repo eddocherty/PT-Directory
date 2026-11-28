@@ -152,3 +152,14 @@ a.chip:hover, a.chip-ink:hover { @apply text-accent; }
 @keyframes dot-pulse { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.6); } }
 /* Paid profiles: the "On this page" runner only jogs while the visitor scrolls */
 .runner-rest .runner-a, .runner-rest .runner-b { animation-play-state: paused; }
+
+/* Legal pages (privacy, shop terms, profile terms): plain links underlined, simple ruled lists */
+.legal a { text-decoration: underline; text-underline-offset: 2px; }
+.legal a:hover { color: var(--accent); }
+.legal ul { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.legal ul > li { border-bottom: 1px solid var(--line); padding: 0.5rem 0 0.5rem 1.1rem; position: relative; }
+.legal ul > li::before { content: "/"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.legal h3 { font-weight: 700; margin-top: 1.25rem; }
+.legal table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.legal th, .legal td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 0.5rem 0.75rem 0.5rem 0; }
+.legal th { font-weight: 700; border-bottom-color: var(--ink); }

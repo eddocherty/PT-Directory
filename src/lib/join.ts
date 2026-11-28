@@ -19,7 +19,9 @@ export async function startCheckout(req: Request, trainer: { id: string; slug: s
       client_reference_id: trainer?.id,
       allow_promotion_codes: false,
       custom_text: {
-        submit: { message: trainer ? `£10 a month for ${trainer.name}’s LocalPT profile. Cancel any time.` : "£10 a month for your LocalPT profile. Cancel any time." },
+        submit: {
+          message: `${trainer ? `£10 a month for ${trainer.name}’s LocalPT profile` : "£10 a month for your LocalPT profile"}. Cancel any time. By subscribing you agree to our [profile terms](${origin}/profile-terms).`,
+        },
       },
       success_url: `${origin}/join/thanks?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: trainer ? `${origin}/trainers/${trainer.slug}` : origin,

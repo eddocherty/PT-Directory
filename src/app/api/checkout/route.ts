@@ -45,7 +45,8 @@ export async function POST(req: Request) {
       invoice_creation: {
         enabled: true,
         invoice_data: {
-          description: `Thanks for buying ${product.name} from ${SITE_NAME}. Download your PDF here: ${downloadUrl}`,
+          // The Consumer Contracts Regulations need the cancellation waiver confirmed on a durable medium: this receipt.
+          description: `Thanks for buying ${product.name} from ${SITE_NAME}. Download your PDF here: ${downloadUrl} . You asked for your download straight away and agreed that you lose your 14-day right to cancel once it is available. Your rights if the plan is faulty are not affected. Shop terms: ${origin}/shop/terms`,
           metadata: { product: product.slug, order },
         },
       },
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
       billing_address_collection: "required",
       allow_promotion_codes: true,
       custom_text: {
-        submit: { message: "UK customers only. Your PDF download starts straight after payment, and we email you a link." },
+        submit: { message: `UK customers only. Your PDF download starts straight after payment, and we email you a link. See our [shop terms](${origin}/shop/terms).` },
       },
       success_url: `${origin}/shop/thanks?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/shop/${product.slug}`,
