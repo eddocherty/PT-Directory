@@ -56,7 +56,7 @@ export default async function JoinThanks({ searchParams }: { searchParams: Promi
         Can’t wait? Email <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with
         whatever you have to hand.
       </p>
-      <p className="mt-4 text-sm text-muted">Stripe has emailed you a receipt. It’s £10 a month and you can cancel any time.</p>
+      <p className="mt-4 text-sm text-muted">Stripe has emailed you a receipt. It’s £10 a month and you can cancel any time. See the <Link href="/profile-terms" className="underline">profile terms</Link>.</p>
       {trainer && <Link href={`/trainers/${trainer.slug}`} className="btn mt-8">See your page</Link>}
     </div>
   );

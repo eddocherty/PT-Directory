@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import localFont from "next/font/local";
+import { LEGAL } from "@/lib/legal";
 import { INDEXABLE, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 import { Logo } from "@/components/Logo";
 import { FROM_PRICE } from "@/lib/products";
@@ -77,10 +78,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/remove" className="text-paper/70 hover:text-paper">Remove or correct a listing</Link>
               <Link href="/privacy" className="text-paper/70 hover:text-paper">Privacy</Link>
               <Link href="/shop/terms" className="text-paper/70 hover:text-paper">Shop terms</Link>
+              <Link href="/profile-terms" className="text-paper/70 hover:text-paper">Profile terms</Link>
             </div>
           </div>
           <p className="border-t border-paper/10 px-4 py-4 text-center text-xs text-paper/70">
-            © {new Date().getFullYear()} {SITE_NAME}
+            © {new Date().getFullYear()} {SITE_NAME}, a trading name of {LEGAL.entity}
           </p>
         </footer>
         <Tracker />
