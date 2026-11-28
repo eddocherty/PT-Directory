@@ -6,7 +6,6 @@ import { Logo } from "@/components/Logo";
 import { FROM_PRICE } from "@/lib/products";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { Tracker } from "@/components/Tracker";
-import { ShortlistNavLink } from "@/components/Saved";
 import "./globals.css";
 
 // Fonts are bundled with the site (src/fonts) rather than fetched from Google at build time.
@@ -46,7 +45,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/specialisms" className="-my-3 hidden py-3 text-muted hover:text-ink md:inline">Specialisms</Link>
               <Link href="/articles" className="-my-3 hidden py-3 text-muted hover:text-ink min-[350px]:inline">Articles</Link>
               <Link href="/shop" className="-my-3 py-3 text-muted hover:text-ink">Plans <span className="ml-1 hidden text-xs font-semibold text-accent sm:inline">from {FROM_PRICE}</span></Link>
-              <ShortlistNavLink />
               <Link href="/trainers" className="btn whitespace-nowrap py-1 text-sm">
                 <span className="sm:hidden">Search</span>
                 <span className="hidden sm:inline">Find a trainer</span>
@@ -60,7 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div>
               <Logo light />
               <p className="mt-3 max-w-sm text-sm text-paper/60">
-                {TAGLINE} A UK personal trainer directory of self-employed PTs, Pilates instructors and small studios. No big gym chains.
+                {TAGLINE} A UK personal trainer directory of self-employed PTs, Pilates instructors and small studios, here to help independent trainers get found.
               </p>
             </div>
             <div className="flex flex-col gap-2 text-sm">
@@ -73,7 +71,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/articles" className="text-paper/70 hover:text-paper">Articles</Link>
               <Link href="/match" className="text-paper/70 hover:text-paper">Find your training match</Link>
               <Link href="/tools" className="text-paper/70 hover:text-paper">Free tools</Link>
-              <Link href="/shortlist" className="text-paper/70 hover:text-paper">Your shortlist</Link>
             </div>
             <div className="flex flex-col gap-2 text-sm">
               <p className="eyebrow text-paper/50">Your data</p>

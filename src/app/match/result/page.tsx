@@ -101,7 +101,6 @@ export default async function MatchResult({ searchParams }: Props) {
         <section className="mx-auto max-w-7xl px-4 py-12">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <h2 className="display text-3xl sm:text-4xl">Start with these</h2>
-            <p className="text-sm text-muted">Tap the heart to save any to your shortlist.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {trainers.slice(0, 6).map((t) => <TrainerCard key={t.id} t={t} />)}

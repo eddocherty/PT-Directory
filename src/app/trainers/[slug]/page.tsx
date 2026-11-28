@@ -9,7 +9,6 @@ import { ReviewForm } from "@/components/ReviewForm";
 import { ShopProfileCard } from "@/components/ShopPromo";
 import { Stars } from "@/components/Stars";
 import { Avatar } from "@/components/Avatar";
-import { HeartButton, RecentlyViewed, RememberViewed } from "@/components/Saved";
 import { ArticleCard } from "@/components/NextUp";
 import { articlesForTopics } from "@/lib/articles";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
@@ -146,7 +145,6 @@ export default async function TrainerPage({ params }: Props) {
     wa && { label: "WhatsApp", href: `https://wa.me/${wa}`, track: "whatsapp" },
   ].filter(Boolean) as { label: string; href: string; track: string }[];
 
-  const saved = { slug: t.slug, name: t.name, city: t.city, styles: t.styles, goals: t.goals };
   const reading = articlesForTopics([...t.styles, ...t.goals, ...(t.home_visits ? ["home-visits"] : []), ...(t.online ? ["online"] : [])], 2);
 
   const crumbs = [
@@ -163,18 +161,17 @@ export default async function TrainerPage({ params }: Props) {
   if (paid) {
     return (
       <>
-        {t.status !== "published" ? (
+        {t.status !== "published" && (
           <p className="sticky top-0 z-40 bg-ink px-4 py-2 text-center text-sm font-semibold text-paper">
             Hidden listing: only you can see this, because you’re logged in to admin.{" "}
             <Link href={`/admin/paid/${t.slug}`} className="underline">Edit this page</Link>
           </p>
-        ) : <RememberViewed t={saved} />}
+        )}
         <PaidLayout
           t={t}
           paid={paid}
           town={town}
           first={first}
-          saved={saved}
           crumbs={crumbs}
           nameClass={nameSize(t.name)}
           sinceYear={t.years_experience != null ? EXPERIENCE_BASE_YEAR - t.years_experience : null}
@@ -190,7 +187,6 @@ export default async function TrainerPage({ params }: Props) {
             </section>
           }
         />
-        <RecentlyViewed exclude={t.slug} title="Trainers you looked at" />
         <JsonLd data={businessData(t)} />
         <div className="sticky bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
           {first !== t.name && <span className="min-w-0 truncate text-sm font-semibold">{t.name}</span>}
@@ -202,12 +198,12 @@ export default async function TrainerPage({ params }: Props) {
 
   return (
     <>
-      {t.status !== "published" ? (
+      {t.status !== "published" && (
         <p className="sticky top-0 z-40 bg-ink px-4 py-2 text-center text-sm font-semibold text-paper">
           Hidden listing: only you can see this, because you’re logged in to admin.{" "}
           <Link href={`/admin/paid/${t.slug}`} className="underline">Edit this page</Link>
         </p>
-      ) : <RememberViewed t={saved} />}
+      )}
       {/* Hero */}
       <section className="bg-soft text-ink">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)] md:items-end md:py-14">
@@ -243,7 +239,6 @@ export default async function TrainerPage({ params }: Props) {
             </div>
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
               <a href="#contact" data-track="contact_button" className="btn">Contact {first}</a>
-              <HeartButton t={saved} variant="pill" />
             </div>
           </div>
         </div>
@@ -414,7 +409,6 @@ export default async function TrainerPage({ params }: Props) {
           </div>
         </div>
       </section>
-      <RecentlyViewed exclude={t.slug} title="Trainers you looked at" />
       <JsonLd data={businessData(t)} />
 
       {/* Mobile sticky contact bar */}

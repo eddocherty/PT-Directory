@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { isMyDevice, requireAdmin } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/admin-db";
-import { loadDashboard, loadInbox, loadLeads, loadTrainers, OUTREACH_STATUSES, type Dashboard, type TrafficView } from "@/lib/admin-data";
-import { logoutAction, pingIndexNowAction, setMyDeviceAction, setRequestStatus } from "./actions";
+import { loadDashboard, loadInbox, loadLeads, loadReviews, loadTrainers, OUTREACH_STATUSES, type Dashboard, type TrafficView } from "@/lib/admin-data";
+import { logoutAction, pingIndexNowAction, setMyDeviceAction, setRequestStatus, setReviewStatus } from "./actions";
+import { Stars } from "@/components/Stars";
+import type { AdminReview } from "@/lib/admin-data";
 import { MineFlag } from "@/components/admin/MineFlag";
 import { DailyChart } from "@/components/admin/DailyChart";
 import { TrainerTable } from "@/components/admin/TrainerTable";
@@ -20,6 +22,7 @@ const TABS = [
   { id: "trainers", label: "Trainers (client list)" },
   { id: "leads", label: "Outreach pipeline" },
   { id: "inbox", label: "Requests & enquiries" },
+  { id: "reviews", label: "Reviews" },
   { id: "paid", label: "Paid profiles" },
 ] as const;
 const RANGES = [7, 30, 90, 365];
@@ -152,6 +155,35 @@ async function Body({ tab, days, view, href }: { tab: string; days: number; view
     );
   }
 
+  if (tab === "reviews") {
+    const { pending, decided } = await loadReviews();
+    return (
+      <section className="mt-6 grid gap-6">
+        <div className="rounded-3xl bg-paper p-6">
+          <h2 className="display text-2xl">Reviews waiting for you {pending.length > 0 && <span className="text-accent">({pending.length})</span>}</h2>
+          <p className="mt-1 text-xs text-muted">
+            Nothing a visitor writes goes live until you approve it here. You also get an email for each new one. Check it reads like a real client
+            (no abuse, adverts or personal details) before you approve. Reviews on paid pages that you add yourself in Paid profiles don’t come through here.
+          </p>
+          {pending.length === 0 ? <p className="mt-4 text-sm text-muted">Nothing to check right now.</p> : (
+            <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
+              {pending.map((r) => <ReviewRow key={r.id} r={r} />)}
+            </ul>
+          )}
+        </div>
+        <div className="rounded-3xl bg-paper p-6">
+          <h2 className="display text-2xl">Already decided</h2>
+          <p className="mt-1 text-xs text-muted">The latest 100. Changed your mind? Take an approved review down, or approve one you rejected.</p>
+          {decided.length === 0 ? <p className="mt-4 text-sm text-muted">None yet.</p> : (
+            <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
+              {decided.map((r) => <ReviewRow key={r.id} r={r} />)}
+            </ul>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   if (tab === "inbox") {
     const { requests, enquiries, pendingReviews, signups } = await loadInbox();
     const optedIn = signups.filter((x) => x.marketing_ok && !x.unsubscribed_at);
@@ -184,7 +216,9 @@ async function Body({ tab, days, view, href }: { tab: string; days: number; view
         </div>
         <div className="rounded-3xl bg-paper p-6">
           <h2 className="display text-2xl">Enquiries sent through the site</h2>
-          <p className="mt-1 text-xs text-muted">{pendingReviews} review{pendingReviews === 1 ? "" : "s"} waiting for moderation in Supabase.</p>
+          <p className="mt-1 text-xs text-muted">
+            {pendingReviews} review{pendingReviews === 1 ? "" : "s"} waiting for you in <Link href={href({ tab: "reviews" })} className="underline">Reviews</Link>.
+          </p>
           {enquiries.length === 0 ? <p className="mt-4 text-sm text-muted">None yet.</p> : (
             <ul className="mt-4 divide-y divide-line text-sm">
               {enquiries.map((e) => (
@@ -482,5 +516,37 @@ async function PaidTab() {
         </div>
       )}
     </section>
+  );
+}
+
+/** One visitor review as a timetable row: who and what on the left, the decision on the right. */
+function ReviewRow({ r }: { r: AdminReview }) {
+  const act = (status: AdminReview["status"], label: string, cls = "btn-ghost") => (
+    <form action={setReviewStatus.bind(null, r.id, status)}>
+      <button className={`${cls} no-arrow py-1 text-xs`}>{label}</button>
+    </form>
+  );
+  return (
+    <li className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Stars value={r.rating} />
+          <span className="font-semibold">
+            {r.trainers ? <Link className="underline" href={`/trainers/${r.trainers.slug}`} target="_blank">{r.trainers.name}</Link> : "Unknown trainer"}
+          </span>
+          {r.status !== "pending" && <span className="text-xs font-semibold uppercase tracking-wider text-muted">{r.status === "published" ? "Live" : "Rejected"}</span>}
+        </p>
+        {r.body ? <p className="mt-2 whitespace-pre-line">{r.body}</p> : <p className="mt-2 italic text-muted">Stars only, no comment.</p>}
+        <p className="mt-2 text-xs text-muted">
+          {r.author_name}{r.author_email && <> · <a className="underline" href={`mailto:${r.author_email}`}>{r.author_email}</a></>} · {new Date(r.created_at).toLocaleDateString("en-GB")}
+        </p>
+      </div>
+      <div className="flex gap-6 sm:justify-end">
+        {r.status !== "published" && act("published", "Approve", "btn")}
+        {r.status === "published" && act("rejected", "Take down")}
+        {r.status === "pending" && act("rejected", "Reject")}
+        {r.status === "rejected" && act("pending", "Move back to waiting")}
+      </div>
+    </li>
   );
 }

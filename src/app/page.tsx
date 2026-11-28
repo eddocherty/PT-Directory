@@ -15,7 +15,6 @@ import { allTownStats, ukCounts } from "@/lib/stats";
 import { topicBySlug } from "@/lib/topics";
 import type { Metadata } from "next";
 import { FactStrip } from "@/components/Facts";
-import { RecentlyViewed } from "@/components/Saved";
 import { buildFacts } from "@/lib/facts";
 import { TOOLS } from "@/lib/tools";
 
@@ -110,7 +109,6 @@ export default async function Home() {
       </section>
 
       <FactStrip facts={facts} />
-      <RecentlyViewed />
 
       {/* Styles */}
       <section className="mx-auto max-w-7xl px-4 py-16">

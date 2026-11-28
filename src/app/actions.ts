@@ -48,7 +48,13 @@ export async function submitReviewAction(_prev: RequestState, form: FormData): P
   if (!(rating >= 1 && rating <= 5)) return { error: "Pick a star rating." };
   if (!author_name) return { error: "Please add your name." };
   if (!EMAIL.test(author_email)) return { error: "Please enter a valid email address. We won’t show it." };
-  return submitReview({ slug: str(form, "slug", 200), author_name, author_email, rating, body: str(form, "body") });
+  const review = { slug: str(form, "slug", 200), author_name, author_email, rating, body: str(form, "body") };
+  const r = await submitReview(review);
+  if (r.ok) {
+    const { notifyEd } = await import("@/lib/notify");
+    await notifyEd.newReview(review);
+  }
+  return r;
 }
 
 export type SampleState = { ok?: boolean; error?: string; slug?: string };

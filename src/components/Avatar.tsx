@@ -1,5 +1,5 @@
 // Trainer image, or (for real listings, which have no photos) an initials card.
-// Shared by server components and the client-side shortlist.
+// Shared by server components and client components.
 export function initials(name: string) {
   const words = name.replace(/[^\p{L}\s'-]/gu, " ").split(/\s+/).filter((w) => w && !/^the$/i.test(w));
   return words.map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "PT";

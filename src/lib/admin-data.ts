@@ -126,6 +126,19 @@ export async function loadLeads(): Promise<Lead[]> {
 export type ListingRequest = { id: string; kind: string; requester_name: string | null; requester_email: string; message: string | null; status: string; created_at: string; trainers: { name: string; slug: string } | null };
 export type Enquiry = { id: string; name: string; email: string; goal: string | null; message: string | null; created_at: string; trainers: { name: string; slug: string } | null };
 
+export type AdminReview = { id: string; author_name: string; author_email: string | null; rating: number; body: string | null; status: "pending" | "published" | "rejected"; created_at: string; trainers: { name: string; slug: string } | null };
+
+/** Visitor reviews for /admin > Reviews: everything waiting, plus the latest 100 already decided. */
+export async function loadReviews(): Promise<{ pending: AdminReview[]; decided: AdminReview[] }> {
+  const db = getAdminDb()!;
+  const cols = "id, author_name, author_email, rating, body, status, created_at, trainers(name, slug)";
+  const [p, d] = await Promise.all([
+    db.from("reviews").select(cols).eq("status", "pending").order("created_at", { ascending: true }).limit(500),
+    db.from("reviews").select(cols).neq("status", "pending").order("created_at", { ascending: false }).limit(100),
+  ]);
+  return { pending: (p.data ?? []) as unknown as AdminReview[], decided: (d.data ?? []) as unknown as AdminReview[] };
+}
+
 export type Signup = { id: string; email: string; plan_slug: string; marketing_ok: boolean; created_at: string; unsubscribed_at: string | null };
 
 export async function loadInbox(): Promise<{ requests: ListingRequest[]; enquiries: Enquiry[]; pendingReviews: number; signups: Signup[] }> {

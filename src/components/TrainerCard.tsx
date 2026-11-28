@@ -4,7 +4,6 @@ import { Arrow } from "./Arrow";
 import { StarIcon } from "./Stars";
 import { FITNESS_GOALS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
 import { Avatar } from "./Avatar";
-import { HeartButton } from "./Saved";
 
 export { Avatar, initials } from "./Avatar";
 
@@ -17,7 +16,6 @@ export function milesAway(d: number) {
 export function TrainerCard({ t }: { t: TrainerSummary }) {
   const specialisms = [...t.styles.map((s) => nameFor(TRAINING_STYLES, s)), ...t.goals.map((g) => nameFor(FITNESS_GOALS, g))];
   return (
-    <div className="group/card relative h-full">
     <Link href={`/trainers/${t.slug}`} className="group flex h-full flex-col overflow-hidden border border-line bg-paper transition hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-[4/5] overflow-hidden">
         <Avatar t={t} className="h-full w-full transition duration-500 group-hover:scale-105" />
@@ -55,10 +53,5 @@ export function TrainerCard({ t }: { t: TrainerSummary }) {
         </div>
       </div>
     </Link>
-    <HeartButton
-      t={{ slug: t.slug, name: t.name, city: t.city, styles: t.styles, goals: t.goals }}
-      className="absolute right-2 top-2 z-10 transition group-hover/card:-translate-y-1 sm:right-3 sm:top-3"
-    />
-    </div>
   );
 }
