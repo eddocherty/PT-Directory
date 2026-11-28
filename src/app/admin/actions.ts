@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, MINE_COOKIE, adminConfigured, makeMineValue, mineCookieOptions, checkCredentials, checkPassword, hashPassword, makeSessionValue, requireAdmin, sessionCookieOptions } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/admin-db";
@@ -77,6 +78,16 @@ export async function saveLeadOutreach(leadId: number, u: OutreachUpdate): Promi
 export async function setRequestStatus(id: string, status: "open" | "done" | "rejected"): Promise<void> {
   await requireAdmin();
   await getAdminDb()?.from("listing_requests").update({ status }).eq("id", id);
+}
+
+/** Approve (publish) or reject a visitor review. Only published reviews ever show on the site. */
+export async function setReviewStatus(id: string, status: "pending" | "published" | "rejected"): Promise<void> {
+  await requireAdmin();
+  const db = getAdminDb();
+  const { data } = (await db?.from("reviews").update({ status }).eq("id", id).select("trainers(slug)").maybeSingle()) ?? { data: null };
+  const slug = (data as { trainers: { slug: string } | null } | null)?.trainers?.slug;
+  if (slug) revalidatePath(`/trainers/${slug}`);
+  revalidatePath("/admin");
 }
 
 export type PasswordState = { ok?: boolean; error?: string };

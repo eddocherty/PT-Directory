@@ -24,6 +24,17 @@ function who(sub: Stripe.Subscription) {
 }
 
 export const notifyEd = {
+  /** A visitor left a review. It stays hidden until ed approves it in /admin > Reviews. */
+  async newReview(r: { slug: string; author_name: string; author_email: string; rating: number; body?: string }) {
+    const { data } = await (getAdminDb()?.from("trainers").select("name").eq("slug", r.slug).maybeSingle() ?? Promise.resolve({ data: null }));
+    const name = (data as { name: string } | null)?.name ?? r.slug;
+    await send(`New review to check: ${name} (${r.rating}/5)`, [
+      `${r.author_name} (${r.author_email}) left a ${r.rating}-star review for ${name}.`,
+      r.body ? `\n"${r.body}"\n` : "No written comment.",
+      `It isn't on the site yet. Approve or reject it here: https://${BRAND.domain}/admin?tab=reviews`,
+      `Listing: https://${BRAND.domain}/trainers/${r.slug}`,
+    ]);
+  },
   async newSubscriber(sub: Stripe.Subscription, trainerId: string | null) {
     const t = await trainerName(trainerId);
     await send(`New £10 subscriber: ${t?.name ?? who(sub)}`, [

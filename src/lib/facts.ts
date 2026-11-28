@@ -26,7 +26,7 @@ export function buildFacts(uk: Uk, stats: Record<string, TownStats>): Fact[] {
 
   facts.push({
     big: String(uk.total),
-    text: `independent trainers, Pilates instructors and small studios listed, across ${towns.length} UK towns and cities. No big gym chains.`,
+    text: `independent trainers, Pilates instructors and small studios listed, across ${towns.length} UK towns and cities, each one running their own business.`,
     href: "/locations",
     cta: "Find yours",
   });

@@ -161,7 +161,7 @@ const ALL_ARTICLES: Article[] = [
         heading: "Private trainer and gym PT",
         body: [
           "A private trainer or private PT is usually self-employed. They might rent space in a gym, run their own small studio, train people outdoors or come to your home. You book and pay them directly.",
-          "Big gyms also employ or host trainers, and you normally need a membership there to train with them. We list independent trainers and small studios rather than big gym chains, so the trainers you find here run their own diaries and set their own way of working.",
+          "Many gyms also employ trainers, and you usually need a membership there to train with them. LocalPT is built for independent trainers and small studios, so the trainers you find here run their own diaries and set their own way of working.",
         ],
       },
       {

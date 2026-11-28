@@ -6,7 +6,6 @@ import { Avatar } from "@/components/Avatar";
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { ReviewForm } from "@/components/ReviewForm";
-import { HeartButton } from "@/components/Saved";
 import { Stars } from "@/components/Stars";
 import { MapHover } from "@/components/MapHover";
 import { UK_H, UK_OUTLINE, UK_W, ukX, ukY } from "@/components/UkTownMap";
@@ -16,7 +15,6 @@ import { videoEmbed } from "@/lib/paid";
 import type { City } from "@/lib/taxonomy";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
 import type { Trainer } from "@/lib/trainers";
-import type { SavedTrainer } from "@/lib/saved";
 import { CountUp, Reveal, SectionIndex } from "./motion";
 
 const ukDate = (d: string | null, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) =>
@@ -36,7 +34,6 @@ type Props = {
   paid: PaidProfile;
   town: City | undefined;
   first: string;
-  saved: SavedTrainer;
   crumbs: Crumb[];
   nameClass: string;
   sinceYear: number | null;
@@ -95,7 +92,7 @@ async function AreaLayer({ town }: { town: City }) {
   );
 }
 
-function Hero({ t, paid, town, first, saved, crumbs, nameClass }: Props) {
+function Hero({ t, paid, town, first, crumbs, nameClass }: Props) {
   const where = [t.city, t.region && t.region !== t.city ? t.region : null].filter(Boolean).join(", ");
   const photo = paid.gallery[0] ?? null;
   const taking = paid.taking_clients ? TAKING[paid.taking_clients] : null;
@@ -190,7 +187,6 @@ function Hero({ t, paid, town, first, saved, crumbs, nameClass }: Props) {
           </div>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <a href="#contact" data-track="contact_button" className="btn">Contact {first}</a>
-            <HeartButton t={saved} variant="pill" />
           </div>
         </div>
       </div>

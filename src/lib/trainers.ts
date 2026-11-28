@@ -250,6 +250,8 @@ export async function submitReview(r: {
   if (!id) return { ok: false, error: "We couldn’t find that trainer." };
   const { error } = await db.from("reviews").insert({
     trainer_id: id, author_name: r.author_name, author_email: r.author_email, rating: r.rating, body: r.body || null,
+    // Every review waits for ed to approve it in /admin > Reviews (the database only accepts "pending" here anyway).
+    status: "pending",
   });
   return error ? { ok: false, error: error.message } : { ok: true };
 }

@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     const moved = [
       { source: "/guides", destination: "/articles", permanent: true },
       { source: "/guides/:slug", destination: "/articles/:slug", permanent: true },
+      // The shortlist (saved trainers) was removed on 28 Nov 2026: visitors have no accounts.
+      { source: "/shortlist", destination: "/trainers", permanent: true },
     ];
     if (!customDomainLive) return moved;
     return [...moved, ...BRAND.oldHosts.map((host) => ({
