@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { getSupabase } from "./supabase";
+import { PROFILE_TAG, PROFILE_TTL } from "./profile-cache";
 
 export type TrainerSummary = {
   id: string;
@@ -97,6 +98,16 @@ export async function searchTrainers(f: SearchFilters, limit = PAGE_SIZE): Promi
  * look at hidden listings (such as the demo paid profile) exactly as visitors would see them.
  */
 export async function getTrainer(slug: string, includeHidden = false): Promise<Trainer | null> {
+  return includeHidden ? loadTrainer(slug, true) : cachedTrainer(slug);
+}
+
+/** Visitors' copy of a profile, cached for a few minutes (see profile-cache.ts). */
+const cachedTrainer = unstable_cache((slug: string) => loadTrainer(slug, false), ["trainer-profile-v1"], {
+  revalidate: PROFILE_TTL,
+  tags: [PROFILE_TAG],
+});
+
+async function loadTrainer(slug: string, includeHidden: boolean): Promise<Trainer | null> {
   let db = getSupabase();
   if (includeHidden) {
     const { getAdminDb } = await import("./admin-db");

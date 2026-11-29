@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { refreshProfiles } from "@/lib/profile-cache";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, MINE_COOKIE, adminConfigured, makeMineValue, mineCookieOptions, checkCredentials, checkPassword, hashPassword, makeSessionValue, requireAdmin, sessionCookieOptions } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/admin-db";
@@ -87,6 +88,7 @@ export async function setReviewStatus(id: string, status: "pending" | "published
   const { data } = (await db?.from("reviews").update({ status }).eq("id", id).select("trainers(slug)").maybeSingle()) ?? { data: null };
   const slug = (data as { trainers: { slug: string } | null } | null)?.trainers?.slug;
   if (slug) revalidatePath(`/trainers/${slug}`);
+  refreshProfiles();
   revalidatePath("/admin");
 }
 

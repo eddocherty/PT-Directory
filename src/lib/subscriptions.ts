@@ -2,6 +2,7 @@ import "server-only";
 import type Stripe from "stripe";
 import { getAdminDb } from "./admin-db";
 import { PAID_STATUSES } from "./stripe";
+import { refreshProfiles } from "./profile-cache";
 
 /**
  * Copies one Stripe subscription into our database and switches the trainer's profile on or off.
@@ -64,5 +65,6 @@ export async function refreshPaidFlag(trainerId: string, manual?: boolean): Prom
     paid_since: paid ? (t.paid_since ?? new Date().toISOString()) : null,
     image_url: photo,
   }).eq("id", trainerId);
+  refreshProfiles();
   return paid;
 }

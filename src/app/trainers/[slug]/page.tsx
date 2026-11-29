@@ -17,7 +17,7 @@ import { allTownStats, countySlug, townFor } from "@/lib/stats";
 import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch, getTrainer, isThin, type Trainer } from "@/lib/trainers";
 import { CITIES } from "@/lib/taxonomy";
-import { getPaidProfile } from "@/lib/paid";
+import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
 import { isAdmin } from "@/lib/admin-auth";
 import { PaidLayout } from "@/components/paid/PaidLayout";
 
@@ -102,7 +102,8 @@ function H2({ children }: { children: React.ReactNode }) {
 }
 
 export default async function TrainerPage({ params }: Props) {
-  const t = await getTrainer((await params).slug, await isAdmin());
+  const admin = await isAdmin();
+  const t = await getTrainer((await params).slug, admin);
   if (!t) {
     // A removed listing: send old links to its town page rather than an error. Slugs end with the town, e.g. "-leeds".
     const slug = (await params).slug;
@@ -112,7 +113,7 @@ export default async function TrainerPage({ params }: Props) {
   }
   const town = townFor(t.city);
   // Paying trainers (£10 a month) get the extras ed has added. Free listings never change.
-  const paid = t.is_paid ? await getPaidProfile(t.id) : null;
+  const paid = t.is_paid ? await (admin ? getPaidProfile : cachedPaidProfile)(t.id) : null;
   // A paying trainer's page doesn't list rival trainers nearby.
   const [stats, near] = town
     ? await Promise.all([allTownStats(), t.is_paid ? null : cachedSearch({ lat: town.lat, lng: town.lng, radius: TOWN_RADIUS })])

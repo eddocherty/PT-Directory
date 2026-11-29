@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { refreshProfiles } from "@/lib/profile-cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/admin-db";
@@ -60,6 +61,7 @@ export async function savePaidProfile(trainerId: string, p: Omit<PaidProfile, "t
   if (error) return { ok: false, error: `Couldn’t save: ${error.message}. Has the paid-profiles SQL been run in Supabase?` };
   await refreshPaidFlag(trainerId); // main photo onto their search cards
   revalidatePath(`/trainers/${t.slug}`);
+  refreshProfiles();
   return { ok: true, savedAt: row.updated_at };
 }
 
@@ -90,6 +92,7 @@ export async function setManualPaid(trainerId: string, on: boolean): Promise<voi
   const paid = await refreshPaidFlag(trainerId, on);
   const { data: t } = await db.from("trainers").select("slug").eq("id", trainerId).maybeSingle();
   if (t) revalidatePath(`/trainers/${t.slug}`);
+  refreshProfiles();
   redirect(`/admin/paid/${t?.slug}?saved=${paid ? "on" : "off"}`);
 }
 
@@ -104,6 +107,7 @@ export async function linkSubscription(subId: string, form: FormData): Promise<v
   await db.from("subscriptions").update({ trainer_id: t!.id }).eq("id", subId);
   await refreshPaidFlag(t!.id);
   revalidatePath(`/trainers/${t!.slug}`);
+  refreshProfiles();
   redirect(`/admin/paid/${t!.slug}`);
 }
 
@@ -191,6 +195,7 @@ export async function deleteDemoAction(): Promise<void> {
     if (files?.length) await db.storage.from(MEDIA_BUCKET).remove(files.map((f) => `gallery/${t.id}/${f.name}`));
     await db.from("subscriptions").delete().eq("trainer_id", t.id);
     await db.from("trainers").delete().eq("id", t.id); // paid page, enquiries and styles go with it
+    refreshProfiles();
   }
   redirect(`/admin?tab=paid&msg=${encodeURIComponent("Demo profile deleted.")}`);
 }

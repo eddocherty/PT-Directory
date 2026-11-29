@@ -1,5 +1,7 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { getAdminDb } from "./admin-db";
+import { PROFILE_TAG, PROFILE_TTL } from "./profile-cache";
 
 /**
  * Paid profiles (£10 a month). ed adds everything by hand from /admin, so trainers never log in.
@@ -34,6 +36,12 @@ export const emptyProfile = (trainer_id: string): PaidProfile => ({
 });
 
 export { MEDIA_BUCKET } from "./media";
+
+/** Visitors' copy of a paid profile, cached for a few minutes; /admin always reads it fresh. */
+export const cachedPaidProfile = unstable_cache((trainerId: string) => getPaidProfile(trainerId), ["paid-profile-v1"], {
+  revalidate: PROFILE_TTL,
+  tags: [PROFILE_TAG],
+});
 
 export async function getPaidProfile(trainerId: string): Promise<PaidProfile | null> {
   const db = getAdminDb();
