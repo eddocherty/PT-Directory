@@ -23,14 +23,17 @@ import { PaidLayout } from "@/components/paid/PaidLayout";
 
 /**
  * Heading size for a trainer's name, stepped down by its longest word, so one long word
- * ("Macclesfield", "Bodytransformation") fits the column whole instead of splitting mid-word
- * on phones and tablets, where the name sits beside the photo in a narrow column.
+ * ("Macclesfield", "Bodytransformation") fits the column whole instead of splitting mid-word.
+ * Tablets (md, 768-1023px) get smaller sizes: the name shares the width with the photo there,
+ * so its column is narrower than on a big phone.
  */
 function nameSize(name: string) {
-  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
-  if (longest >= 16) return "text-2xl min-[400px]:text-3xl lg:text-4xl xl:text-5xl";
-  if (longest >= 13) return "text-3xl min-[400px]:text-4xl sm:text-3xl lg:text-5xl xl:text-6xl";
-  if (longest >= 11) return "text-4xl min-[400px]:text-5xl sm:text-4xl lg:text-6xl";
+  // m and w are about half as wide again as other letters, so they count for more.
+  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length + (w.match(/[mwMW]/g)?.length ?? 0) / 2));
+  if (longest >= 16) return "text-2xl min-[400px]:text-3xl sm:text-4xl md:text-2xl lg:text-4xl";
+  if (longest >= 13) return "text-3xl min-[400px]:text-4xl sm:text-5xl md:text-3xl lg:text-4xl xl:text-5xl";
+  if (longest >= 10) return "text-4xl min-[400px]:text-5xl md:text-4xl lg:text-5xl xl:text-6xl";
+  if (longest >= 8) return "text-4xl min-[400px]:text-5xl sm:text-6xl md:text-5xl lg:text-6xl";
   return "text-4xl min-[400px]:text-5xl sm:text-6xl";
 }
 
