@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import localFont from "next/font/local";
 import { LEGAL } from "@/lib/legal";
 import { INDEXABLE, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
@@ -35,6 +36,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-GB">
       <body className={`${redHat.variable} antialiased min-h-screen flex flex-col`}>
         <a href="#main" className="sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to content</a>
+        {/* A slim line above the main nav, on every screen size, for trainers rather than clients. Scrolls away. */}
+        <div className="border-b border-line bg-soft text-xs">
+          <div className="mx-auto flex max-w-7xl items-center justify-end gap-2 px-4 py-1.5">
+            <span className="hidden text-muted min-[400px]:inline">Are you a personal trainer?</span>
+            <Link href="/register" className="-my-2 inline-flex items-center gap-1 py-2 font-bold text-ink hover:text-accent">
+              Register as a trainer <Arrow className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
         <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
           <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
             <Link href="/" aria-label="Home"><Logo /></Link>
@@ -70,6 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/online" className="text-paper/70 hover:text-paper">Online coaching</Link>
               <Link href="/shop" className="text-paper/70 hover:text-paper">Training plans</Link>
               <Link href="/articles" className="text-paper/70 hover:text-paper">Articles</Link>
+              <Link href="/register" className="text-paper/70 hover:text-paper">Register as a trainer</Link>
               <Link href="/match" className="text-paper/70 hover:text-paper">Find your training match</Link>
               <Link href="/tools" className="text-paper/70 hover:text-paper">Free tools</Link>
             </div>

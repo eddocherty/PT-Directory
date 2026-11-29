@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
-import { syncSubscription } from "@/lib/subscriptions";
+import { rememberListing, syncSubscription } from "@/lib/subscriptions";
 import { notifyEd } from "@/lib/notify";
 
 export const runtime = "nodejs";
@@ -23,7 +23,10 @@ export async function POST(req: Request) {
     let subId: string | null = null;
     if (event.type === "checkout.session.completed") {
       const s = event.data.object as Stripe.Checkout.Session;
-      if (s.mode === "subscription" && s.subscription) subId = typeof s.subscription === "string" ? s.subscription : s.subscription.id;
+      if (s.mode === "subscription" && s.subscription) {
+        subId = typeof s.subscription === "string" ? s.subscription : s.subscription.id;
+        await rememberListing(stripe, s);
+      }
     } else if (event.type.startsWith("customer.subscription.")) {
       subId = (event.data.object as Stripe.Subscription).id;
     }

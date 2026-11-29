@@ -58,25 +58,40 @@ export async function checkOrder(stripe: Stripe, ref: { sessionId?: string; orde
 }
 
 // ---------------------------------------------------------------------------------------------
-// Paid profiles: £10 a month. ed sends each trainer their own link (/join/<their-slug>), Stripe
-// takes the payment, and the trainer's profile switches to paid. Cancelling switches it back.
+// Paid profiles. Two prices for the same service:
+//   "call"   £10 a month, the price ed offers on the phone. He sends each trainer their own link
+//            (/join/<their-slug>, or /join for someone not listed yet).
+//   "online" £14.99 a month, the price on the public "Register as a trainer" page (/register/start).
+// Stripe takes the payment and the trainer's profile switches to paid. Cancelling switches it back.
 
-/** The monthly price, found by its lookup key so we never create duplicates. Made once, the first time. */
-export const PROFILE_PRICE_KEY = "localpt_profile_monthly_1000";
-export const PROFILE_PRICE_PENCE = 1000;
+export type ProfilePlan = "call" | "online";
+export const PROFILE_PLANS: Record<ProfilePlan, { key: string; pence: number; label: string }> = {
+  call: { key: "localpt_profile_monthly_1000", pence: 1000, label: "£10" },
+  online: { key: "localpt_profile_monthly_online_1499", pence: 1499, label: "£14.99" },
+};
+/** The price on the public sign-up page. */
+export const ONLINE_PRICE_LABEL = PROFILE_PLANS.online.label;
 
-export async function profilePriceId(stripe: Stripe): Promise<string> {
-  const found = await stripe.prices.list({ lookup_keys: [PROFILE_PRICE_KEY], active: true, limit: 1 });
+/** A plan's monthly price, found by its lookup key so we never create duplicates. Made once, the first time. */
+export async function profilePriceId(stripe: Stripe, plan: ProfilePlan = "call"): Promise<string> {
+  const { key, pence } = PROFILE_PLANS[plan];
+  const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
   if (found.data[0]) return found.data[0].id;
+  // Both prices sit on one Stripe product, so the dashboard shows them together.
+  const sibling = await stripe.prices.list({ lookup_keys: Object.values(PROFILE_PLANS).map((p) => p.key), limit: 1 });
+  const product = sibling.data[0]?.product;
   const price = await stripe.prices.create({
     currency: "gbp",
-    unit_amount: PROFILE_PRICE_PENCE,
+    unit_amount: pence,
     recurring: { interval: "month" },
-    lookup_key: PROFILE_PRICE_KEY,
-    product_data: { name: "LocalPT trainer profile" },
+    lookup_key: key,
+    ...(product ? { product: typeof product === "string" ? product : product.id } : { product_data: { name: "LocalPT trainer profile" } }),
   });
   return price.id;
 }
+
+/** "£14.99" from a price in pence. */
+export const poundsLabel = (pence: number) => `£${pence % 100 ? (pence / 100).toFixed(2) : pence / 100}`;
 
 /** Statuses that keep a profile paid. past_due is a grace period while Stripe retries the card. */
 export const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
