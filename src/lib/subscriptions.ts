@@ -2,6 +2,7 @@ import "server-only";
 import type Stripe from "stripe";
 import { getAdminDb } from "./admin-db";
 import { PAID_STATUSES } from "./stripe";
+import { refreshProfiles } from "./profile-cache";
 import { LISTING_FIELD } from "./join";
 
 /**
@@ -68,6 +69,7 @@ export async function refreshPaidFlag(trainerId: string, manual?: boolean): Prom
     paid_since: paid ? (t.paid_since ?? new Date().toISOString()) : null,
     image_url: photo,
   }).eq("id", trainerId);
+  refreshProfiles();
   return paid;
 }
 

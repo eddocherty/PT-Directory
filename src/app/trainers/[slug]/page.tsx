@@ -17,20 +17,23 @@ import { allTownStats, countySlug, townFor } from "@/lib/stats";
 import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch, getTrainer, isThin, type Trainer } from "@/lib/trainers";
 import { CITIES } from "@/lib/taxonomy";
-import { getPaidProfile } from "@/lib/paid";
+import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
 import { isAdmin } from "@/lib/admin-auth";
 import { PaidLayout } from "@/components/paid/PaidLayout";
 
 /**
  * Heading size for a trainer's name, stepped down by its longest word, so one long word
- * ("Macclesfield", "Bodytransformation") fits the column whole instead of splitting mid-word
- * on phones and tablets, where the name sits beside the photo in a narrow column.
+ * ("Macclesfield", "Bodytransformation") fits the column whole instead of splitting mid-word.
+ * Tablets (md, 768-1023px) get smaller sizes: the name shares the width with the photo there,
+ * so its column is narrower than on a big phone.
  */
 function nameSize(name: string) {
-  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
-  if (longest >= 16) return "text-2xl min-[400px]:text-3xl lg:text-4xl xl:text-5xl";
-  if (longest >= 13) return "text-3xl min-[400px]:text-4xl sm:text-3xl lg:text-5xl xl:text-6xl";
-  if (longest >= 11) return "text-4xl min-[400px]:text-5xl sm:text-4xl lg:text-6xl";
+  // m and w are about half as wide again as other letters, so they count for more.
+  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length + (w.match(/[mwMW]/g)?.length ?? 0) / 2));
+  if (longest >= 16) return "text-2xl min-[400px]:text-3xl sm:text-4xl md:text-2xl lg:text-4xl";
+  if (longest >= 13) return "text-3xl min-[400px]:text-4xl sm:text-5xl md:text-3xl lg:text-4xl xl:text-5xl";
+  if (longest >= 10) return "text-4xl min-[400px]:text-5xl md:text-4xl lg:text-5xl xl:text-6xl";
+  if (longest >= 8) return "text-4xl min-[400px]:text-5xl sm:text-6xl md:text-5xl lg:text-6xl";
   return "text-4xl min-[400px]:text-5xl sm:text-6xl";
 }
 
@@ -102,7 +105,8 @@ function H2({ children }: { children: React.ReactNode }) {
 }
 
 export default async function TrainerPage({ params }: Props) {
-  const t = await getTrainer((await params).slug, await isAdmin());
+  const admin = await isAdmin();
+  const t = await getTrainer((await params).slug, admin);
   if (!t) {
     // A removed listing: send old links to its town page rather than an error. Slugs end with the town, e.g. "-leeds".
     const slug = (await params).slug;
@@ -112,7 +116,7 @@ export default async function TrainerPage({ params }: Props) {
   }
   const town = townFor(t.city);
   // Paying trainers (£10 a month) get the extras ed has added. Free listings never change.
-  const paid = t.is_paid ? await getPaidProfile(t.id) : null;
+  const paid = t.is_paid ? await (admin ? getPaidProfile : cachedPaidProfile)(t.id) : null;
   // A paying trainer's page doesn't list rival trainers nearby.
   const [stats, near] = town
     ? await Promise.all([allTownStats(), t.is_paid ? null : cachedSearch({ lat: town.lat, lng: town.lng, radius: TOWN_RADIUS })])
