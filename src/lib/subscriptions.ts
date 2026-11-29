@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getAdminDb } from "./admin-db";
 import { PAID_STATUSES } from "./stripe";
 import { refreshProfiles } from "./profile-cache";
+import { LISTING_FIELD } from "./join";
 
 /**
  * Copies one Stripe subscription into our database and switches the trainer's profile on or off.
@@ -14,7 +15,10 @@ export async function syncSubscription(sub: Stripe.Subscription): Promise<{ trai
   if (!db) throw new Error("SUPABASE_SERVICE_ROLE_KEY isn’t set.");
   const customer = typeof sub.customer === "string" ? null : (sub.customer as Stripe.Customer | Stripe.DeletedCustomer);
   const email = customer && !customer.deleted ? customer.email : null;
-  const name = customer && !customer.deleted ? customer.name : null;
+  const cardName = customer && !customer.deleted ? customer.name : null;
+  // Online sign-ups type their business name and town at checkout (see rememberListing), so ed can tell who they are.
+  const listing = sub.metadata?.listing?.trim();
+  const name = listing ? `${listing}${cardName ? ` (${cardName})` : ""}` : cardName;
   const periodEnd = sub.items?.data?.[0]?.current_period_end;
 
   // Which trainer: the one in the link they paid through, or whoever ed has linked it to since.
@@ -67,4 +71,17 @@ export async function refreshPaidFlag(trainerId: string, manual?: boolean): Prom
   }).eq("id", trainerId);
   refreshProfiles();
   return paid;
+}
+
+/**
+ * Copies the "Business name and town" an online sign-up typed at checkout onto their Stripe subscription,
+ * so it shows in Stripe, in /admin and in ed's email. Safe to call more than once.
+ */
+export async function rememberListing(stripe: Stripe, session: Stripe.Checkout.Session): Promise<void> {
+  const value = session.custom_fields?.find((f) => f.key === LISTING_FIELD)?.text?.value?.trim();
+  const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+  if (!value || !subId) return;
+  const sub = typeof session.subscription === "string" ? null : session.subscription;
+  if (sub?.metadata?.listing === value) return;
+  await stripe.subscriptions.update(subId, { metadata: { listing: value.slice(0, 120) } });
 }
