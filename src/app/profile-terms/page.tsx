@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Profile terms",
-  description: "The terms for trainers who subscribe to a LocalPT profile at £10 a month: what's included, payment, cancelling, content and responsibilities.",
+  description: "The terms for trainers who subscribe to a LocalPT profile: what's included, the monthly price, payment, cancelling, content and responsibilities.",
   alternates: { canonical: "/profile-terms" },
 };
 
@@ -72,7 +72,12 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          A profile costs £10 a month. {LEGAL.vatNumber ? "This includes VAT." : "We are not registered for VAT, so no VAT is added."}{" "}
+          A profile costs £14.99 a month when you sign up online through our{" "}
+          <Link href="/register">Register as a trainer</Link> page. If we agree a different monthly price with you
+          directly, for example on the phone, we send you your own payment link at that price. Either way, the price you
+          pay is the one shown on the Stripe payment page and on your receipts, and it stays the same unless we change it
+          as described below.{" "}
+          {LEGAL.vatNumber ? "Prices include VAT." : "We are not registered for VAT, so no VAT is added."}{" "}
           Payment is taken by Stripe, by card, at the start of each monthly period, starting on the day you subscribe.
           Stripe emails you a receipt each month.
         </p>
@@ -201,7 +206,7 @@ export default function ProfileTerms() {
   return (
     <LegalDoc
       title="Profile terms"
-      intro={<>For trainers on a £10 a month {LEGAL.tradingName} profile: what’s included, how payment and cancelling work, and the rules for what goes on your page.</>}
+      intro={<>For trainers who subscribe to a monthly {LEGAL.tradingName} profile: what’s included, how payment and cancelling work, and the rules for what goes on your page.</>}
       sections={sections}
       related={[
         { href: "/privacy", label: "Privacy notice" },

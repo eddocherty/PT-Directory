@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/brand";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { SESSION_ID, getStripe } from "@/lib/stripe";
-import { syncSubscription } from "@/lib/subscriptions";
+import { SESSION_ID, getStripe, poundsLabel } from "@/lib/stripe";
+import { rememberListing, syncSubscription } from "@/lib/subscriptions";
 import { getAdminDb } from "@/lib/admin-db";
 
 export const metadata: Metadata = { title: "Welcome", robots: { index: false, follow: false } };
@@ -15,12 +15,17 @@ export default async function JoinThanks({ searchParams }: { searchParams: Promi
   const { session_id = "", error } = await searchParams;
   const stripe = getStripe();
   let ok = false;
+  let price = "";
   let trainer = null as { name: string; slug: string } | null;
   if (stripe && SESSION_ID.test(session_id)) {
     try {
       const s = await stripe.checkout.sessions.retrieve(session_id, { expand: ["subscription.customer"] });
       if (s.mode === "subscription" && s.status === "complete" && s.subscription && typeof s.subscription !== "string") {
-        const r = await syncSubscription(s.subscription);
+        await rememberListing(stripe, s);
+        const sub = await stripe.subscriptions.retrieve(s.subscription.id, { expand: ["customer"] });
+        const r = await syncSubscription(sub);
+        const pence = sub.items?.data?.[0]?.price?.unit_amount;
+        if (pence) price = poundsLabel(pence);
         ok = true;
         if (r.trainerId) {
           const { data } = await getAdminDb()!.from("trainers").select("name, slug").eq("id", r.trainerId).maybeSingle();
@@ -56,7 +61,7 @@ export default async function JoinThanks({ searchParams }: { searchParams: Promi
         Can’t wait? Email <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with
         whatever you have to hand.
       </p>
-      <p className="mt-4 text-sm text-muted">Stripe has emailed you a receipt. It’s £10 a month and you can cancel any time. See the <Link href="/profile-terms" className="underline">profile terms</Link>.</p>
+      <p className="mt-4 text-sm text-muted">Stripe has emailed you a receipt. It’s {price || "a monthly subscription"}{price ? " a month" : ""} and you can cancel any time. See the <Link href="/profile-terms" className="underline">profile terms</Link>.</p>
       {trainer && <Link href={`/trainers/${trainer.slug}`} className="btn mt-8">See your page</Link>}
     </div>
   );

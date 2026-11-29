@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { BRAND } from "@/brand";
 import { getAdminDb } from "./admin-db";
 import { sendEmail } from "./email";
+import { poundsLabel } from "./stripe";
 
 // Emails ed when a trainer subscribes or cancels. Goes to ADMIN_NOTIFY_EMAIL (set in Vercel).
 // Stripe also emails him about every payment, so this is a convenience, never the only record.
@@ -37,8 +38,11 @@ export const notifyEd = {
   },
   async newSubscriber(sub: Stripe.Subscription, trainerId: string | null) {
     const t = await trainerName(trainerId);
-    await send(`New £10 subscriber: ${t?.name ?? who(sub)}`, [
-      `${who(sub)} just subscribed.`,
+    const pence = sub.items?.data?.[0]?.price?.unit_amount;
+    const price = pence ? poundsLabel(pence) : "";
+    await send(`New ${price} subscriber: ${t?.name ?? who(sub)}`, [
+      `${who(sub)} just subscribed${price ? ` at ${price} a month` : ""}${sub.metadata?.plan === "online" ? " through the Register as a trainer page" : ""}.`,
+      sub.metadata?.listing ? `They wrote their business and town as: ${sub.metadata.listing}` : null,
       t ? `Listing: https://${BRAND.domain}/trainers/${t.slug}` : "They paid through the general link, so link them to a listing in /admin > Paid profiles.",
       ``,
       `Get in touch to ask what they want on their page, then add it in /admin > Paid profiles.`,
