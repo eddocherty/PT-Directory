@@ -39,6 +39,8 @@ type Props = {
   sinceYear: number | null;
   links: { label: string; href: string; track: string }[];
   reading: React.ReactNode;
+  /** The example profile at /example: example reviews, a video placeholder, and an enquiry form that sends nothing. */
+  demo?: { videoPoster?: string };
 };
 
 /** "54.33°N 2.75°W", the town centre (never the trainer's own address). */
@@ -331,6 +333,25 @@ function Videos({ videos, first }: { videos: PaidProfile["videos"]; first: strin
   );
 }
 
+/** On the example profile: where a trainer's own YouTube or Vimeo video would play. */
+function VideoPlaceholder({ poster }: { poster: string | undefined }) {
+  return (
+    <figure>
+      <div className="relative aspect-video w-full overflow-hidden bg-ink">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {poster && <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55" />}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center text-paper">
+          <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-paper/95 text-accent shadow-lg sm:h-20 sm:w-20">
+            <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 sm:h-9 sm:w-9" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          </span>
+          <p className="display text-2xl sm:text-3xl">Your video plays here</p>
+        </div>
+      </div>
+      <figcaption className="mt-2 text-sm text-muted">Show how you coach: a session clip, a welcome message or a full workout, straight from your YouTube or Vimeo.</figcaption>
+    </figure>
+  );
+}
+
 function Prices({ paid, first }: { paid: PaidProfile; first: string }) {
   const list = paid.prices.filter((p) => p.label || p.price);
   return (
@@ -384,7 +405,7 @@ function Workouts({ workouts }: { workouts: PaidProfile["workouts"] }) {
   );
 }
 
-function ClientWords({ reviews, first }: { reviews: PaidProfile["reviews"]; first: string }) {
+function ClientWords({ reviews, first, demo }: { reviews: PaidProfile["reviews"]; first: string; demo?: boolean }) {
   const list = reviews.filter((r) => r.body);
   const [top, ...rest] = list;
   const by = (r: PaidProfile["reviews"][number]) => [r.author, r.source, ukDate(r.date, { month: "long", year: "numeric" })].filter(Boolean).join(" · ");
@@ -407,7 +428,11 @@ function ClientWords({ reviews, first }: { reviews: PaidProfile["reviews"]; firs
           ))}
         </div>
       )}
-      <p className="mt-4 text-xs text-muted">Shared by {first} from their clients, word for word.</p>
+      <p className="mt-4 text-xs text-muted">
+        {demo
+          ? "Example reviews, written by LocalPT to show the layout. On your page these are your own clients’ words, exactly as they wrote them."
+          : `Shared by ${first} from their clients, word for word.`}
+      </p>
     </>
   );
 }
@@ -465,7 +490,7 @@ async function Fitness({ town }: { town: City }) {
 /* -------------------------------------------------------------------- page */
 
 export function PaidLayout(props: Props) {
-  const { t, paid, town, first, links, reading, sinceYear } = props;
+  const { t, paid, town, first, links, reading, sinceYear, demo } = props;
   const about = paid.about?.trim() || t.bio;
   const photos = paid.gallery.slice(1);
   const videos = paid.videos.filter((v) => v.url);
@@ -476,10 +501,11 @@ export function PaidLayout(props: Props) {
   const sections: { id: string; label: string; title: string; body: React.ReactNode }[] = [];
   if (about) sections.push({ id: "about", label: "About", title: `About ${first}`, body: <About text={about} /> });
   if (videos.length) sections.push({ id: "videos", label: "Videos", title: videos.length === 1 ? `Meet ${first}` : "Videos", body: <Videos videos={videos} first={first} /> });
+  else if (demo) sections.push({ id: "videos", label: "Videos", title: `Meet ${first}`, body: <VideoPlaceholder poster={demo.videoPoster} /> });
   if (photos.length) sections.push({ id: "photos", label: "Photos", title: "Photos", body: <Gallery photos={photos} name={t.name} /> });
   sections.push({ id: "training", label: "Training", title: `What ${first} trains`, body: <Training {...props} /> });
   if (hasPrices) sections.push({ id: "prices", label: "Prices", title: "Prices", body: <Prices paid={paid} first={first} /> });
-  if (hasClientWords) sections.push({ id: "clients", label: "What clients say", title: "What clients say", body: <ClientWords reviews={paid.reviews} first={first} /> });
+  if (hasClientWords) sections.push({ id: "clients", label: "What clients say", title: "What clients say", body: <ClientWords reviews={paid.reviews} first={first} demo={!!demo} /> });
   paid.sections.filter((s) => s.heading && s.body).forEach((s, i) =>
     sections.push({ id: `more-${i + 1}`, label: s.heading, title: s.heading, body: <p className="whitespace-pre-line text-base leading-relaxed">{s.body}</p> }),
   );
@@ -507,7 +533,7 @@ export function PaidLayout(props: Props) {
         <div className="flex min-w-0 flex-col gap-16">
           {sections.map((s) => <Section key={s.id} id={s.id} title={s.title}>{s.body}</Section>)}
 
-          {t.reviews.length > 0 ? (
+          {demo ? null : t.reviews.length > 0 ? (
             <section id="reviews" data-reveal className="scroll-mt-24">
               <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-ink pb-3">
                 <h2 className="display text-3xl sm:text-4xl">Reviews on LocalPT</h2>
@@ -539,7 +565,7 @@ export function PaidLayout(props: Props) {
           <div id="contact" className="scroll-mt-24 border-t-4 border-accent bg-soft p-6 shadow-[0_18px_40px_-28px_rgba(17,18,20,0.5)]">
             <p className="display text-2xl [overflow-wrap:anywhere] sm:text-3xl">Contact {first}</p>
             <p className="mb-4 mt-2 text-sm text-muted">Ask {first} about {hasPrices ? "availability" : "prices and availability"}.</p>
-            <EnquiryForm slug={t.slug} firstName={first} />
+            <EnquiryForm slug={t.slug} firstName={first} demo={!!demo} />
             {links.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                 {links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="nofollow noopener" data-track={l.track} className="btn-ghost text-sm">{l.label}</a>)}

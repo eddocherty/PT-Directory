@@ -59,7 +59,10 @@ export default async function Register() {
               <span className="font-semibold">a month</span>
             </p>
             <p className="mt-2 text-sm text-muted">No contract. Cancel any time. No VAT added.</p>
-            <a href="/register/start" className="btn mt-6 text-base" rel="nofollow">Start your profile</a>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href="/register/start" className="btn text-base" rel="nofollow">Start your profile</a>
+              <Link href="/example" className="btn-ghost text-sm">See an example page</Link>
+            </div>
             <p className="mt-4 text-sm text-muted">
               Rather talk first? Email <a className="font-semibold text-ink underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
