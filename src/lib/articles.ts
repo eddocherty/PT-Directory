@@ -858,7 +858,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
-      { href: "/specialisms/older-adults", label: "Personal trainers for older adults" },
+      { href: "/specialisms/older-adults", label: "Personal trainers for healthy ageing" },
       { href: "/specialisms/home-visits", label: "Trainers who come to your home" },
     ],
   },

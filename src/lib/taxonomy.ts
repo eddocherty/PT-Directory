@@ -24,7 +24,7 @@ export const FITNESS_GOALS: Option[] = [
   { slug: "sports-performance", name: "Sports performance" },
   { slug: "rehab", name: "Injury rehab" },
   { slug: "pre-post-natal", name: "Pre & post natal" },
-  { slug: "older-adults", name: "Older adults" },
+  { slug: "older-adults", name: "Healthy ageing" },
   { slug: "flexibility", name: "Flexibility" },
   { slug: "endurance", name: "Endurance" },
   { slug: "competition-prep", name: "Competition prep" },

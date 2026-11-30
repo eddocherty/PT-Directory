@@ -30,7 +30,7 @@ const PEOPLE: Record<string, string> = {
   "sports-performance": "Sports performance coaches",
   rehab: "Personal trainers for injury rehab",
   "pre-post-natal": "Pre and postnatal personal trainers",
-  "older-adults": "Personal trainers for older adults",
+  "older-adults": "Personal trainers for healthy ageing",
   flexibility: "Flexibility coaches",
   endurance: "Endurance coaches",
   "competition-prep": "Competition prep coaches",
@@ -101,7 +101,7 @@ export const TOPIC_INTROS: Record<string, string> = {
   "pre-post-natal":
     "Pre and postnatal trainers adapt exercise for pregnancy and the months after birth, with attention to the pelvic floor and abdominal separation. Most people wait for their six to eight week postnatal check before starting. Ask what pre and postnatal qualification the trainer holds.",
   "older-adults":
-    "Training for older adults focuses on strength, balance and confidence, which helps prevent falls and keeps everyday tasks easy. Look for a trainer who is patient, starts gently and asks about your health before the first session.",
+    "Healthy ageing training is about staying strong, steady and independent as the years go by. It focuses on strength, balance and confidence, which helps prevent falls and keeps everyday tasks easy. Look for a trainer who is patient, starts gently and asks about your health before the first session.",
   flexibility:
     "Flexibility coaching aims to improve your range of movement through regular stretching and mobility work, whether for splits, yoga poses or simply touching your toes. Progress is slow and steady, so ask how often they suggest you practise between sessions.",
   endurance:
