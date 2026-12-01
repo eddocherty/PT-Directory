@@ -119,7 +119,15 @@ export function liveTopics(s: TownStats): { topic: Topic; count: number }[] {
 export const townIndexable = (s: TownStats | undefined) => (s?.own ?? 0) >= MIN_TRAINERS;
 
 /** The same rule for a town's specialism page. */
-export const townTopicIndexable = (s: TownStats | undefined, topic: string) => (s?.ownTopics[topic] ?? 0) >= MIN_TRAINERS;
+/**
+ * Specialisms that almost nobody searches for town by town ("functional training coaches in Leeds"), and whose town pages
+ * mostly repeat the town page itself. They stay live for visitors but are kept out of Google's index and the sitemap, so a
+ * young site's crawl goes to pages people actually search for. The UK-wide /specialisms pages for them stay indexed.
+ */
+export const LOW_DEMAND_TOWN_TOPICS = new Set(["general-fitness", "functional", "flexibility", "mobility"]);
+
+export const townTopicIndexable = (s: TownStats | undefined, topic: string) =>
+  !LOW_DEMAND_TOWN_TOPICS.has(topic) && (s?.ownTopics[topic] ?? 0) >= MIN_TRAINERS;
 
 /** Other towns closest to this one that have trainers listed. */
 export function nearbyTowns(city: City, stats: Record<string, TownStats>, n = 6, topic?: string): City[] {
