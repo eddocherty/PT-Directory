@@ -25,29 +25,36 @@ type Feature = {
   properties?: { eventname?: string; EventLongName?: string; countrycode?: number; seriesid?: number };
 };
 
-/** Every UK parkrun and junior parkrun. Cached for a week; an empty list (feed down) just hides the section. */
-export const ukParkruns = unstable_cache(
+/** Every UK parkrun and junior parkrun, cached for a week. Failures throw, so a bad fetch is never cached. */
+const cachedParkruns = unstable_cache(
   async (): Promise<ParkrunEvent[]> => {
-    try {
-      const res = await fetch(FEED, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
-      if (!res.ok) return [];
-      const json = (await res.json()) as { events?: { features?: Feature[] } };
-      return (json.events?.features ?? []).flatMap((f) => {
-        const p = f.properties;
-        const c = f.geometry?.coordinates;
-        if (!p || !c || p.countrycode !== UK || !p.eventname || !p.EventLongName) return [];
-        // Long names sometimes add the town after a comma ("Pollok parkrun, Glasgow"); the course name is enough.
-        const name = p.EventLongName.replace(/\s*,.*$/, "").trim();
-        return [{ slug: p.eventname, name, lat: c[1], lng: c[0], junior: p.seriesid === 2 }];
-      });
-    } catch (e) {
-      console.error("parkrun feed", e);
-      return [];
-    }
+    const res = await fetch(FEED, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(`parkrun feed ${res.status}`);
+    const json = (await res.json()) as { events?: { features?: Feature[] } };
+    const events = (json.events?.features ?? []).flatMap((f) => {
+      const p = f.properties;
+      const c = f.geometry?.coordinates;
+      if (!p || !c || p.countrycode !== UK || !p.eventname || !p.EventLongName) return [];
+      // Long names sometimes add the town after a comma ("Pollok parkrun, Glasgow"); the course name is enough.
+      const name = p.EventLongName.replace(/\s*,.*$/, "").trim();
+      return [{ slug: p.eventname, name, lat: c[1], lng: c[0], junior: p.seriesid === 2 }];
+    });
+    if (!events.length) throw new Error("parkrun feed had no UK events");
+    return events;
   },
   ["uk-parkruns-v1"],
   { revalidate: DAY * 7 },
 );
+
+/** The UK list, or an empty list (which hides the section) when the feed can't be reached. */
+export async function ukParkruns(): Promise<ParkrunEvent[]> {
+  try {
+    return await cachedParkruns();
+  } catch (e) {
+    console.error("parkrun feed", e);
+    return [];
+  }
+}
 
 export const PARKRUN_RADIUS = 8;
 const NEAREST_MAX = 20;
