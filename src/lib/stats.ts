@@ -19,11 +19,15 @@ export type TownStats = {
   homeVisits: number;
   /** Trainers per specialism slug within the town radius. */
   topics: Record<string, number>;
+  /** Own trainers per postcode district ("LS6"), so the page can say where in town they are based. */
+  districts: Record<string, number>;
+  /** Trainers per sport they coach for, within the town radius. */
+  sports: Record<string, number>;
 };
 
 const DAY = 60 * 60 * 24;
 
-type Near = { id: string; distance: number; tags: string[]; online: boolean; home: boolean };
+type Near = { id: string; distance: number; tags: string[]; online: boolean; home: boolean; district: string | null; sports: string[] };
 
 async function nearTown(city: City): Promise<Near[]> {
   const { trainers } = await searchTrainers({ lat: city.lat, lng: city.lng, radius: TOWN_RADIUS }, 2000);
@@ -33,13 +37,21 @@ async function nearTown(city: City): Promise<Near[]> {
     tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])],
     online: t.online,
     home: t.home_visits,
+    district: t.postcode_district?.trim().toUpperCase() || null,
+    sports: t.sports ?? [],
   }));
 }
 
 /** Pseudo-specialism for trainers who come to you, so home-visit pages share the specialism page logic. */
 export const HOME_VISITS = "home-visits";
 
-const empty = (slug: string): TownStats => ({ slug, total: 0, own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {} });
+const empty = (slug: string): TownStats => ({ slug, total: 0, own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {}, districts: {}, sports: {} });
+
+function tally(values: (string | null)[]) {
+  const out: Record<string, number> = {};
+  for (const v of values) if (v) out[v] = (out[v] ?? 0) + 1;
+  return out;
+}
 
 function count(list: Near[]) {
   const topics: Record<string, number> = {};
@@ -80,13 +92,15 @@ export const allTownStats = unstable_cache(
             online: list.filter((t) => t.online).length,
             homeVisits: list.filter((t) => t.home).length,
             topics: count(list),
+            districts: tally(own.map((t) => t.district)),
+            sports: tally(list.flatMap((t) => t.sports)),
           }
         : empty(c.slug);
     }
     return out;
   },
   // The town count is in the key so a deploy that adds towns gets fresh stats straight away.
-  ["all-town-stats-v2", String(CITIES.length)],
+  ["all-town-stats-v3", String(CITIES.length)],
   { revalidate: DAY / 4 },
 );
 
@@ -170,7 +184,7 @@ export const allAreaStats = unstable_cache(
     for (let i = 0; i < AREAS.length; i += 8) {
       near.push(...(await Promise.all(AREAS.slice(i, i + 8).map((a) =>
         searchTrainers({ lat: a.lat, lng: a.lng, radius: AREA_RADIUS }, 2000)
-          .then((r) => r.trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])], online: t.online, home: t.home_visits })))
+          .then((r) => r.trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])], online: t.online, home: t.home_visits, district: null, sports: [] })))
           .catch((e) => {
             console.error("area stats", a.slug, e);
             return [] as Near[];

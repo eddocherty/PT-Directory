@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
+import { TownGuide } from "@/components/TownGuide";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { areasIn } from "@/lib/areas";
+import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
@@ -40,9 +42,10 @@ export default async function CityPage({ params, searchParams }: Props) {
   if (!city) notFound();
   const sp = await searchParams;
   const f = parseFilters(sp);
-  const [{ trainers, total }, stats] = await Promise.all([
+  const [{ trainers, total }, stats, events] = await Promise.all([
     cachedSearch({ ...f, lat: city.lat, lng: city.lng }),
     allTownStats(),
+    ukParkruns(),
   ]);
   const s = stats[city.slug];
   const topics = s ? liveTopics(s) : [];
@@ -68,6 +71,8 @@ export default async function CityPage({ params, searchParams }: Props) {
         params={sp}
         origin={city.name}
         footer={
+          <>
+          {s && !hasFilters(sp) && <TownGuide city={city} s={s} parkruns={parkrunsNear(city, events)} nearby={nearby} />}
           <LinkSections>
             {areas.length > 0 && (
               <LinkList
@@ -84,6 +89,7 @@ export default async function CityPage({ params, searchParams }: Props) {
               items={nearby.map((c) => ({ href: `/locations/${c.slug}`, label: c.name, count: stats[c.slug]?.total }))}
             />
           </LinkSections>
+          </>
         }
       />
       <JsonLd data={itemList(trainers.map((t) => ({ url: abs(`/trainers/${t.slug}`), name: t.name })))} />
