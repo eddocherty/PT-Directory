@@ -47,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...publishedArticles().map((g) => page(`/articles/${g.slug}`, 0.6, g.updated)),
     page("/match", 0.6),
     page("/tools", 0.5),
+    page("/data/fitness-workers", 0.6),
     page("/tools/sessions-per-week", 0.5),
     page("/tools/half-marathon-countdown", 0.5),
     page("/shop", 0.6),
