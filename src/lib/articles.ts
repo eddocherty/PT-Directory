@@ -127,6 +127,80 @@ const ALL_ARTICLES: Article[] = [
     ],
   },
   {
+    slug: "how-to-find-a-personal-trainer",
+    title: "How to find a personal trainer near you: where to look and how to choose",
+    summary: "Where to look for a personal trainer near you, how to narrow it down to three, and what to say in your first message, whether you're a complete beginner or getting back into it.",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    section: "choosing",
+    headline: "How to find a personal trainer you'll actually want to see every week",
+    photo: { alt: "A trainer watches a smiling woman push a weighted sled across a gym floor", credit: "TSquared Lab", source: "https://unsplash.com/photos/woman-performs-exercise-with-trainer-at-gym-cCJQzTPkoFg" },
+    quick: [
+      "Work out where and when you can train before you start looking.",
+      "Shortlist three trainers, not thirty, and message all three.",
+      "A good trainer asks about your health and goals before asking for money.",
+    ],
+    callout: { at: 1, big: "1,300+", text: "independent trainers, studios and instructors listed on LocalPT, searchable by town" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "Start with your week, not the trainer",
+        body: [
+          "Most people start by looking for the best trainer. It works better to start with your own week. The most impressive trainer in your town is no use if they only work at the other end of it, at six in the morning, on the days you do the school run.",
+          "So before you search, answer three questions. Where would you like to train: a gym, a small studio, a park, your own home, or online? When can you really get there, week in, week out? And what do you want help with: getting started, getting stronger, losing weight, a race, a bad back, or getting back to exercise after a baby? Those answers will cut a long list down to a handful very quickly.",
+        ],
+      },
+      {
+        heading: "Where to look",
+        body: [
+          "A directory is the quickest place to start, because you can see everyone in one place and filter by what matters to you. On LocalPT you can browse by town, then narrow it down by specialism, by trainers who come to your home, or by trainers who coach online.",
+          "If you already belong to a gym, ask there too. Plenty of trainers who work in gyms are self-employed, and most are happy to have a quick chat on the gym floor. Word of mouth is worth a try as well: ask friends, colleagues or your running club who they have trained with, and what it was like.",
+          "Lots of trainers also share their work on social media. That can be a useful way to see how someone coaches and talks to people, but treat it like any other advert and check the basics before you book.",
+        ],
+      },
+      {
+        heading: "New to all this? Look for patience, not a six-pack",
+        body: [
+          "If you have never trained before, or it has been a long time, the trainer's own fitness matters far less than how they treat beginners. Look for people who mention beginners, confidence or building habits, and who talk about the people they train rather than just themselves.",
+          "A good beginners' trainer will make the first few weeks feel almost too easy, explain everything as they go, and never make you feel silly for asking. On LocalPT, these trainers are listed under Beginners & confidence.",
+        ],
+      },
+      {
+        heading: "Narrow it down to three",
+        body: [
+          "Three is a good number: enough to compare, few enough that you actually get in touch. For each one, check where they train, what they specialise in, and whether they have worked with people like you, for example older adults, people with an injury, or people who are pregnant or have recently given birth.",
+          "Personal trainer isn't a protected title in the UK, so check the basics too. The standard qualification to look for is a Level 3 Diploma in Personal Training, and a self-employed trainer should have insurance that covers personal training. Most trainers are happy to tell you both.",
+        ],
+      },
+      {
+        heading: "What to put in your first message",
+        body: [
+          "Keep it short. Say what you would like help with, where and when you can train, and anything they should know about your health or injuries. Then ask whether they offer a first chat or a trial session, and how much sessions cost. Prices vary a lot between towns and trainers, so it is normal to ask straight away.",
+          "Send the same message to all three. You don't owe anyone a long story, and comparing three replies side by side makes the choice much easier.",
+        ],
+      },
+      {
+        heading: "Signs you've found the right one",
+        body: [
+          "The right trainer replies clearly, answers what you asked, and asks you questions back: about your health, your goals, and how much time you really have. They can explain what the first few weeks will look like and why.",
+          "Be wary of anyone who pushes you to buy a big block of sessions before you have met, or promises dramatic results by a set date. And remember that it is fine to try a session and decide someone isn't for you. You will be spending a lot of time together, so getting on matters.",
+        ],
+      },
+      {
+        heading: "No one nearby?",
+        body: [
+          "If there is nobody near you who fits, you still have options. Online coaching means a coach writes your plan and checks in with you, wherever you live. Some trainers travel to clients' homes, which helps if you don't want to go to a gym or can't easily get to one. And small group sessions or outdoor bootcamps give you a coach and a set time to turn up, usually for less per session than one-to-one.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/locations", label: "Personal trainers by town" },
+      { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/online", label: "Online personal trainers" },
+      { href: "/articles/questions-to-ask-a-personal-trainer", label: "Questions to ask before your first session" },
+    ],
+  },
+  {
     slug: "personal-trainer-pt-private-trainer-names",
     title: "Personal trainer, PT or private trainer: what's the difference?",
     summary: "PT, 1-2-1 training, private trainer, mobile PT, coach, instructor: what each name usually means in the UK, and which one fits what you want.",
@@ -1013,6 +1087,7 @@ export const dateLabel = (iso: string, short = false) =>
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
   "christmas-gifts-for-people-who-train": ["running", "pilates", "general-fitness", "confidence"],
+  "how-to-find-a-personal-trainer": ["confidence", "general-fitness", "online", "home-visits"],
   "how-parkrun-changed-saturday-mornings": ["running", "endurance", "general-fitness"],
   "training-through-a-british-winter": ["home-visits", "online", "general-fitness"],
   "pilates-for-beginners": ["pilates", "confidence", "mobility", "flexibility"],
