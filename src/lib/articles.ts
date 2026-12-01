@@ -127,6 +127,272 @@ const ALL_ARTICLES: Article[] = [
     ],
   },
   {
+    slug: "is-a-personal-trainer-worth-it",
+    title: "Is a personal trainer worth it? An honest look before you book",
+    summary: "What you really get from a personal trainer, who gets the most out of one, when you can do without, and how to make every session count if you go for it.",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    section: "choosing",
+    headline: "Is a personal trainer worth it? Yes, no, and the bit in between",
+    photo: { alt: "A personal trainer explains an exercise to a woman on the gym floor", credit: "Sergio Kian", source: "https://unsplash.com/photos/a-man-talking-to-a-woman-in-a-gym-M93-M-p95KU" },
+    quick: [
+      "You're paying for a plan, a coach watching your form, and someone expecting you.",
+      "It's most worth it when you're starting out, coming back, or stuck.",
+      "Even a short block of sessions can set you up to train on your own.",
+    ],
+    callout: { at: 3, big: "Level 3", text: "Diploma in Personal Training: the standard qualification to look for in a UK personal trainer" },
+    shop: "dumbbell-only-plan",
+    sections: [
+      {
+        heading: "What you're really paying for",
+        body: [
+          "A personal trainer isn't just someone counting your reps. You're paying for three things: a plan built around you, a trained eye on how you move, and an appointment that someone else is expecting you to keep.",
+          "That last one sounds small, but it is often the one that matters most. Plenty of people know roughly what they should be doing. What they struggle with is doing it on a wet Tuesday in February. A booked session with a real person waiting for you is very hard to talk yourself out of.",
+        ],
+      },
+      {
+        heading: "When a trainer is most worth it",
+        body: [
+          "If you are brand new to exercise, or nervous about walking into a gym, a trainer can save you months of guesswork and make the whole thing feel far less daunting. The same goes for people coming back after a long break, an injury or having a baby, where a sensible starting point matters more than ever.",
+          "Trainers are also worth it when you are stuck: the same weights for months, a weight-loss plateau, or a goal like a first race that you don't know how to build towards. And if you have a health condition or you're older and want to get stronger safely, a trainer with the right experience can give you confidence that you're doing the right things.",
+        ],
+      },
+      {
+        heading: "When you might not need one",
+        body: [
+          "If you already train regularly, enjoy it and keep making progress, you may not need a trainer every week. The same is true if you love a particular class or club and turn up without fail: you already have the structure and the people expecting you.",
+          "Some people simply prefer to work things out on their own with a plan to follow. That is a perfectly good way to train, as long as the plan is sensible and you start lighter than you think you need to.",
+        ],
+      },
+      {
+        heading: "How to tell if a trainer will be worth it for you",
+        body: [
+          "A trainer is only worth it if they are good at their job and suit you. Personal trainer isn't a protected title in the UK, so check the basics: the standard qualification is a Level 3 Diploma in Personal Training, and a self-employed trainer should have insurance that covers personal training.",
+          "Then look for experience with people like you. A trainer who works mostly with bodybuilders may not be the best fit for a nervous beginner, and the reverse is true too. On LocalPT you can filter trainers by specialism, from beginners and healthy ageing to pre and postnatal and injury rehab.",
+        ],
+      },
+      {
+        heading: "You don't have to sign up forever",
+        body: [
+          "One of the most useful ways to use a trainer is as a short course rather than a lifelong habit. A block of sessions to learn the basics, build a routine and leave with a plan can set you up to train on your own for a long time. Some people then check in every few weeks to have their technique looked at and their plan moved on.",
+          "If money is tight, there are other ways to get a coach in your corner. Small group sessions and outdoor bootcamps usually cost less per person than one-to-one training, and online coaching gives you a plan and regular check-ins without a trainer in the room.",
+        ],
+      },
+      {
+        heading: "Making every session count",
+        body: [
+          "If you do book, tell your trainer what you want from the start, and be honest about your health, your injuries and how much time you really have. Turn up on time, ask questions, and do the bits they suggest between sessions. The people who get the most from a trainer are rarely the fittest at the start. They are the ones who keep turning up.",
+          "It is also fine to change your mind. If after a few sessions it doesn't feel right, say so and try someone else. You will be spending a lot of time together, and getting on matters.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/locations", label: "Personal trainers by town" },
+      { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/specialisms/bootcamp", label: "Outdoor bootcamps" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a trainer is qualified" },
+    ],
+  },
+  {
+    slug: "couch-to-5k-what-your-first-5k-is-really-like",
+    title: "Couch to 5K: what the nine weeks are really like, and how to finish",
+    summary: "What really happens on the NHS Couch to 5K plan, the weeks where most people wobble, and how to get from your first run to your first 5k start line.",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    section: "running",
+    headline: "From sofa to start line: what your first 5k is really like",
+    photo: { alt: "A man in a red jacket jogs along a gravel track on a sunny day", credit: "Jenny Hill", source: "https://unsplash.com/photos/person-running-Io2Zgb3_kdk" },
+    quick: [
+      "Couch to 5K is free from the NHS: three runs a week for nine weeks.",
+      "Repeating a week isn't failing. It's how most people finish.",
+      "Slow down. If you can't talk, you're going too fast.",
+    ],
+    callout: { at: 0, big: "9", text: "weeks of the free NHS Couch to 5K plan, with three runs a week and a rest day between each" },
+    shop: "first-half-marathon-plan",
+    sections: [
+      {
+        heading: "The plan everyone's talking about",
+        body: [
+          "If someone you know has taken up running in the last few years, there's a good chance they started with Couch to 5K. It is a free plan from the NHS, built for people who don't run, and you can follow it on the NHS Couch to 5K app, on the NHS website or on a printed sheet stuck to the fridge.",
+          "The idea is simple. You run three times a week for nine weeks, with a rest day between each run. You start by mixing short bursts of running with walking, and each week the running bits get a little longer. By the end, the plan has you running for 30 minutes without stopping.",
+        ],
+      },
+      {
+        heading: "The first run is the hardest",
+        body: [
+          "The first run is mostly a battle with your own head. You may feel slow, self-conscious and sure that everyone is watching. They aren't. Pick a quiet route or a park loop, go at a time that suits you, and remember that every runner you pass once did a first run too.",
+          "Go slower than you think you need to. A good rule is that you should be able to say a sentence while you run. If you can't, ease off. Speed comes later, and for this plan it doesn't matter at all.",
+        ],
+      },
+      {
+        heading: "The weeks where people wobble",
+        body: [
+          "Most people find the first few weeks go better than expected. Then the runs get longer, and there is often a week where the jump feels big. This is where lots of people quietly stop.",
+          "Here's the secret: repeating a week is not failing. Plenty of people repeat a run, or a whole week, before moving on. The plan still works if it takes you twelve weeks instead of nine. What doesn't work is skipping rest days to catch up, because that is when niggles turn into injuries.",
+        ],
+      },
+      {
+        heading: "Aches, pains and kit",
+        body: [
+          "Some stiffness in your legs for a day or two is normal when you start. Sharp pain, pain that gets worse as you run, or pain in a joint that hangs around is different: stop, rest, and get it checked if it doesn't settle. If you have a heart condition or any worries about your health, the NHS suggests talking to a GP before you start.",
+          "You don't need much kit. Comfortable clothes, a supportive sports bra if you need one, and decent running shoes make the biggest difference. In winter, wear something bright or reflective and stick to well-lit routes when it's dark.",
+        ],
+      },
+      {
+        heading: "Thirty minutes isn't always 5k (and that's fine)",
+        body: [
+          "Here's something nobody tells you at the start: the end of the plan is about time, not distance. Running for 30 minutes gets some people past 5k, and leaves others a little short. Both are a brilliant result.",
+          "If you want to cover the full distance, keep running three times a week and add a few minutes at a time. There is no rush.",
+        ],
+      },
+      {
+        heading: "Your first 5k start line",
+        body: [
+          "The most popular place to run your first 5k is parkrun: a free, timed 5k every Saturday morning in parks across the UK. People walk, jog and run it, there's always a volunteer at the back, and nobody minds how long you take.",
+          "If you want more help, a running coach can look at how you run, build your plan around your week, and keep you going when motivation dips. On LocalPT you can find running coaches by town, as well as outdoor bootcamps where running is part of the mix.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/running", label: "Running coaches" },
+      { href: "/articles/how-parkrun-changed-saturday-mornings", label: "How parkrun changed Saturday mornings" },
+      { href: "/articles/training-through-a-british-winter", label: "Keeping going through a British winter" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "how-to-start-lifting-weights",
+    title: "How to start lifting weights as a beginner (without getting hurt)",
+    summary: "Why strength training is worth doing at any age, what your first few weeks with weights should feel like, and the beginner mistakes that lead to injuries.",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    section: "training",
+    headline: "Lifting weights isn't just for bodybuilders. Here's how to start without getting hurt",
+    photo: { alt: "A woman lifts a barbell from the floor while a trainer watches her form", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/woman-lifting-weights-with-trainer-watching-rD0poLlu57M" },
+    quick: [
+      "UK guidelines say adults should do strength work on at least two days a week.",
+      "Learn a handful of movements before you worry about the weight.",
+      "Add a little at a time. Big jumps are how beginners get hurt.",
+    ],
+    callout: { at: 0, big: "2", text: "days a week of muscle-strengthening activity: what the UK Chief Medical Officers recommend for adults" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "Strength isn't just for gym regulars",
+        body: [
+          "Lifting weights used to have an image problem: grunting, mirrors and protein shakes. These days the weights area is full of all sorts of people, and for good reason. The UK Chief Medical Officers' guidelines say adults should do activities that strengthen their muscles on at least two days a week, alongside around 150 minutes of moderate activity such as brisk walking.",
+          "Most people manage the walking far more easily than the strength part. Yet getting stronger makes everyday life easier at any age: carrying shopping, lifting children, getting up from the floor, and staying steady on your feet as you get older.",
+        ],
+      },
+      {
+        heading: "Weights don't have to mean barbells",
+        body: [
+          "Muscle-strengthening activity covers a lot more than the barbell. Dumbbells, kettlebells, resistance bands, gym machines and your own body weight all count. So does heavy gardening, according to the NHS.",
+          "For a beginner, the best kit is whatever you will actually use. A couple of dumbbells at home can be a brilliant start. Machines in a gym are a good way to learn because they guide the movement. Free weights take a bit more practice but let you train in more natural ways.",
+        ],
+      },
+      {
+        heading: "Learn the movements first",
+        body: [
+          "Almost every strength programme is built from the same handful of movements: squatting, hinging at the hips (think picking something up from the floor), pushing, pulling and carrying. Learn to do those well with light weights, or none at all, before you worry about how much you're lifting.",
+          "This is where a trainer earns their money. A good one will watch how you move, give you one or two simple pointers at a time, and pick exercises that suit your body and any old injuries. Even a few sessions to learn the basics can make training on your own far safer.",
+        ],
+      },
+      {
+        heading: "What the first few weeks should feel like",
+        body: [
+          "Early sessions should feel a bit too easy. Finish each set feeling you could have done a few more, rather than straining for the last one. Your body needs time to learn the movement, and your muscles, tendons and joints need time to get used to the load.",
+          "Expect to feel stiff for a day or two after the first few sessions. That's normal and usually fades as you get used to it. Sharp pain, or pain in a joint that doesn't go away, is a sign to stop and get it checked.",
+        ],
+      },
+      {
+        heading: "The beginner mistakes that lead to injuries",
+        body: [
+          "The most common one is adding too much, too soon. Progress comes from small steps: a little more weight, an extra rep or an extra set, not a big leap because you felt good last week. The second is copying a routine built for someone with years of training behind them. The third is skipping rest. Muscles get stronger between sessions, not during them, so leave a day or so between training the same muscles hard.",
+          "And don't let your ego pick the weight. Nobody in the gym is keeping score, and the people who stay injury-free tend to be the ones who are happy to go lighter and do it well.",
+        ],
+      },
+      {
+        heading: "Getting help",
+        body: [
+          "If you'd like someone to show you the ropes, look for a trainer who lists strength training, or who works with beginners. If you're older, pregnant, have recently had a baby or have a health condition, look for experience with that, and check with your GP or midwife first if you are unsure. If you'd rather follow a plan on your own, our shop has a beginner gym plan and a dumbbell-only plan for home.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/strength", label: "Strength trainers" },
+      { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/specialisms/older-adults", label: "Healthy ageing trainers" },
+      { href: "/articles/what-happens-in-a-personal-training-session", label: "What happens in a PT session?" },
+    ],
+  },
+  {
+    slug: "personal-training-for-weight-loss",
+    title: "Personal training for weight loss: what to expect, honestly",
+    summary: "What a personal trainer can and can't do if you want to lose weight, how much difference exercise really makes, and what a sensible rate of weight loss looks like.",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    section: "body-mind",
+    headline: "Want to lose weight with a personal trainer? What they can (and can't) do for you",
+    photo: { alt: "A trainer kneels beside a woman to coach her through a dumbbell exercise", credit: "maxhome fitness", source: "https://unsplash.com/photos/a-man-and-woman-exercising-wSUlQl8HPYc" },
+    quick: [
+      "Exercise helps, but what you eat usually makes the bigger difference to weight.",
+      "The NHS suggests aiming to lose 0.5 to 1kg a week.",
+      "Be wary of anyone promising dramatic results by a set date.",
+    ],
+    callout: { at: 2, big: "1kg", text: "a week at most: the NHS suggests aiming to lose 0.5 to 1kg (1 to 2lb) a week" },
+    shop: "high-protein-guide",
+    sections: [
+      {
+        heading: "The honest bit first",
+        body: [
+          "Losing weight is one of the most common reasons people look for a personal trainer, especially in January. A good trainer can help a lot. But it is worth knowing up front what they can and can't do, so you choose the right person and don't feel let down in March.",
+          "Exercise on its own usually makes a smaller difference to your weight than people hope. An hour with a trainer burns energy, but it is easy to eat that back without noticing. Where exercise really earns its place is in everything else: stronger muscles, a fitter heart, better sleep and mood, and a routine that makes healthier choices feel easier.",
+        ],
+      },
+      {
+        heading: "What a trainer can do for you",
+        body: [
+          "A trainer can build a plan you can stick to, help you get stronger so everyday life gets easier, and keep you turning up when motivation dips. They can also help you move more outside sessions, which matters just as much: the NHS suggests adults get around 150 minutes of activity a week, and that can be broken into shorter sessions.",
+          "Many trainers will also talk about food, sleep and habits in general terms. That kind of general healthy-eating guidance is useful. Detailed or medical diet advice is a different job.",
+        ],
+      },
+      {
+        heading: "What a sensible rate looks like",
+        body: [
+          "The NHS suggests aiming to lose 0.5 to 1kg (1 to 2lb) a week. That can feel slow when you're keen, but it adds up over months, and it is far more likely to last than a crash plan.",
+          "The scales also wobble from day to day for all sorts of reasons. Many trainers suggest tracking other things too: how your clothes fit, how far you can walk, how much you can lift, or how you feel getting up the stairs.",
+        ],
+      },
+      {
+        heading: "Trainers, nutritionists and dietitians",
+        body: [
+          "In the UK, dietitian is a protected title: dietitians are registered with the Health and Care Professions Council and can give medical diet advice, for example if you have diabetes or another health condition. Nutritionist and personal trainer are not protected titles in the same way, so qualifications vary.",
+          "If you have a health condition, take regular medication or are thinking about a big change to how you eat, speak to your GP first, who can refer you on if needed. The NHS also has a free NHS Weight Loss Plan app with tips on eating and moving more.",
+        ],
+      },
+      {
+        heading: "Red flags to watch for",
+        body: [
+          "Be wary of any trainer who promises a set amount of weight lost by a set date, sells you a strict diet or supplements as part of the package, or makes you feel bad about your body. Good trainers talk about health, strength and habits, and they ask about your medical history before they start.",
+          "Also be wary of anyone who pushes you to buy a big block of sessions before you've met. Try a session or a short block first, and see how you get on.",
+        ],
+      },
+      {
+        heading: "Finding the right trainer",
+        body: [
+          "Look for trainers who list weight loss and who talk about building habits, not quick fixes. If you're starting from scratch or feel nervous about exercise, a trainer who works well with beginners is a good bet, and if you'd rather not train in a gym, plenty of trainers come to your home or coach outdoors.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/weight-loss", label: "Weight loss trainers" },
+      { href: "/specialisms/home-visits", label: "Trainers who come to your home" },
+      { href: "/articles/starting-with-a-personal-trainer-in-january", label: "A realistic first 12 weeks" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
     slug: "how-to-find-a-personal-trainer",
     title: "How to find a personal trainer near you: where to look and how to choose",
     summary: "Where to look for a personal trainer near you, how to narrow it down to three, and what to say in your first message, whether you're a complete beginner or getting back into it.",
@@ -1088,6 +1354,10 @@ export const dateLabel = (iso: string, short = false) =>
 const ARTICLE_TOPICS: Record<string, string[]> = {
   "christmas-gifts-for-people-who-train": ["running", "pilates", "general-fitness", "confidence"],
   "how-to-find-a-personal-trainer": ["confidence", "general-fitness", "online", "home-visits"],
+  "is-a-personal-trainer-worth-it": ["confidence", "general-fitness", "bootcamp", "online"],
+  "couch-to-5k-what-your-first-5k-is-really-like": ["running", "endurance", "confidence"],
+  "how-to-start-lifting-weights": ["strength", "muscle-gain", "powerlifting", "kettlebells"],
+  "personal-training-for-weight-loss": ["weight-loss", "home-visits", "confidence"],
   "how-parkrun-changed-saturday-mornings": ["running", "endurance", "general-fitness"],
   "training-through-a-british-winter": ["home-visits", "online", "general-fitness"],
   "pilates-for-beginners": ["pilates", "confidence", "mobility", "flexibility"],
