@@ -1,0 +1,203 @@
+import Link from "next/link";
+import { JsonLd } from "./JsonLd";
+import { milesBetween } from "@/lib/geocode";
+import { PARKRUN_RADIUS, parkrunUrl, type NearbyParkruns } from "@/lib/parkrun";
+import { liveTopics, type TownStats } from "@/lib/stats";
+import { SPORTS, type City } from "@/lib/taxonomy";
+import { TOWN_RADIUS, lowerFirst } from "@/lib/topics";
+
+/**
+ * The local part of a town page: what our own listings say about training in this town, the free parkruns
+ * nearby, and plain answers to the questions people search for. Every number comes from the listings or from
+ * parkrun's public event list, so each town's page says something no other town's page says.
+ */
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const miles = (m: number) => (m < 1 ? "under a mile" : `${Math.round(m)} ${Math.round(m) === 1 ? "mile" : "miles"}`);
+const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? ""));
+
+type Row = { label: React.ReactNode; value: React.ReactNode; href?: string };
+
+function Rows({ rows }: { rows: Row[] }) {
+  return (
+    <ul className="mt-4 border-t border-line">
+      {rows.map((r, i) => {
+        const inner = (
+          <>
+            <span className="min-w-0">{r.label}</span>
+            <span className="shrink-0 tabular-nums text-muted">{r.value}</span>
+          </>
+        );
+        const cls = "flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-sm";
+        return (
+          <li key={i}>
+            {r.href ? (
+              r.href.startsWith("http") ? (
+                <a href={r.href} rel="noopener" target="_blank" className={`${cls} font-medium hover:border-accent hover:text-accent`}>{inner}</a>
+              ) : (
+                <Link href={r.href} className={`${cls} font-medium hover:border-accent hover:text-accent`}>{inner}</Link>
+              )
+            ) : (
+              <div className={cls}>{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownStats; parkruns: NearbyParkruns | null; nearby: City[] }) {
+  if (!s.total) return null;
+  const town = city.name;
+  const base = `/locations/${city.slug}`;
+  const topics = liveTopics(s);
+  const has = (slug: string) => topics.some((t) => t.topic.slug === slug);
+  const districts = Object.entries(s.districts)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en", { numeric: true }))
+    .slice(0, 12)
+    .map(([d]) => d)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const sports = SPORTS.map((x) => ({ ...x, n: s.sports[x.slug] ?? 0 }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
+    .slice(0, 5);
+  const bootcamps = s.topics.bootcamp ?? 0;
+  const runners = s.topics.running ?? 0;
+
+  const glance: Row[] = [
+    { label: `Independent trainers within ${TOWN_RADIUS} miles`, value: s.total },
+    ...(s.own ? [{ label: `Based closer to ${town} than any other town we list`, value: s.own }] : []),
+    ...(s.homeVisits ? [{ label: "Will train you at home", value: s.homeVisits, href: has("home-visits") ? `${base}/home-visits` : undefined }] : []),
+    ...(s.online ? [{ label: "Also coach online", value: s.online }] : []),
+    ...(bootcamps ? [{ label: "Run outdoor bootcamps or small groups", value: bootcamps, href: has("bootcamp") ? `${base}/bootcamp` : undefined }] : []),
+    ...(runners ? [{ label: "Coach running", value: runners, href: has("running") ? `${base}/running` : undefined }] : []),
+  ];
+
+  const runs: Row[] = parkruns?.closest.map((x) => ({ label: x.event.name, value: miles(x.miles), href: parkrunUrl(x.event) })) ?? [];
+
+  // Questions people search for, answered only from what is listed.
+  const faqs: { q: string; a: React.ReactNode; text: string }[] = [];
+  {
+    const where = districts.length ? `, in postcodes including ${list(districts.slice(0, 6))}` : "";
+    const text = `We list ${plural(s.total, "independent personal trainer")} within ${TOWN_RADIUS} miles of ${town}.${s.own ? ` ${s.own === s.total ? (s.own === 1 ? "They are" : `All ${s.own} are`) : `${s.own} of them ${s.own === 1 ? "is" : "are"}`} based closer to ${town} than to any other town we cover${where}.` : ""} They are self-employed trainers, small studios and instructors, and you contact each one directly.`;
+    faqs.push({ q: `How many personal trainers are there in ${town}?`, a: text, text });
+  }
+  if (topics.length) {
+    const top = topics.filter((t) => t.topic.kind !== "home").slice(0, 5);
+    const text = `The most common specialisms among trainers near ${town} are ${list(top.map((t) => `${lowerFirst(t.topic.name)} (${t.count})`))}.`;
+    faqs.push({
+      q: `What do personal trainers in ${town} specialise in?`,
+      a: (
+        <>
+          The most common specialisms among trainers near {town} are{" "}
+          {top.map((t, i) => (
+            <span key={t.topic.slug}>
+              {i > 0 && (i === top.length - 1 ? " and " : ", ")}
+              <Link href={`${base}/${t.topic.slug}`} className="underline decoration-line underline-offset-2 hover:text-accent">{lowerFirst(t.topic.name)}</Link> ({t.count})
+            </span>
+          ))}
+          .
+        </>
+      ),
+      text,
+    });
+  }
+  {
+    const text = s.homeVisits
+      ? `Yes. ${plural(s.homeVisits, "trainer")} near ${town} ${s.homeVisits === 1 ? "says they" : "say they"} will come to you, at home or somewhere nearby.`
+      : `None of the trainers we list near ${town} say they do home visits yet.${s.online ? ` ${plural(s.online, "trainer")} near ${town} also ${s.online === 1 ? "coaches" : "coach"} online, which works from home.` : ""}`;
+    faqs.push({
+      q: `Can a personal trainer come to my home in ${town}?`,
+      a: s.homeVisits && has("home-visits") ? <>{text} <Link href={`${base}/home-visits`} className="underline decoration-line underline-offset-2 hover:text-accent">See mobile trainers near {town}</Link>.</> : text,
+      text,
+    });
+  }
+  if (parkruns && (parkruns.total || parkruns.nearest)) {
+    const p = parkruns;
+    const first = p.closest[0];
+    const runText = p.total > 1
+      ? `${p.total} free parkruns start within ${PARKRUN_RADIUS} miles of ${town}, the closest being ${first.event.name} (${miles(first.miles)} from the centre).`
+      : p.total === 1
+        ? `${first.event.name} is the only parkrun within ${PARKRUN_RADIUS} miles of ${town}, ${miles(first.miles)} from the centre.`
+      : `The nearest parkrun to ${town} is ${p.nearest!.event.name}, about ${miles(p.nearest!.miles)} away.`;
+    const groups = bootcamps ? ` ${plural(bootcamps, "trainer")} near ${town} ${bootcamps === 1 ? "runs" : "run"} outdoor bootcamps or small-group sessions${runners ? `, and ${runners} ${runners === 1 ? "coaches" : "coach"} running` : ""}.` : runners ? ` ${plural(runners, "trainer")} near ${town} ${runners === 1 ? "coaches" : "coach"} running.` : "";
+    const text = `${runText}${groups}`;
+    faqs.push({ q: `Where can I train outdoors near ${town}?`, a: text, text });
+  }
+  if (s.online) {
+    const text = `Yes. ${plural(s.online, "trainer")} near ${town} also ${s.online === 1 ? "coaches" : "coach"} online, so you can start from home and meet in person later.`;
+    faqs.push({ q: `Can I train online with a trainer from ${town}?`, a: <>{text} <Link href="/online" className="underline decoration-line underline-offset-2 hover:text-accent">Browse UK online coaches</Link>.</>, text });
+  }
+  if (nearby.length) {
+    const close = nearby.slice(0, 4).map((c) => `${c.name} (${miles(milesBetween(city, c))})`);
+    const text = `The closest other towns we cover are ${list(close)}. Trainers often travel, so widen the distance above to see them in your results.`;
+    faqs.push({ q: `Which towns near ${town} have personal trainers?`, a: text, text });
+  }
+
+  return (
+    <section className="border-t border-line">
+      <div className="mx-auto max-w-7xl px-4 py-14">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="eyebrow text-accent">From our listings</p>
+            <h2 className="display mt-3 text-2xl">Personal training in {town}</h2>
+            <Rows rows={glance} />
+            {districts.length > 0 && (
+              <p className="mt-4 text-sm text-muted">
+                <span className="font-semibold text-ink">Postcodes our {town} trainers list:</span> {districts.join(", ")}
+              </p>
+            )}
+            {sports.length > 0 && (
+              <p className="mt-2 text-sm text-muted">
+                <span className="font-semibold text-ink">Sports they coach for:</span> {sports.map((x) => `${x.name} (${x.n})`).join(", ")}
+              </p>
+            )}
+          </div>
+          {parkruns && (runs.length > 0 || parkruns.nearest) && (
+            <div>
+              <p className="eyebrow text-accent">Free every Saturday</p>
+              <h2 className="display mt-3 text-2xl">parkruns near {town}</h2>
+              <p className="mt-3 max-w-xl text-sm text-muted">
+                Free, timed 5k runs and walks in local parks, every Saturday morning, run by volunteers. A good first goal to train for.
+              </p>
+              {runs.length > 0 ? (
+                <Rows rows={runs} />
+              ) : (
+                <Rows rows={[{ label: parkruns.nearest!.event.name, value: miles(parkruns.nearest!.miles), href: parkrunUrl(parkruns.nearest!.event) }]} />
+              )}
+              <p className="mt-4 text-sm text-muted">
+                {parkruns.total > runs.length && <>{plural(parkruns.total, "parkrun")} start within {PARKRUN_RADIUS} miles. </>}
+                {parkruns.juniors > 0 && <>{plural(parkruns.juniors, "junior parkrun")} (2k, Sunday mornings, ages 4 to 14) {parkruns.juniors === 1 ? "is" : "are"} also within {PARKRUN_RADIUS} miles. </>}
+                Distances are straight-line from the centre of {town}. LocalPT isn’t connected to parkrun.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {faqs.length > 0 && (
+          <div className="mt-16">
+            <h2 className="display text-2xl">Questions about personal trainers in {town}</h2>
+            <dl className="mt-4 max-w-3xl border-t border-line">
+              {faqs.map((f) => (
+                <div key={f.q} className="border-b border-line py-4">
+                  <dt className="font-semibold">{f.q}</dt>
+                  <dd className="mt-1.5 text-muted">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </div>
+      {faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.text } })),
+          }}
+        />
+      )}
+    </section>
+  );
+}
