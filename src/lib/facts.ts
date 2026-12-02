@@ -1,5 +1,5 @@
 import { CITIES } from "./taxonomy";
-import { TOPICS, TOWN_RADIUS, topicBySlug, topicLower } from "./topics";
+import { TOPICS, topicBySlug, topicLower } from "./topics";
 import type { TownStats } from "./stats";
 
 /**
@@ -58,7 +58,7 @@ export function buildFacts(uk: Uk, stats: Record<string, TownStats>): Fact[] {
 
   // How many towns have real choice.
   const choice = towns.filter((c) => (stats[c.slug]?.total ?? 0) >= 10).length;
-  if (choice >= 5) facts.push({ big: String(choice), text: `towns and cities have ten or more trainers to choose from within ${TOWN_RADIUS} miles.`, href: "/locations", cta: "Browse towns" });
+  if (choice >= 5) facts.push({ big: String(choice), text: `towns and cities have ten or more trainers to choose from.`, href: "/locations", cta: "Browse towns" });
 
   // Town with the most of a few specialisms people search for.
   for (const slug of ["pilates", "bootcamp", "pre-post-natal", "older-adults", "running"]) {
@@ -76,7 +76,7 @@ export function buildFacts(uk: Uk, stats: Record<string, TownStats>): Fact[] {
 
   // The town with the most choice.
   const [busiest, next] = towns.map((c) => ({ c, n: stats[c.slug].total })).sort((a, b) => b.n - a.n);
-  if (busiest && (!next || next.n < busiest.n)) facts.push({ big: String(busiest.n), text: `trainers listed within ${TOWN_RADIUS} miles of ${busiest.c.name}, more than any other town we cover.`, href: `/locations/${busiest.c.slug}`, cta: `Trainers in ${busiest.c.name}` });
+  if (busiest && (!next || next.n < busiest.n)) facts.push({ big: String(busiest.n), text: `trainers listed around ${busiest.c.name}, more than any other town we cover.`, href: `/locations/${busiest.c.slug}`, cta: `Trainers in ${busiest.c.name}` });
 
   return facts;
 }

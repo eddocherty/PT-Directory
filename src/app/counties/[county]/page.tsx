@@ -1,3 +1,4 @@
+import { TOWN_RADIUS } from "@/lib/topics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,7 +41,7 @@ export default async function CountyPage({ params }: Props) {
       <Breadcrumbs items={[{ name: "Locations", href: "/locations" }, { name: county.name, href: `/counties/${county.slug}` }]} />
       <h1 className="display mt-5 text-4xl sm:text-6xl">Personal trainers in {county.name}</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
-        {county.towns.length === 1 ? `We cover ${county.towns[0].name} in ${county.name}.` : `We cover ${county.towns.length} towns and cities in ${county.name}.`} Each town page lists independent trainers within 25 miles, nearest first.
+        {county.towns.length === 1 ? `We cover ${county.towns[0].name} in ${county.name}.` : `We cover ${county.towns.length} towns and cities in ${county.name}.`} Each town page lists independent trainers within {TOWN_RADIUS} miles, nearest first, plus anyone further out for whom it is the nearest town.
       </p>
 
       <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -53,7 +54,7 @@ export default async function CountyPage({ params }: Props) {
                 <span className="display text-2xl group-hover:text-accent">{t.name}</span>
                 <Arrow className="h-4 w-4 text-muted group-hover:text-accent" />
               </Link>
-              <p className="mt-1 text-sm text-muted">{s?.total ? `${s.total} trainers within 25 miles` : "No trainers listed yet"}</p>
+              <p className="mt-1 text-sm text-muted">{s?.total ? `${s.total} trainers listed` : "No trainers listed yet"}</p>
               {top.length > 0 && (
                 <ul className="mt-4 flex flex-col gap-1 text-sm">
                   {top.map((x) => (

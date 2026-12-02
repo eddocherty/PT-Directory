@@ -1,15 +1,20 @@
 import { unstable_cache } from "next/cache";
 import { CITIES, type City } from "./taxonomy";
 import { TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
-import { searchTrainers } from "./trainers";
+import { searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
 import { milesBetween } from "./geocode";
 import { AREAS, AREA_RADIUS, type Area } from "./areas";
 
 /** Real numbers for one town, used for page copy, links and deciding which pages exist. */
 export type TownStats = {
   slug: string;
-  /** Trainers within the town radius (what the town page lists). */
+  /** Everyone the town page lists: trainers within the town radius plus `extras`. */
   total: number;
+  /** Trainers within the town radius. */
+  near: number;
+  /** Trainers further out than the town radius whose nearest town is this one, nearest first. Listed on the page
+   *  under their own heading, so every trainer appears on at least one town page. */
+  extras: TrainerSummary[];
   /** Trainers whose nearest covered town is this one. Towns close together share most of their
    *  radius, so this decides which pages Google sees: a town without its own trainers would only repeat a neighbour. */
   own: number;
@@ -29,23 +34,34 @@ const DAY = 60 * 60 * 24;
 
 type Near = { id: string; distance: number; tags: string[]; online: boolean; home: boolean; district: string | null; sports: string[] };
 
-async function nearTown(city: City): Promise<Near[]> {
-  const { trainers } = await searchTrainers({ lat: city.lat, lng: city.lng, radius: TOWN_RADIUS }, 2000);
-  return trainers.map((t) => ({
-    id: t.id,
-    distance: t.distance_miles ?? TOWN_RADIUS,
-    tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])],
-    online: t.online,
-    home: t.home_visits,
-    district: t.postcode_district?.trim().toUpperCase() || null,
-    sports: t.sports ?? [],
-  }));
+const toNear = (t: TrainerSummary, fallback: number): Near => ({
+  id: t.id,
+  distance: t.distance_miles ?? fallback,
+  tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])],
+  online: t.online,
+  home: t.home_visits,
+  district: t.postcode_district?.trim().toUpperCase() || null,
+  sports: t.sports ?? [],
+});
+
+/** Every placed trainer's nearest town we cover, and how far it is, whatever the distance. */
+async function trainerHomes(): Promise<Record<string, { town: string; d: number }>> {
+  const home: Record<string, { town: string; d: number }> = {};
+  for (const p of await trainerPoints()) {
+    let best: { town: string; d: number } | undefined;
+    for (const c of CITIES) {
+      const d = milesBetween(p, c);
+      if (!best || d < best.d) best = { town: c.slug, d };
+    }
+    if (best) home[p.id] = best;
+  }
+  return home;
 }
 
 /** Pseudo-specialism for trainers who come to you, so home-visit pages share the specialism page logic. */
 export const HOME_VISITS = "home-visits";
 
-const empty = (slug: string): TownStats => ({ slug, total: 0, own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {}, districts: {}, sports: {} });
+const empty = (slug: string): TownStats => ({ slug, total: 0, near: 0, extras: [], own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {}, districts: {}, sports: {} });
 
 function tally(values: (string | null)[]) {
   const out: Record<string, number> = {};
@@ -62,31 +78,48 @@ function count(list: Near[]) {
 /** Stats for every town. Cached for six hours so the sitemap and hub pages don't hit the database each time. */
 export const allTownStats = unstable_cache(
   async (): Promise<Record<string, TownStats>> => {
-    const near: Record<string, Near[]> = {};
+    // Each trainer belongs to the one town they are nearest to, however far away it is.
+    const home = await trainerHomes().catch((e) => {
+      console.error("trainer homes", e);
+      return {} as Record<string, { town: string; d: number }>;
+    });
+    const reach: Record<string, number> = {};
+    for (const h of Object.values(home)) reach[h.town] = Math.max(reach[h.town] ?? 0, h.d);
+    const found: Record<string, TrainerSummary[]> = {};
     for (let i = 0; i < CITIES.length; i += 8) {
       const batch = CITIES.slice(i, i + 8);
-      const done = await Promise.all(
-        batch.map((c) =>
-          nearTown(c).catch((e) => {
-            console.error("town stats", c.slug, e);
-            return [] as Near[];
-          }),
-        ),
+      await Promise.all(
+        batch.map(async (c) => {
+          // Far enough to reach this town's furthest trainer of its own.
+          const radius = Math.max(TOWN_RADIUS, Math.ceil((reach[c.slug] ?? 0) + 1));
+          found[c.slug] = await searchTrainers({ lat: c.lat, lng: c.lng, radius }, 2000)
+            .then((r) => r.trainers)
+            .catch((e) => {
+              console.error("town stats", c.slug, e);
+              return [] as TrainerSummary[];
+            });
+        }),
       );
-      batch.forEach((c, j) => (near[c.slug] = done[j]));
     }
-    // Each trainer belongs to the one town they are nearest to.
-    const home: Record<string, { town: string; d: number }> = {};
-    for (const [town, list] of Object.entries(near))
-      for (const t of list) if (!home[t.id] || t.distance < home[t.id].d) home[t.id] = { town, d: t.distance };
+    // If the locations could not be read, fall back to the nearest town among the searches.
+    for (const [town, list] of Object.entries(found))
+      for (const t of list) {
+        const d = t.distance_miles ?? TOWN_RADIUS;
+        if (!(t.id in home) || (!reach[home[t.id].town] && d < home[t.id].d)) home[t.id] = { town, d };
+      }
     const out: Record<string, TownStats> = {};
     for (const c of CITIES) {
-      const list = near[c.slug] ?? [];
+      const all = found[c.slug] ?? [];
+      const inside = all.filter((t) => (t.distance_miles ?? 0) <= TOWN_RADIUS);
+      const extras = all.filter((t) => (t.distance_miles ?? 0) > TOWN_RADIUS && home[t.id]?.town === c.slug);
+      const list = [...inside, ...extras].map((t) => toNear(t, TOWN_RADIUS));
       const own = list.filter((t) => home[t.id]?.town === c.slug);
       out[c.slug] = list.length
         ? {
             slug: c.slug,
             total: list.length,
+            near: inside.length,
+            extras,
             own: own.length,
             ownTopics: count(own),
             online: list.filter((t) => t.online).length,
@@ -99,8 +132,8 @@ export const allTownStats = unstable_cache(
     }
     return out;
   },
-  // The town count is in the key so a deploy that adds towns gets fresh stats straight away.
-  ["all-town-stats-v4", String(CITIES.length)],
+  // The town count and radius are in the key so a deploy that changes either gets fresh stats straight away.
+  ["all-town-stats-v4", String(CITIES.length), String(TOWN_RADIUS)],
   { revalidate: DAY / 4 },
 );
 
@@ -161,7 +194,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function describeTown(name: string, s: TownStats): string {
   if (!s.total) return `We don’t list any independent trainers within ${TOWN_RADIUS} miles of ${name} yet. Online coaches can work with you from anywhere in the UK.`;
   const top = liveTopics(s).slice(0, 3).map((x) => `${topicLower(x.topic.name)} (${x.count})`);
-  const parts = [`${plural(s.total, "independent trainer is", "independent trainers are")} listed within ${TOWN_RADIUS} miles of ${name}${s.own && s.own < s.total ? `, ${s.own} of them closer to ${name} than to any other town we cover` : ""}.`];
+  const parts = s.near
+    ? [`${plural(s.near, "independent trainer is", "independent trainers are")} listed within ${TOWN_RADIUS} miles of ${name}${s.own && s.own < s.near ? `, ${s.own} of them closer to ${name} than to any other town we cover` : ""}.`]
+    : [];
+  if (s.extras.length) parts.push(`${plural(s.extras.length, s.near ? "more trainer is" : "independent trainer is", s.near ? "more trainers are" : "independent trainers are")} based further out, with ${name} as the nearest town we cover.`);
   if (top.length) parts.push(`The most common specialisms are ${top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top.at(-1)}` : top[0]}.`);
   if (s.online) parts.push(`${s.online} also ${s.online === 1 ? "coaches" : "coach"} online.`);
   return parts.join(" ");

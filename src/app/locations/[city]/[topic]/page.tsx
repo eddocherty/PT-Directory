@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
+import { FurtherOut } from "@/components/FurtherOut";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { AREA_RADIUS, areaBy, areasIn, type Area } from "@/lib/areas";
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return {};
   return {
     title: `${d.count} ${lowerFirst(d.topic.people)} in ${d.city.name}`,
-    description: `${d.count} independent trainers within ${TOWN_RADIUS} miles of ${d.city.name} ${d.topic.kind === "home" ? "will train you at home" : `list ${topicLower(d.topic.name)} as a specialism`}. Compare them and get in touch directly.`,
+    description: `${d.count} independent trainers around ${d.city.name} ${d.topic.kind === "home" ? "will train you at home" : `list ${topicLower(d.topic.name)} as a specialism`}. Compare them and get in touch directly.`,
     alternates: { canonical: `/locations/${d.city.slug}/${d.topic.slug}` },
     // Shown to visitors, but only indexed when enough of these trainers are based in this town rather than a neighbour.
     robots: townTopicIndexable(d.stats[d.city.slug], d.topic.slug) ? undefined : { index: false, follow: true },
@@ -82,7 +83,10 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
   // The specialism is fixed by the URL. Filters and paging carry on from the town page.
   const [key, value] = topicParam(topic);
   const forced: RawParams = { ...sp, [key]: value };
-  const f = parseFilters(forced);
+  const f = { ...parseFilters(forced), radius: sp.radius ? parseFilters(forced).radius : TOWN_RADIUS };
+  const extras = (stats[city.slug]?.extras ?? []).filter((t) =>
+    topic.kind === "home" ? t.home_visits : topic.kind === "style" ? t.styles.includes(topic.slug) : t.goals.includes(topic.slug),
+  );
   const { trainers, total } = await cachedSearch({ ...f, lat: city.lat, lng: city.lng });
   const others = liveTopics(stats[city.slug]).filter((x) => x.topic.slug !== topic.slug);
   const nearby = nearbyTowns(city, stats, 6, topic.slug);
@@ -97,7 +101,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
           { name: topic.name, href: `/locations/${city.slug}/${topic.slug}` },
         ]}
         title={`${topic.people} in ${city.name}`}
-        subtitle={`${count} independent trainers within ${TOWN_RADIUS} miles of ${city.name} ${topic.kind === "home" ? "will come to your home, or train you in a local park" : `list ${topicLower(topic.name)} as a specialism`}${online ? `, and ${online} of those on this page also coach online` : ""}.`}
+        subtitle={`${count} independent trainers ${extras.length ? "around" : `within ${TOWN_RADIUS} miles of`} ${city.name} ${topic.kind === "home" ? "will come to your home, or train you in a local park" : `list ${topicLower(topic.name)} as a specialism`}${online ? `, and ${online} of those on this page also coach online` : ""}.`}
         intro={!Object.keys(sp).length && <TownTopicIntro city={city} topic={topic} s={stats[city.slug]} count={count} />}
         aboutTitle={`About ${topicLower(topic.name)} in ${city.name}`}
         filters={f}
@@ -107,6 +111,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
         total={total}
         params={forced}
         origin={city.name}
+        after={!Object.keys(sp).length && <FurtherOut town={city.name} radius={TOWN_RADIUS} trainers={extras} />}
         footer={
           <LinkSections>
             <LinkList

@@ -4,13 +4,14 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { TownGuide } from "@/components/TownGuide";
+import { FurtherOut } from "@/components/FurtherOut";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
-import { topicLower } from "@/lib/topics";
+import { TOWN_RADIUS, topicLower } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
 type Props = { params: Promise<{ city: string }>; searchParams: Promise<RawParams> };
@@ -42,7 +43,8 @@ export default async function CityPage({ params, searchParams }: Props) {
   const city = CITIES.find((c) => c.slug === slug);
   if (!city) notFound();
   const sp = await searchParams;
-  const f = parseFilters(sp);
+  // Town pages default to the town radius; a visitor can still widen it.
+  const f = { ...parseFilters(sp), radius: sp.radius ? parseFilters(sp).radius : TOWN_RADIUS };
   const [{ trainers, total }, stats, events] = await Promise.all([
     cachedSearch({ ...f, lat: city.lat, lng: city.lng }),
     allTownStats(),
@@ -71,6 +73,7 @@ export default async function CityPage({ params, searchParams }: Props) {
         total={total}
         params={sp}
         origin={city.name}
+        after={s && !hasFilters(sp) && <FurtherOut town={city.name} radius={TOWN_RADIUS} trainers={s.extras} />}
         footer={
           <>
           {s && !hasFilters(sp) && <TownGuide city={city} s={s} parkruns={parkrunsNear(city, events)} nearby={nearby} />}

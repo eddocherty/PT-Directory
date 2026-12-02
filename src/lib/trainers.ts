@@ -296,6 +296,46 @@ export async function publishedTrainerSlugs(): Promise<{ slug: string; updated_a
     .map(({ slug, updated_at }) => ({ slug, updated_at }));
 }
 
+/** Reads a PostGIS point as PostgREST returns it: GeoJSON, or hex EWKB text. */
+function pointOf(v: unknown): { lat: number; lng: number } | null {
+  if (v && typeof v === "object" && Array.isArray((v as { coordinates?: unknown }).coordinates)) {
+    const [lng, lat] = (v as { coordinates: number[] }).coordinates;
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  }
+  if (typeof v !== "string" || !/^[0-9a-f]+$/i.test(v) || v.length < 42) return null;
+  const b = Buffer.from(v, "hex");
+  const le = b[0] === 1;
+  const type = le ? b.readUInt32LE(1) : b.readUInt32BE(1);
+  const at = type & 0x20000000 ? 9 : 5; // skip the SRID when present
+  const lng = le ? b.readDoubleLE(at) : b.readDoubleBE(at);
+  const lat = le ? b.readDoubleLE(at + 8) : b.readDoubleBE(at + 8);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+
+/** Where every published, real trainer is based, read in pages of 1,000. Trainers without a location are left out. */
+export async function trainerPoints(): Promise<{ id: string; lat: number; lng: number }[]> {
+  const db = getSupabase();
+  if (!db) return [];
+  const out: { id: string; lat: number; lng: number }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("trainers")
+      .select("id, location")
+      .eq("status", "published")
+      .eq("is_sample", false)
+      .not("location", "is", null)
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const r of (data ?? []) as { id: string; location: unknown }[]) {
+      const p = pointOf(r.location);
+      if (p) out.push({ id: r.id, ...p });
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
 /** Landing-page searches, cached for an hour so town and specialism pages load fast. Keyed by the filters. */
 export const cachedSearch = unstable_cache(
   (f: SearchFilters) => searchTrainers(f),
