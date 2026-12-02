@@ -10,6 +10,8 @@ import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPICS, TOPIC_INTROS, lowerFirst, topicLower, topicBySlug, topicParam } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 import { articles } from "@/lib/articles";
+import { RaceSection } from "@/components/RaceList";
+import { upcomingRaces } from "@/lib/races";
 
 type Props = { params: Promise<{ topic: string }>; searchParams: Promise<RawParams> };
 
@@ -53,6 +55,20 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
         total={total}
         params={forced}
         footer={
+          <>
+          {topic.slug === "running" && (
+            <RaceSection
+              eyebrow="Something to train for"
+              title="Big UK races coming up"
+              intro={
+                <p>
+                  Marathons, half marathons and 10Ks across the UK, soonest first, each linked to its organiser’s own site.
+                  A coach can plan your weeks back from race day. For a free 5k every Saturday, every town page lists its nearest parkruns.
+                </p>
+              }
+              races={upcomingRaces()}
+            />
+          )}
           <LinkSections>
             <LinkList
               title={`${topic.name} by town`}
@@ -68,6 +84,7 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
               items={TOPICS.filter((t) => t.slug !== topic.slug).map((t) => ({ href: `/specialisms/${t.slug}`, label: t.people }))}
             />
           </LinkSections>
+          </>
         }
       />
       <JsonLd data={itemList(trainers.map((t) => ({ url: abs(`/trainers/${t.slug}`), name: t.name })))} />

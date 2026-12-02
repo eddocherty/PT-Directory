@@ -4,6 +4,9 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { FurtherOut } from "@/components/FurtherOut";
+import { RaceSection } from "@/components/RaceList";
+import Link from "next/link";
+import { RACE_RADIUS, racesNear } from "@/lib/races";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { AREA_RADIUS, areaBy, areasIn, type Area } from "@/lib/areas";
@@ -113,6 +116,16 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
         origin={city.name}
         after={!Object.keys(sp).length && <FurtherOut town={city.name} radius={TOWN_RADIUS} trainers={extras} />}
         footer={
+          <>
+          {topic.slug === "running" && (
+            <RaceSection
+              eyebrow="Something to train for"
+              title={`Races near ${city.name}`}
+              intro={<p>Marathons, half marathons and 10Ks starting within {RACE_RADIUS} miles of {city.name}, soonest first. <Link href="/specialisms/running#races" className="underline decoration-line underline-offset-2 hover:text-accent">See every UK race we list</Link>.</p>}
+              races={racesNear(city)}
+              from={city}
+            />
+          )}
           <LinkSections>
             <LinkList
               title={`${topic.name} in nearby towns`}
@@ -124,6 +137,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
             />
             <LinkList title="Across the UK" items={[{ href: `/specialisms/${topic.slug}`, label: `${topic.people} in every town` }]} />
           </LinkSections>
+          </>
         }
       />
       <JsonLd data={itemList(trainers.map((t) => ({ url: abs(`/trainers/${t.slug}`), name: t.name })))} />

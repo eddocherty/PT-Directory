@@ -2,6 +2,8 @@ import Link from "next/link";
 import { JsonLd } from "./JsonLd";
 import { milesBetween } from "@/lib/geocode";
 import { PARKRUN_RADIUS, parkrunUrl, type NearbyParkruns } from "@/lib/parkrun";
+import { RACE_RADIUS, racesNear } from "@/lib/races";
+import { RaceRows } from "./RaceList";
 import { liveTopics, type TownStats } from "@/lib/stats";
 import { SPORTS, type City } from "@/lib/taxonomy";
 import { TOWN_RADIUS, lowerFirst } from "@/lib/topics";
@@ -74,6 +76,8 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     ...(bootcamps ? [{ label: "Run outdoor bootcamps or small groups", value: bootcamps, href: has("bootcamp") ? `${base}/bootcamp` : undefined }] : []),
     ...(runners ? [{ label: "Coach running", value: runners, href: has("running") ? `${base}/running` : undefined }] : []),
   ];
+
+  const races = racesNear(city).slice(0, 4);
 
   const runs: Row[] = parkruns?.closest.map((x) => ({ label: x.event.name, value: miles(x.miles), href: parkrunUrl(x.event) })) ?? [];
 
@@ -176,6 +180,23 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
             </div>
           )}
         </div>
+
+        {races.length > 0 && (
+          <div className="mt-16 max-w-3xl">
+            <p className="eyebrow text-accent">Something to train for</p>
+            <h2 className="display mt-3 text-2xl">Races near {town}</h2>
+            <p className="mt-3 max-w-xl text-sm text-muted">
+              Big road races starting within {RACE_RADIUS} miles of {town}, soonest first, linked to each organiser’s own site.{" "}
+              {has("running") ? (
+                <Link href={`${base}/running`} className="underline decoration-line underline-offset-2 hover:text-accent">Find a running coach near {town}</Link>
+              ) : (
+                <Link href="/specialisms/running" className="underline decoration-line underline-offset-2 hover:text-accent">Find a running coach</Link>
+              )}{" "}
+              or <Link href="/specialisms/running#races" className="underline decoration-line underline-offset-2 hover:text-accent">see every UK race we list</Link>.
+            </p>
+            <RaceRows races={races} from={city} />
+          </div>
+        )}
 
         {faqs.length > 0 && (
           <div className="mt-16">
