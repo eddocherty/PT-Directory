@@ -9,6 +9,7 @@ export const TRAINING_STYLES: Option[] = [
   { slug: "boxing", name: "Boxing & combat" },
   { slug: "yoga", name: "Yoga" },
   { slug: "pilates", name: "Pilates" },
+  { slug: "reformer-pilates", name: "Reformer Pilates" },
   { slug: "kettlebells", name: "Kettlebells" },
   { slug: "calisthenics", name: "Calisthenics" },
   { slug: "running", name: "Running coaching" },

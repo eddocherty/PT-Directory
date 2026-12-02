@@ -82,7 +82,7 @@ const M = {
     title: "Calm and strong",
     why: "Controlled movement suits you: getting the basics right, moving better and building strength that makes everyday life easier.",
     lookFor: ["Pilates, mobility or rehab experience", "Asks about aches and old injuries first", "Explains why each exercise is there"],
-    styles: ["pilates", "mobility"], goals: ["rehab", "flexibility"], guide: "reformer-vs-mat-pilates", plan: "beginner-gym-plan",
+    styles: ["pilates", "reformer-pilates", "mobility"], goals: ["rehab", "flexibility"], guide: "reformer-vs-mat-pilates", plan: "beginner-gym-plan",
   },
   group: {
     title: "Small group energy",

@@ -18,6 +18,7 @@ const PEOPLE: Record<string, string> = {
   boxing: "Boxing personal trainers",
   yoga: "Yoga teachers",
   pilates: "Pilates instructors",
+  "reformer-pilates": "Reformer Pilates studios",
   kettlebells: "Kettlebell coaches",
   calisthenics: "Calisthenics coaches",
   running: "Running coaches",
@@ -55,6 +56,10 @@ export const MIN_TRAINERS = 3;
 export const TOWN_RADIUS = 25;
 
 /** "Pilates instructors" → "pilates instructors" for use mid-sentence, leaving HIIT and CrossFit alone. */
+/** "Reformer Pilates" → "reformer Pilates" for use mid-sentence. Pilates, HIIT and CrossFit keep their capitals. */
+export const topicLower = (name: string) =>
+  name.split(" ").map((w) => (/^(Pilates|HIIT|CrossFit)$/.test(w) ? w : w.toLowerCase())).join(" ");
+
 export const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^(CrossFit|Pilates)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
 /** Two or three plain sentences per specialism for its UK page: what it is, who it suits, what to ask a trainer.
@@ -76,6 +81,8 @@ export const TOPIC_INTROS: Record<string, string> = {
     "Yoga teachers listed here offer one-to-one or small group sessions, from gentle and restorative styles to faster, more athletic flows. Ask which style they teach and whether they adapt poses for injuries or stiff joints.",
   pilates:
     "Pilates works on core strength, posture and controlled movement, on a mat or on reformer machines. Many people use it alongside other training or after injury. Ask whether sessions are mat or equipment based, and what training the instructor has done.",
+  "reformer-pilates":
+    "Reformer Pilates uses a sliding carriage with springs and straps, so the machine adds resistance or support to each movement. Classes are usually small, because each person needs a reformer, and they often cost more than mat classes. Ask whether a beginner session or one-to-one introduction is needed before you join a group class.",
   kettlebells:
     "Kettlebell training builds strength and fitness with swings, cleans, presses and carries, using one or two bells. The swing is the movement to learn properly first, so a coach who spends time on it early is a good sign.",
   calisthenics:

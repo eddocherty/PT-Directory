@@ -14,7 +14,7 @@ type IconKind = "weights" | "flow" | "energy" | "run" | "box";
 function iconFor(styles: string[] = []): IconKind {
   const s = styles[0];
   if (!s) return "energy";
-  if (["pilates", "yoga", "mobility"].includes(s)) return "flow";
+  if (["pilates", "reformer-pilates", "yoga", "mobility"].includes(s)) return "flow";
   if (["strength", "bodybuilding", "powerlifting", "kettlebells"].includes(s)) return "weights";
   if (s === "running") return "run";
   if (s === "boxing") return "box";
