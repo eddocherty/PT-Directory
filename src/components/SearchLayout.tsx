@@ -9,7 +9,7 @@ import type { SearchFilters, TrainerSummary } from "@/lib/trainers";
 const KEEP_OUT = new Set(["location", "radius", "page"]);
 
 export function SearchLayout({
-  eyebrow, crumbs, title, subtitle, intro, aboutTitle, footer, filters, action, hideLocation, trainers, total, params, origin,
+  eyebrow, crumbs, title, subtitle, intro, aboutTitle, after, footer, filters, action, hideLocation, trainers, total, params, origin,
 }: {
   eyebrow?: string; crumbs?: Crumb[]; title: string;
   /**
@@ -21,6 +21,8 @@ export function SearchLayout({
   intro?: React.ReactNode;
   /** Heading for the About section. Defaults to "Good to know". */
   aboutTitle?: string;
+  /** Shown straight under the results, such as trainers just outside the radius. */
+  after?: React.ReactNode;
   /** Sections after the results, such as links to nearby towns. */
   footer?: React.ReactNode; filters: SearchFilters & { location?: string };
   action: string; hideLocation?: boolean; trainers: TrainerSummary[]; total: number; params: RawParams;
@@ -80,6 +82,7 @@ export function SearchLayout({
             basePath={action}
             origin={origin}
           />
+          {after}
         </section>
       </div>
       <section className="border-t border-line">

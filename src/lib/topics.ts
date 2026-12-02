@@ -52,8 +52,8 @@ export const topicBySlug = (slug: string) => TOPICS.find((t) => t.slug === slug)
 /** A town page for a specialism only goes live with at least this many real trainers, so no page is thin. */
 export const MIN_TRAINERS = 3;
 
-/** Radius used for every town page, matching the default search. */
-export const TOWN_RADIUS = 25;
+/** Radius for every town page. Trainers further out than this from every town still appear on their nearest town's page. */
+export const TOWN_RADIUS = 10;
 
 /** "Pilates instructors" → "pilates instructors" for use mid-sentence, leaving HIIT and CrossFit alone. */
 /** "Reformer Pilates" → "reformer Pilates" for use mid-sentence. Pilates, HIIT and CrossFit keep their capitals. */

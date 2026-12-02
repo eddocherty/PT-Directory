@@ -66,7 +66,8 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
   const runners = s.topics.running ?? 0;
 
   const glance: Row[] = [
-    { label: `Independent trainers within ${TOWN_RADIUS} miles`, value: s.total },
+    { label: `Independent trainers within ${TOWN_RADIUS} miles`, value: s.near },
+    ...(s.extras.length ? [{ label: `Based further out, with ${town} the nearest town`, value: s.extras.length }] : []),
     ...(s.own ? [{ label: `Based closer to ${town} than any other town we list`, value: s.own }] : []),
     ...(s.homeVisits ? [{ label: "Will train you at home", value: s.homeVisits, href: has("home-visits") ? `${base}/home-visits` : undefined }] : []),
     ...(s.online ? [{ label: "Also coach online", value: s.online }] : []),
@@ -80,7 +81,8 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
   const faqs: { q: string; a: React.ReactNode; text: string }[] = [];
   {
     const where = districts.length ? `, in postcodes including ${list(districts.slice(0, 6))}` : "";
-    const text = `We list ${plural(s.total, "independent personal trainer")} within ${TOWN_RADIUS} miles of ${town}.${s.own ? ` ${s.own === s.total ? (s.own === 1 ? "They are" : `All ${s.own} are`) : `${s.own} of them ${s.own === 1 ? "is" : "are"}`} based closer to ${town} than to any other town we cover${where}.` : ""} They are self-employed trainers, small studios and instructors, and you contact each one directly.`;
+    const further = s.extras.length ? ` Another ${plural(s.extras.length, "trainer is", "trainers are")} based further out, with ${town} as the nearest town we cover.` : "";
+    const text = `We list ${plural(s.near, "independent personal trainer")} within ${TOWN_RADIUS} miles of ${town}.${s.own ? ` ${s.own === s.total ? (s.own === 1 ? "They are" : `All ${s.own} are`) : `${s.own} of the ${s.total} ${s.own === 1 ? "is" : "are"}`} based closer to ${town} than to any other town we cover${where}.` : ""}${further} They are self-employed trainers, small studios and instructors, and you contact each one directly.`;
     faqs.push({ q: `How many personal trainers are there in ${town}?`, a: text, text });
   }
   if (topics.length) {
