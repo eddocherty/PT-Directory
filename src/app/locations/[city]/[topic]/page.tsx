@@ -6,10 +6,10 @@ import { SearchLayout } from "@/components/SearchLayout";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { AREA_RADIUS, areaBy, areasIn, type Area } from "@/lib/areas";
-import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, liveTopics, nearbyTowns, townTopicIndexable, type AreaStats } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, liveTopics, nearbyTowns, townTopicIndexable, type AreaStats, type TownStats } from "@/lib/stats";
 import type { City } from "@/lib/taxonomy";
 import { CITIES } from "@/lib/taxonomy";
-import { MIN_TRAINERS, TOWN_RADIUS, lowerFirst, topicBySlug, topicParam } from "@/lib/topics";
+import { MIN_TRAINERS, TOPIC_INTROS, TOWN_RADIUS, lowerFirst, topicBySlug, topicLower, topicParam, type Topic } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
 type Props = { params: Promise<{ city: string; topic: string }>; searchParams: Promise<RawParams> };
@@ -42,7 +42,7 @@ function describeArea(area: Area, city: City, s: AreaStats) {
     .filter((x) => x.t && x.n >= MIN_TRAINERS)
     .sort((a, b) => b.n - a.n)
     .slice(0, 3)
-    .map((x) => `${x.t!.name.toLowerCase()} (${x.n})`);
+    .map((x) => `${topicLower(x.t!.name)} (${x.n})`);
   const parts = [`${s.total} independent ${s.total === 1 ? "trainer is" : "trainers are"} listed within ${AREA_RADIUS} miles of ${area.name}.`];
   if (top.length) parts.push(`Most common specialisms nearby: ${top.join(", ")}.`);
   if (s.online) parts.push(`${s.online} also coach online.`);
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return {};
   return {
     title: `${d.count} ${lowerFirst(d.topic.people)} in ${d.city.name}`,
-    description: `${d.count} independent trainers within ${TOWN_RADIUS} miles of ${d.city.name} ${d.topic.kind === "home" ? "will train you at home" : `list ${d.topic.name.toLowerCase()} as a specialism`}. Compare them and get in touch directly.`,
+    description: `${d.count} independent trainers within ${TOWN_RADIUS} miles of ${d.city.name} ${d.topic.kind === "home" ? "will train you at home" : `list ${topicLower(d.topic.name)} as a specialism`}. Compare them and get in touch directly.`,
     alternates: { canonical: `/locations/${d.city.slug}/${d.topic.slug}` },
     // Shown to visitors, but only indexed when enough of these trainers are based in this town rather than a neighbour.
     robots: townTopicIndexable(d.stats[d.city.slug], d.topic.slug) ? undefined : { index: false, follow: true },
@@ -97,7 +97,9 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
           { name: topic.name, href: `/locations/${city.slug}/${topic.slug}` },
         ]}
         title={`${topic.people} in ${city.name}`}
-        subtitle={`${count} independent trainers within ${TOWN_RADIUS} miles of ${city.name} ${topic.kind === "home" ? "will come to your home, or train you in a local park" : `list ${topic.name.toLowerCase()} as a specialism`}${online ? `, and ${online} of those on this page also coach online` : ""}.`}
+        subtitle={`${count} independent trainers within ${TOWN_RADIUS} miles of ${city.name} ${topic.kind === "home" ? "will come to your home, or train you in a local park" : `list ${topicLower(topic.name)} as a specialism`}${online ? `, and ${online} of those on this page also coach online` : ""}.`}
+        intro={!Object.keys(sp).length && <TownTopicIntro city={city} topic={topic} s={stats[city.slug]} count={count} />}
+        aboutTitle={`About ${topicLower(topic.name)} in ${city.name}`}
         filters={f}
         action={`/locations/${city.slug}`}
         hideLocation
@@ -120,6 +122,23 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
         }
       />
       <JsonLd data={itemList(trainers.map((t) => ({ url: abs(`/trainers/${t.slug}`), name: t.name })))} />
+    </>
+  );
+}
+
+/** Local numbers first, then the general note on the specialism, so each town's page says something of its own. */
+function TownTopicIntro({ city, topic, s, count }: { city: City; topic: Topic; s: TownStats; count: number }) {
+  const own = s.ownTopics[topic.slug] ?? 0;
+  const share = s.total ? Math.round((count / s.total) * 100) : 0;
+  const reformer = topic.slug === "pilates" ? (s.topics["reformer-pilates"] ?? 0) : 0;
+  const parts: string[] = [];
+  if (own && own < count) parts.push(`${own} of the ${count} are based closer to ${city.name} than to any other town we cover. The rest are a short trip away.`);
+  if (share) parts.push(`That is ${share}% of the ${s.total} trainers listed around ${city.name}.`);
+  if (reformer >= MIN_TRAINERS) parts.push(`${reformer} of them run reformer classes.`);
+  return (
+    <>
+      {parts.length > 0 && <p>{parts.join(" ")}</p>}
+      {TOPIC_INTROS[topic.slug] && <p>{TOPIC_INTROS[topic.slug]}</p>}
     </>
   );
 }

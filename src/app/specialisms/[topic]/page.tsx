@@ -7,7 +7,7 @@ import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { allTownStats, ukCounts } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
-import { MIN_TRAINERS, TOPICS, TOPIC_INTROS, lowerFirst, topicBySlug, topicParam } from "@/lib/topics";
+import { MIN_TRAINERS, TOPICS, TOPIC_INTROS, lowerFirst, topicLower, topicBySlug, topicParam } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 import { articles } from "@/lib/articles";
 
@@ -44,7 +44,7 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
       <SearchLayout
         crumbs={[{ name: "Specialisms", href: "/specialisms" }, { name: topic.name, href: `/specialisms/${topic.slug}` }]}
         title={`${topic.people} across the UK`}
-        subtitle={`${total} independent trainers list ${topic.name.toLowerCase()} as a specialism.`}
+        subtitle={`${total} independent trainers list ${topicLower(topic.name)} as a specialism.`}
         intro={TOPIC_INTROS[topic.slug] && <p>{TOPIC_INTROS[topic.slug]}</p>}
         aboutTitle={`About ${!/[A-Z]/.test(topic.name.slice(1)) && topic.name !== "Pilates" ? topic.name.toLowerCase() : topic.name}`}
         filters={f}

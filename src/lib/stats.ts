@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { CITIES, type City } from "./taxonomy";
-import { TOPICS, MIN_TRAINERS, TOWN_RADIUS, type Topic } from "./topics";
+import { TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
 import { searchTrainers } from "./trainers";
 import { milesBetween } from "./geocode";
 import { AREAS, AREA_RADIUS, type Area } from "./areas";
@@ -100,7 +100,7 @@ export const allTownStats = unstable_cache(
     return out;
   },
   // The town count is in the key so a deploy that adds towns gets fresh stats straight away.
-  ["all-town-stats-v3", String(CITIES.length)],
+  ["all-town-stats-v4", String(CITIES.length)],
   { revalidate: DAY / 4 },
 );
 
@@ -160,7 +160,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** One or two plain sentences about a town, built only from what is listed. */
 export function describeTown(name: string, s: TownStats): string {
   if (!s.total) return `We don’t list any independent trainers within ${TOWN_RADIUS} miles of ${name} yet. Online coaches can work with you from anywhere in the UK.`;
-  const top = liveTopics(s).slice(0, 3).map((x) => `${x.topic.name.toLowerCase()} (${x.count})`);
+  const top = liveTopics(s).slice(0, 3).map((x) => `${topicLower(x.topic.name)} (${x.count})`);
   const parts = [`${plural(s.total, "independent trainer is", "independent trainers are")} listed within ${TOWN_RADIUS} miles of ${name}${s.own && s.own < s.total ? `, ${s.own} of them closer to ${name} than to any other town we cover` : ""}.`];
   if (top.length) parts.push(`The most common specialisms are ${top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top.at(-1)}` : top[0]}.`);
   if (s.online) parts.push(`${s.online} also ${s.online === 1 ? "coaches" : "coach"} online.`);
@@ -178,7 +178,7 @@ export const ukCounts = unstable_cache(
     ]);
     return { total, online, topics: Object.fromEntries(TOPICS.map((t, i) => [t.slug, each[i]])) };
   },
-  ["uk-counts-v2"],
+  ["uk-counts-v3"],
   { revalidate: DAY / 4 },
 );
 
@@ -215,7 +215,7 @@ export const allAreaStats = unstable_cache(
     });
     return out;
   },
-  ["all-area-stats-v1"],
+  ["all-area-stats-v2"],
   { revalidate: DAY / 4 },
 );
 

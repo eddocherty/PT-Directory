@@ -10,6 +10,7 @@ import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
+import { topicLower } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
 type Props = { params: Promise<{ city: string }>; searchParams: Promise<RawParams> };
@@ -24,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const n = s?.total ?? 0;
   // Only the kinds of training this town's trainers actually list.
   const kinds = ["1-2-1", ...(s?.topics.bootcamp ? ["small group"] : []), ...(s?.homeVisits ? ["at-home"] : [])];
-  const top = s ? liveTopics(s).slice(0, 3).map((x) => x.topic.name.toLowerCase()) : [];
+  const top = s ? liveTopics(s).slice(0, 3).map((x) => topicLower(x.topic.name)) : [];
   return {
     title: n >= 3 ? `Personal trainers in ${city.name}: ${n} local PTs` : `Personal trainers in ${city.name}`,
     description: n

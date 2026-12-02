@@ -1,5 +1,5 @@
 import { CITIES } from "./taxonomy";
-import { TOPICS, TOWN_RADIUS, topicBySlug } from "./topics";
+import { TOPICS, TOWN_RADIUS, topicBySlug, topicLower } from "./topics";
 import type { TownStats } from "./stats";
 
 /**
@@ -46,14 +46,14 @@ export function buildFacts(uk: Uk, stats: Record<string, TownStats>): Fact[] {
 
   // Most common specialism UK-wide.
   const top = TOPICS.filter((t) => t.kind !== "home").map((t) => ({ t, n: uk.topics[t.slug] ?? 0 })).sort((a, b) => b.n - a.n)[0];
-  if (top?.n) facts.push({ big: String(top.n), text: `trainers list ${top.t.name.toLowerCase()}, the most common specialism on the site.`, href: `/specialisms/${top.t.slug}`, cta: `See ${top.t.name.toLowerCase()}` });
+  if (top?.n) facts.push({ big: String(top.n), text: `trainers list ${topicLower(top.t.name)}, the most common specialism on the site.`, href: `/specialisms/${top.t.slug}`, cta: `See ${topicLower(top.t.name)}` });
 
   // A few headline counts for specialisms people often look for, so the rotating strip has plenty to show.
   for (const slug of ["pilates", "pre-post-natal", "bootcamp", "rehab", "older-adults"]) {
     const t = topicBySlug(slug);
     const n = uk.topics[slug] ?? 0;
     if (!t || n < 5 || slug === top?.t.slug) continue;
-    facts.push({ big: String(n), text: `${t.people.toLowerCase()} listed across the UK.`, href: `/specialisms/${slug}`, cta: `See ${t.name.toLowerCase()}` });
+    facts.push({ big: String(n), text: `${t.people.toLowerCase()} listed across the UK.`, href: `/specialisms/${slug}`, cta: `See ${topicLower(t.name)}` });
   }
 
   // How many towns have real choice.
