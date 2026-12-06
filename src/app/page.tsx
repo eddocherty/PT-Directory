@@ -211,7 +211,7 @@ export default async function Home() {
               <p className="eyebrow text-accent">Find a race</p>
               <h2 className="display mt-3 text-4xl sm:text-5xl">Got a race in mind?</h2>
               <p className="mt-4 max-w-sm text-muted">
-                {races.length} big UK road races coming up, from 10Ks to marathons, each linked to its organiser’s own site. Pick one, then find a running coach near you to get you to the start line.
+                {races.length} big UK road races coming up, from 5Ks to marathons, each linked to its organiser’s own site. Pick one, then find a running coach near you to get you to the start line.
               </p>
               <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
                 <Link href="/specialisms/running#races" className="group inline-flex items-center gap-2.5 border-b-4 border-accent pb-1.5 pt-2 text-[15px] font-bold hover:text-accent">
