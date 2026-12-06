@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Arrow } from "@/components/Arrow";
 import { notFound } from "next/navigation";
 import { PlanCover } from "@/components/PlanCover";
 import { FreeSample } from "@/components/FreeSample";
 import { JsonLd } from "@/components/JsonLd";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PRODUCTS, formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs } from "@/lib/site";
 
@@ -16,8 +16,21 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProduct((await params).slug);
-  return p ? { title: `${p.name}: ${p.short}`, description: p.description, alternates: { canonical: `/shop/${p.slug}` } } : {};
+  if (!p) return {};
+  const image = { url: `/shop/${p.slug}-cover.jpg`, alt: `Cover of the ${SITE_NAME} ${p.short.toLowerCase()}` };
+  return {
+    title: p.seoTitle,
+    description: p.metaDescription,
+    alternates: { canonical: `/shop/${p.slug}` },
+    openGraph: { title: `${p.seoTitle} | ${SITE_NAME}`, description: p.metaDescription, url: `/shop/${p.slug}`, images: [image] },
+    twitter: { card: "summary_large_image", title: p.seoTitle, description: p.metaDescription, images: [image.url] },
+  };
 }
+
+const HOW_TO_GET = {
+  q: "How do I get it?",
+  a: "Pay securely with Stripe and the PDF downloads straight away. You also get a receipt email with a link to download it again. Plans are for UK customers only.",
+};
 
 const ERRORS: Record<string, string> = {
   uk: "Sorry, our plans are only available to UK customers.",
@@ -32,28 +45,57 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { error } = await searchParams;
   const others = PRODUCTS.filter((x) => x.slug !== p.slug).slice(0, 3);
   // Product data for Google: our own price, so it is verifiable. Digital download, UK buyers only.
+  const url = abs(`/shop/${p.slug}`);
   const product = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: p.name,
-    description: p.description,
-    image: abs(`/shop/${p.slug}-cover.jpg`),
+    "@id": `${url}#product`,
+    name: `${p.name}: ${p.short} (PDF)`,
+    description: p.metaDescription,
+    sku: p.slug,
+    image: [abs(`/shop/${p.slug}-cover.jpg`), abs(`/shop/previews/${p.slug}-1.jpg`), abs(`/shop/previews/${p.slug}-2.jpg`)],
     brand: { "@type": "Brand", name: SITE_NAME },
     offers: {
       "@type": "Offer",
-      url: abs(`/shop/${p.slug}`),
+      url,
       price: (p.price / 100).toFixed(2),
       priceCurrency: "GBP",
       availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
       eligibleRegion: { "@type": "Country", name: "GB" },
+      seller: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
+      // An instant download: nothing is posted, so delivery is free and same-day.
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "GBP" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "GB" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+        },
+      },
+      // Buyers agree to instant download and give up the 14-day cancellation right (see /shop/terms).
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "GB",
+        returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+      },
     },
+  };
+  const faqs = [...p.faqs, HOW_TO_GET];
+  const faq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
 
   return (
     <>
       <JsonLd data={product} />
+      <JsonLd data={faq} />
       <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-        <Link href="/shop" className="text-sm font-medium text-muted hover:text-ink"><Arrow dir="left" className="mr-1 h-3.5 w-3.5" />All plans</Link>
+        <Breadcrumbs items={[{ name: "Training plans", href: "/shop" }, { name: p.short, href: `/shop/${p.slug}` }]} />
         <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div>
             <div className="bg-soft p-8">
@@ -73,9 +115,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </div>
           </div>
           <div>
-            <p className="eyebrow text-accent">{p.short} · PDF</p>
+            <p className="eyebrow text-accent">{p.short} · printable PDF</p>
             <h1 className="display mt-3 text-4xl sm:text-5xl">{p.name}</h1>
             <p className="mt-4 text-lg text-muted">{p.description}</p>
+            <ul className="mt-5 grid grid-cols-2 border-t border-line text-sm sm:grid-cols-4">
+              {p.facts.map((f) => (
+                <li key={f} className="border-b border-line py-2.5 pr-3 font-semibold">{f}</li>
+              ))}
+            </ul>
             <div className="mt-6 border border-line p-6">
               <p className="eyebrow text-muted">What’s inside</p>
               <ul className="mt-3 space-y-2">
@@ -116,6 +163,42 @@ export default async function ProductPage({ params, searchParams }: Props) {
           </div>
         </div>
       </div>
+
+      <section className="border-t border-line">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 md:grid-cols-2">
+          <div>
+            <h2 className="display text-3xl">Is this plan for you?</h2>
+            <ul className="mt-4 border-t border-line">
+              {p.forWho.map((w) => (
+                <li key={w} className="flex gap-3 border-b border-line py-3"><span className="text-accent">✓</span><span>{w}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="display text-3xl">How the plan works</h2>
+            {p.howItWorks.map((t) => (
+              <p key={t} className="mt-4 text-muted">{t}</p>
+            ))}
+            {p.slug === "first-half-marathon-plan" && (
+              <p className="mt-4 text-muted">
+                Still choosing a race?{" "}
+                <Link href="/specialisms/running#races" className="underline decoration-line underline-offset-2 hover:text-accent">See the UK races we list</Link>.
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-4 pb-14">
+          <h2 className="display text-3xl">Questions about the {p.short.toLowerCase()}</h2>
+          <dl className="mt-4 max-w-3xl border-t border-line">
+            {faqs.map((f) => (
+              <div key={f.q} className="border-b border-line py-4">
+                <dt className="font-semibold">{f.q}</dt>
+                <dd className="mt-1.5 text-muted">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
       <section className="border-t border-line bg-soft">
         <div className="mx-auto max-w-6xl px-4 py-12">

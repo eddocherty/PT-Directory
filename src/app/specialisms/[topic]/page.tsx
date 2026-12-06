@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd, itemList } from "@/components/JsonLd";
@@ -64,6 +65,7 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
                 <p>
                   Marathons, half marathons and 10Ks across the UK, soonest first, each linked to its organiser’s own site.
                   A coach can plan your weeks back from race day. For a free 5k every Saturday, every town page lists its nearest parkruns.
+                  Training for your first 13.1? Our <Link href="/shop/first-half-marathon-plan" className="underline decoration-line underline-offset-2 hover:text-accent">12-week beginner half marathon plan</Link> is a printable PDF.
                 </p>
               }
               races={upcomingRaces()}
