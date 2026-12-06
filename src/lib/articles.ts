@@ -797,9 +797,9 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "pilates-for-beginners",
-    title: "Pilates for beginners: what happens at your first class",
-    summary: "What a first Pilates class is like, the words instructors use, what to wear and bring, how often to go, and how to choose a class or instructor.",
-    updated: "2026-11-26",
+    title: "Pilates for beginners: your first class + 5 easy moves",
+    summary: "What a first Pilates class is like and how long it lasts, five beginner moves to try at home, the words instructors use, what to wear, how often to go, and how to find a beginners' class near you.",
+    updated: "2026-12-06",
     published: "2026-11-26",
     section: "pilates-yoga",
     headline: "Your first Pilates class: the shaking is normal (and other things nobody tells you)",
@@ -826,10 +826,21 @@ const ALL_ARTICLES: Article[] = [
         ],
       },
       {
-        heading: "What happens in the class",
+        heading: "What happens in your first class, and how long it lasts",
         body: [
           "Classes usually last 45 to 60 minutes. Expect to start lying on your back, learning how to breathe and how to find a comfortable position for your spine. From there the class works through a series of exercises for your middle, legs, arms and back, often finishing with some stretching.",
           "It may feel gentle at first, and then surprisingly hard. Small, slow movements done properly ask a lot of muscles you don't often use. Shaking is normal. If something pinches or hurts, stop and tell the instructor, who should give you another option.",
+        ],
+      },
+      {
+        heading: "Five beginner Pilates moves to try at home",
+        body: [
+          "These are the basic moves most beginners' classes build on. Do them slowly on a mat or carpet, breathing steadily, five to eight times each. Stop if anything hurts, and if you have a back problem, are pregnant or have recently given birth, get an instructor or physiotherapist to show you first.",
+          "Pelvic curl: lie on your back with knees bent and feet flat. Breathe out and gently roll your hips and then your back off the floor, one section at a time, until you are resting on your shoulder blades. Breathe in at the top, then roll back down slowly.",
+          "Toe taps: lie on your back and lift your legs one at a time so your knees are bent at a right angle over your hips. Keeping your lower back steady, lower one foot to tap the floor, bring it back, then switch legs.",
+          "Chest lift: lie with knees bent and hands behind your head. Breathe out and curl your head and shoulders a little way off the floor, keeping your chin off your chest, then lower with control. It is smaller than a sit-up, and that is the point.",
+          "Side-lying leg lift: lie on your side with your head resting on your lower arm and your legs long. Lift the top leg to about hip height and lower it slowly, without letting your hips roll back. Then turn over.",
+          "Opposite arm and leg reach: on your hands and knees, slide one arm forward and the opposite leg back until both are level with your body, hold for a breath, then return and switch sides. Keep your hips level, as if balancing a cup of tea on your lower back.",
         ],
       },
       {
@@ -858,9 +869,16 @@ const ALL_ARTICLES: Article[] = [
           "If you have a back problem, an injury, a long-term condition, or are pregnant or recently postnatal, start with one-to-one sessions or a small group, and check with your GP, midwife or physiotherapist first. Some instructors specialise in these groups and will say so.",
         ],
       },
+      {
+        heading: "Finding a beginners' Pilates class near you",
+        body: [
+          "Look for classes called beginners, foundation or introduction, and ask whether newcomers can join any week or need to start with a block. Mat classes in community halls are usually the cheapest way in; reformer studios cost more because of the machines and the smaller groups. Our Pilates listings cover independent instructors and small studios across the UK, by town, and each listing links to the instructor's own site so you can check class times and levels.",
+        ],
+      },
     ],
     related: [
       { href: "/specialisms/pilates", label: "Pilates instructors near you" },
+      { href: "/specialisms/reformer-pilates", label: "Reformer Pilates studios near you" },
       { href: "/articles/reformer-vs-mat-pilates", label: "Reformer or mat Pilates?" },
     ],
   },

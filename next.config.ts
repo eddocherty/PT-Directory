@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   // The whole stylesheet is about 9 KB, so it goes straight into the page instead of a separate request
   // that holds up the first paint on mobile.
   experimental: { inlineCss: true },
+  // Google's image crawler fetched every article photo at 3840px wide (about 27 MB in two weeks), using crawl time a
+  // new site needs for its pages. No layout shows a photo wider than 1120px, so 1920px covers 2x screens.
+  images: { deviceSizes: [640, 750, 828, 1080, 1200, 1920] },
   // Bundle the encrypted plan PDFs with the download function only. They are never in public/.
   outputFileTracingIncludes: {
     "/api/download": ["./private/plans/*.pdf.enc"],

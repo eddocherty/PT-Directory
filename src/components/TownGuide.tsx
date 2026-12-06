@@ -64,6 +64,12 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
     .slice(0, 5);
+  // Villages and suburbs the trainers say they are based in, so the page answers "personal trainer <village>" too.
+  const places = Object.entries(s.places ?? {})
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 15)
+    .map(([p]) => p)
+    .sort((a, b) => a.localeCompare(b));
   const bootcamps = s.topics.bootcamp ?? 0;
   const runners = s.topics.running ?? 0;
 
@@ -88,6 +94,10 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     const further = s.extras.length ? ` Another ${plural(s.extras.length, "trainer is", "trainers are")} based further out, with ${town} as the nearest town we cover.` : "";
     const text = `We list ${plural(s.near, "independent personal trainer")} within ${TOWN_RADIUS} miles of ${town}.${s.own ? ` ${s.own === s.total ? (s.own === 1 ? "They are" : `All ${s.own} are`) : `${s.own} of the ${s.total} ${s.own === 1 ? "is" : "are"}`} based closer to ${town} than to any other town we cover${where}.` : ""}${further} They are self-employed trainers, small studios and instructors, and you contact each one directly.`;
     faqs.push({ q: `How many personal trainers are there in ${town}?`, a: text, text });
+  }
+  if (places.length) {
+    const text = `As well as ${town} itself, trainers listed here are based in ${list(places)}. Many travel to clients or train outdoors, so check each listing for where they work.`;
+    faqs.push({ q: `Which areas around ${town} do the trainers cover?`, a: text, text });
   }
   if (topics.length) {
     const top = topics.filter((t) => t.topic.kind !== "home").slice(0, 5);
@@ -135,6 +145,34 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     const text = `Yes. ${plural(s.online, "trainer")} near ${town} also ${s.online === 1 ? "coaches" : "coach"} online, so you can start from home and meet in person later.`;
     faqs.push({ q: `Can I train online with a trainer from ${town}?`, a: <>{text} <Link href="/online" className="underline decoration-line underline-offset-2 hover:text-accent">Browse UK online coaches</Link>.</>, text });
   }
+  {
+    const text = `Not quite. A fitness instructor (Level 2) can supervise you in a gym and lead classes, while a personal trainer (Level 3) is qualified to write a programme for you and coach you one to one. Neither title is protected by law in the UK, so ask any trainer or instructor in ${town} what qualifications and insurance they hold.`;
+    faqs.push({
+      q: `Is a personal trainer the same as a fitness instructor?`,
+      a: (
+        <>
+          {text}{" "}
+          <Link href="/articles/personal-trainer-pt-private-trainer-names" className="underline decoration-line underline-offset-2 hover:text-accent">PT, coach, instructor: the names explained</Link>, and{" "}
+          <Link href="/articles/how-to-check-a-personal-trainer-is-qualified" className="underline decoration-line underline-offset-2 hover:text-accent">how to check a trainer is qualified</Link>.
+        </>
+      ),
+      text,
+    });
+  }
+  {
+    const text = `Ask what qualifications and insurance they hold, what a first session involves, how often they suggest you train, and where sessions happen. Most trainers near ${town} are happy to answer before you book.`;
+    faqs.push({
+      q: `What should I ask a personal trainer in ${town} before booking?`,
+      a: (
+        <>
+          {text}{" "}
+          <Link href="/articles/questions-to-ask-a-personal-trainer" className="underline decoration-line underline-offset-2 hover:text-accent">The questions worth asking</Link> and{" "}
+          <Link href="/articles/how-often-should-you-see-a-personal-trainer" className="underline decoration-line underline-offset-2 hover:text-accent">how often to see a trainer</Link>.
+        </>
+      ),
+      text,
+    });
+  }
   if (nearby.length) {
     const close = nearby.slice(0, 4).map((c) => `${c.name} (${miles(milesBetween(city, c))})`);
     const text = `The closest other towns we cover are ${list(close)}. Trainers often travel, so widen the distance above to see them in your results.`;
@@ -152,6 +190,11 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
             {districts.length > 0 && (
               <p className="mt-4 text-sm text-muted">
                 <span className="font-semibold text-ink">Postcodes our {town} trainers list:</span> {districts.join(", ")}
+              </p>
+            )}
+            {places.length > 0 && (
+              <p className="mt-2 text-sm text-muted">
+                <span className="font-semibold text-ink">Places they’re based:</span> {places.join(", ")}
               </p>
             )}
             {sports.length > 0 && (
