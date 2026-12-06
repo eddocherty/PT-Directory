@@ -28,6 +28,8 @@ export type TownStats = {
   districts: Record<string, number>;
   /** Trainers per sport they coach for, within the town radius. */
   sports: Record<string, number>;
+  /** Villages and suburbs the listed trainers give as their base, other than towns we cover ("Beeston": 3). */
+  places: Record<string, number>;
 };
 
 const DAY = 60 * 60 * 24;
@@ -61,7 +63,7 @@ async function trainerHomes(): Promise<Record<string, { town: string; d: number 
 /** Pseudo-specialism for trainers who come to you, so home-visit pages share the specialism page logic. */
 export const HOME_VISITS = "home-visits";
 
-const empty = (slug: string): TownStats => ({ slug, total: 0, near: 0, extras: [], own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {}, districts: {}, sports: {} });
+const empty = (slug: string): TownStats => ({ slug, total: 0, near: 0, extras: [], own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {}, districts: {}, sports: {}, places: {} });
 
 function tally(values: (string | null)[]) {
   const out: Record<string, number> = {};
@@ -73,6 +75,17 @@ function count(list: Near[]) {
   const topics: Record<string, number> = {};
   for (const t of list) for (const s of t.tags) topics[s] = (topics[s] ?? 0) + 1;
   return topics;
+}
+
+const COVERED = new Set(CITIES.flatMap((c) => [c.name.toLowerCase(), c.slug, c.name.toLowerCase().replace(/ \(.*\)$/, "")]));
+
+/** A trainer's own village or suburb, tidied, or null when it is a town we already cover (that has its own page). */
+function placeName(city: string | null): string | null {
+  const v = city?.trim().replace(/\s+/g, " ");
+  if (!v || v.length < 3 || v.length > 40 || /\d/.test(v)) return null;
+  const low = v.toLowerCase();
+  if (COVERED.has(low) || COVERED.has(low.replace(/[^a-z0-9]+/g, "-"))) return null;
+  return v === low || v === v.toUpperCase() ? low.replace(/\b[a-z]/g, (m) => m.toUpperCase()) : v;
 }
 
 /** Stats for every town. Cached for six hours so the sitemap and hub pages don't hit the database each time. */
@@ -127,13 +140,14 @@ export const allTownStats = unstable_cache(
             topics: count(list),
             districts: tally(own.map((t) => t.district)),
             sports: tally(list.flatMap((t) => t.sports)),
+            places: tally([...inside, ...extras].map((t) => placeName(t.city))),
           }
         : empty(c.slug);
     }
     return out;
   },
   // The town count and radius are in the key so a deploy that changes either gets fresh stats straight away.
-  ["all-town-stats-v4", String(CITIES.length), String(TOWN_RADIUS)],
+  ["all-town-stats-v5", String(CITIES.length), String(TOWN_RADIUS)],
   { revalidate: DAY / 4 },
 );
 

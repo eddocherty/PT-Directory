@@ -30,7 +30,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: n >= 3 ? `Personal trainers in ${city.name}: ${n} local PTs` : `Personal trainers in ${city.name}`,
     description: n
-      ? `Compare ${n} independent personal trainers near ${city.name}, ${city.county}, for ${kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}` : kinds[0]} personal training${top.length ? `. Specialisms include ${top.join(", ")}` : ""}. Contact them directly.`
+      ? `Compare ${n} independent personal trainers (PTs) and fitness instructors near ${city.name}, ${city.county}, for ${kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}` : kinds[0]} personal training${top.length ? `. Specialisms include ${top.join(", ")}` : ""}. Contact them directly.`
       : `Independent personal trainers near ${city.name}, ${city.county}, plus UK online coaches.`,
     alternates: { canonical: `/locations/${city.slug}` },
     // Filtered views and empty towns are for visitors, not for Google.
