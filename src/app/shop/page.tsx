@@ -3,17 +3,26 @@ import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { PlanCover } from "@/components/PlanCover";
 import { PRODUCTS, formatPrice } from "@/lib/products";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, abs } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Training plans and guides",
-  description: `Simple, downloadable training plans from ${SITE_NAME}: beginner gym, postnatal return, dumbbell only, first half marathon and high-protein eating.`,
+  title: "Printable training plans (PDF): gym, home, running and postnatal",
+  description: `Printable PDF training plans from ${SITE_NAME}, from £5: an 8-week beginner gym plan, 8-week dumbbell-only home plan, 12-week first half marathon plan, 12-week postnatal plan and a high-protein eating guide.`,
   alternates: { canonical: "/shop" },
 };
 
 export default function Shop() {
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: `${SITE_NAME} training plans`,
+          itemListElement: PRODUCTS.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.seoTitle, url: abs(`/shop/${p.slug}`) })),
+        }}
+      />
       <section className="relative overflow-hidden bg-soft">
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:py-20">
           <h1 className="display text-5xl sm:text-7xl">
@@ -39,7 +48,7 @@ export default function Shop() {
               <div className="overflow-hidden bg-soft p-6 transition group-hover:bg-zap">
                 <PlanCover p={p} className="mx-auto max-w-[15rem] transition group-hover:-translate-y-1" sizes="240px" />
               </div>
-              <p className="eyebrow mt-4 text-muted">{p.level} · {p.pages} pages</p>
+              <p className="eyebrow mt-4 text-muted">{p.short} · {p.pages} pages</p>
               <h2 className="display mt-1 text-2xl">{p.name}</h2>
               <p className="mt-1 text-sm text-muted">{p.description}</p>
               <p className="mt-3 flex items-center justify-between">

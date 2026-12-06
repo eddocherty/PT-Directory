@@ -848,6 +848,7 @@ const ALL_ARTICLES: Article[] = [
     published: "2026-11-24",
     section: "choosing",
     headline: "Online coach or someone in the room? The honest pros and cons",
+    shop: "dumbbell-only-plan",
     photo: { alt: "A woman stretches on a mat at home while watching a laptop", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/woman-stretching-on-yoga-mat-watching-laptop-02_PUCjs7pw" },
     quick: [
       "Online coaching suits people who know the basics, train at odd hours or travel a lot.",
@@ -1157,6 +1158,7 @@ const ALL_ARTICLES: Article[] = [
     published: "2026-11-24",
     section: "body-mind",
     headline: "Strong at 50, 60 and beyond: what to look for in a trainer",
+    shop: "beginner-gym-plan",
     photo: { alt: "An older man and a younger man high-five in a sports hall", credit: "Centre for Ageing Better", source: "https://unsplash.com/photos/two-men-giving-each-other-a-high-five-indoors-oFQHh4jBREc" },
     quick: [
       "From middle age, people slowly lose muscle and bone strength unless they work to keep it.",
