@@ -75,12 +75,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
           transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
         },
       },
-      // Buyers agree to instant download and give up the 14-day cancellation right (see /shop/terms).
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "GB",
-        returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
-      },
     },
   };
   const faqs = [...p.faqs, HOW_TO_GET];
