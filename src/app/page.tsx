@@ -17,6 +17,8 @@ import type { Metadata } from "next";
 import { FactStrip } from "@/components/Facts";
 import { buildFacts } from "@/lib/facts";
 import { TOOLS } from "@/lib/tools";
+import { upcomingRaces } from "@/lib/races";
+import { RaceRows } from "@/components/RaceList";
 
 /** The home page is the site's hub for "personal trainer directory UK" and the plain "personal trainer" searches,
  *  so its title and description say exactly that, with the real live counts. */
@@ -48,6 +50,7 @@ export default async function Home() {
   const [lead, ...recent] = articles().slice(0, 3);
   const pick = (slugs: string[]) => slugs.map(articleBy).filter((a): a is Article => !!a && a.slug !== lead.slug && !recent.includes(a));
   const side = pick(mostRead.length ? mostRead : START_HERE).slice(0, 4);
+  const races = upcomingRaces();
   return (
     <>
       {/* Hero */}
@@ -199,6 +202,33 @@ export default async function Home() {
           </ul>
         </div>
       </section>
+
+      {/* Find a race: the next few big UK road races, with a clear way into the full race list on the running page. */}
+      {races.length > 0 && (
+        <section id="find-a-race" className="border-t border-line">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <div>
+              <p className="eyebrow text-accent">Find a race</p>
+              <h2 className="display mt-3 text-4xl sm:text-5xl">Got a race in mind?</h2>
+              <p className="mt-4 max-w-sm text-muted">
+                {races.length} big UK road races coming up, from 5Ks to marathons, each linked to its organiser’s own site. Pick one, then find a running coach near you to get you to the start line.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+                <Link href="/specialisms/running#races" className="group inline-flex items-center gap-2.5 border-b-4 border-accent pb-1.5 pt-2 text-[15px] font-bold hover:text-accent">
+                  See all {races.length} races <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                </Link>
+                <Link href="/specialisms/running" className="group inline-flex items-center gap-2.5 border-b-4 border-ink pb-1.5 pt-2 text-[15px] font-bold hover:border-accent hover:text-accent">
+                  Running coaches <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </div>
+            <div>
+              <p className="eyebrow text-muted">Coming up next</p>
+              <RaceRows races={races.slice(0, 5)} />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Tools */}
       <section className="bg-ink text-paper">
