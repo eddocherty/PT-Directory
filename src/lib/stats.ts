@@ -209,7 +209,7 @@ export function describeTown(name: string, s: TownStats): string {
   if (!s.total) return `We don’t list any independent trainers within ${TOWN_RADIUS} miles of ${name} yet. Online coaches can work with you from anywhere in the UK.`;
   const top = liveTopics(s).slice(0, 3).map((x) => `${topicLower(x.topic.name)} (${x.count})`);
   const parts = s.near
-    ? [`${plural(s.near, "independent trainer is", "independent trainers are")} listed within ${TOWN_RADIUS} miles of ${name}${s.own && s.own < s.near ? `, ${s.own} of them closer to ${name} than to any other town we cover` : ""}.`]
+    ? [`${plural(s.near, "independent personal trainer (PT) is", "independent personal trainers (PTs) are")} listed within ${TOWN_RADIUS} miles of ${name}${s.own && s.own < s.near ? `, ${s.own} of them closer to ${name} than to any other town we cover` : ""}.`]
     : [];
   if (s.extras.length) parts.push(`${plural(s.extras.length, s.near ? "more trainer is" : "independent trainer is", s.near ? "more trainers are" : "independent trainers are")} based further out, with ${name} as the nearest town we cover.`);
   if (top.length) parts.push(`The most common specialisms are ${top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top.at(-1)}` : top[0]}.`);
