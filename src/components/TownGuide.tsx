@@ -95,6 +95,24 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     const text = `We list ${plural(s.near, "independent personal trainer")} within ${TOWN_RADIUS} miles of ${town}.${s.own ? ` ${s.own === s.total ? (s.own === 1 ? "They are" : `All ${s.own} are`) : `${s.own} of the ${s.total} ${s.own === 1 ? "is" : "are"}`} based closer to ${town} than to any other town we cover${where}.` : ""}${further} They are self-employed trainers, small studios and instructors, and you contact each one directly.`;
     faqs.push({ q: `How many personal trainers are there in ${town}?`, a: text, text });
   }
+  {
+    const narrow = [
+      ...(topics.length ? ["specialism"] : []),
+      ...(s.homeVisits ? ["home visits"] : []),
+      ...(s.online ? ["online coaching"] : []),
+    ];
+    const text = `Start with the PTs closest to you: the list above runs nearest first, across all ${s.total} trainers we list for ${town}.${narrow.length ? ` Narrow it by ${list(narrow)}, then` : " Then"} message two or three and ask about qualifications, insurance and what a first session involves. Pick the one whose answers fit how you want to train.`;
+    faqs.push({
+      q: `How do I find a good PT in ${town}?`,
+      a: (
+        <>
+          {text}{" "}
+          <Link href="/articles/how-to-find-a-personal-trainer" className="underline decoration-line underline-offset-2 hover:text-accent">How to find a personal trainer</Link>.
+        </>
+      ),
+      text,
+    });
+  }
   if (places.length) {
     const text = `As well as ${town} itself, trainers listed here are based in ${list(places)}. Many travel to clients or train outdoors, so check each listing for where they work.`;
     faqs.push({ q: `Which areas around ${town} do the trainers cover?`, a: text, text });
