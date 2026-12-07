@@ -1321,7 +1321,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "what-happens-in-a-personal-training-session",
-    title: "What happens in a personal training session?",
+    title: "What happens in a personal training session, and how long does it last?",
     summary: "What to expect from your first session with a personal trainer, what a normal session looks like, and what to wear and bring.",
     updated: "2026-11-24",
     published: "2026-11-24",
