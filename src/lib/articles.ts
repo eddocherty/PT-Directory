@@ -326,7 +326,7 @@ const ALL_ARTICLES: Article[] = [
       "Skip anything that hints someone should change how they look.",
     ],
     callout: { at: 0, big: "7", text: "days to go. Vouchers, class passes and race entries can all be sorted at the last minute" },
-    shop: "beginner-gym-plan",
+    shop: "new-year-plan-bundle",
     sections: [
       {
         heading: "The one rule",
@@ -374,6 +374,7 @@ const ALL_ARTICLES: Article[] = [
         heading: "And one for you",
         body: [
           "If January is when you plan to start, you can give yourself a head start now. Our shop has plans you can download and follow from your first session, and you can browse trainers near you by town in the meantime, so the first week of the new year is already sorted.",
+          "The same plans work as a last-minute present for someone who has said they want to start in January. Tick the gift box at checkout and the PDF opens with a page made out to them, with your message, ready to forward on Christmas morning.",
         ],
       },
     ],

@@ -5,7 +5,8 @@ import { PlanCover } from "@/components/PlanCover";
 import { FreeSample } from "@/components/FreeSample";
 import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { PRODUCTS, formatPrice, getProduct } from "@/lib/products";
+import { BuyForm } from "@/components/BuyForm";
+import { ADDON_PRICE, BUNDLE, GIFT_LIMITS, PLANS, PRODUCTS, PLANS_TOTAL, addonFor, formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string }> };
@@ -37,13 +38,17 @@ const ERRORS: Record<string, string> = {
   consent: "Please tick the box to confirm you’d like your download straight away.",
   "not-ready": "Checkout isn’t switched on just yet. Please check back soon.",
   stripe: "Sorry, we couldn’t start checkout. Please try again in a moment.",
+  gift: "Please add the name of the person the gift is for.",
 };
 
 export default async function ProductPage({ params, searchParams }: Props) {
   const p = getProduct((await params).slug);
   if (!p) notFound();
   const { error } = await searchParams;
-  const others = PRODUCTS.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const others = PLANS.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const addon = addonFor(p.slug);
+  const isBundle = !!p.includes;
+  const inBundle = p.includes?.map((s) => getProduct(s)!) ?? [];
   // Product data for Google: our own price, so it is verifiable. Digital download, UK buyers only.
   const url = abs(`/shop/${p.slug}`);
   const product = {
@@ -53,7 +58,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
     name: `${p.name}: ${p.short} (PDF)`,
     description: p.metaDescription,
     sku: p.slug,
-    image: [abs(`/shop/${p.slug}-cover.jpg`), abs(`/shop/previews/${p.slug}-1.jpg`), abs(`/shop/previews/${p.slug}-2.jpg`)],
+    image: p.includes
+      ? [abs(`/shop/${p.slug}-cover.jpg`), ...p.includes.map((s) => abs(`/shop/${s}-cover.jpg`))]
+      : [abs(`/shop/${p.slug}-cover.jpg`), abs(`/shop/previews/${p.slug}-1.jpg`), abs(`/shop/previews/${p.slug}-2.jpg`)],
     brand: { "@type": "Brand", name: SITE_NAME },
     offers: {
       "@type": "Offer",
@@ -95,21 +102,38 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <div className="bg-soft p-8">
               <PlanCover p={p} className="mx-auto max-w-sm" sizes="384px" eager />
             </div>
-            <div className="mt-4">
-              <p className="eyebrow text-muted">A look inside</p>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                {[1, 2].map((n) => (
-                  <a key={n} href={`/shop/previews/${p.slug}-${n}.jpg`} target="_blank" className="group relative block overflow-hidden border border-line bg-paper">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/shop/previews/${p.slug}-${n}.jpg`} alt={`Inside page ${n} of the ${p.short}, partly blurred`} width={794} height={1123} loading="lazy" className="h-auto w-full transition group-hover:scale-[1.02]" />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/80 to-transparent px-3 pb-3 pt-10 text-center text-xs font-semibold">Full page in the PDF</span>
-                  </a>
-                ))}
+            {isBundle ? (
+              <div className="mt-4">
+                <p className="eyebrow text-muted">The five plans inside</p>
+                <ul className="mt-3 border-t border-line">
+                  {inBundle.map((b) => (
+                    <li key={b.slug}>
+                      <Link href={`/shop/${b.slug}`} className="group flex items-center gap-4 border-b border-line py-2.5">
+                        <div className="w-10 shrink-0"><PlanCover p={b} sizes="40px" /></div>
+                        <span className="min-w-0 flex-1 font-semibold group-hover:text-accent">{b.name}</span>
+                        <span className="text-sm text-muted line-through">{formatPrice(b.price)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            ) : (
+            <div className="mt-4">
+                <p className="eyebrow text-muted">A look inside</p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  {[1, 2].map((n) => (
+                    <a key={n} href={`/shop/previews/${p.slug}-${n}.jpg`} target="_blank" className="group relative block overflow-hidden border border-line bg-paper">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/shop/previews/${p.slug}-${n}.jpg`} alt={`Inside page ${n} of the ${p.short}, partly blurred`} width={794} height={1123} loading="lazy" className="h-auto w-full transition group-hover:scale-[1.02]" />
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/80 to-transparent px-3 pb-3 pt-10 text-center text-xs font-semibold">Full page in the PDF</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div>
-            <p className="eyebrow text-accent">{p.short} · printable PDF</p>
+            <p className="eyebrow text-accent">{p.short} · printable PDF{isBundle ? "s" : ""}</p>
             <h1 className="display mt-3 text-4xl sm:text-5xl">{p.name}</h1>
             <p className="mt-4 text-lg text-muted">{p.description}</p>
             <ul className="mt-5 grid grid-cols-2 border-t border-line text-sm sm:grid-cols-4">
@@ -127,26 +151,28 @@ export default async function ProductPage({ params, searchParams }: Props) {
               <p className="mt-4 text-sm text-muted">{p.pages} pages · {p.level} · Printable A4 PDF</p>
             </div>
 
-            <form action="/api/checkout" method="post" className="mt-6 bg-soft p-6">
-              <input type="hidden" name="slug" value={p.slug} />
-              <p className="display text-4xl">{formatPrice(p.price)}</p>
-              <label className="mt-4 flex items-start gap-3 text-sm">
-                <input type="checkbox" name="consent" value="yes" required className="mt-1 h-4 w-4 accent-[var(--accent)]" />
-                <span>
-                  I’d like my download straight away. I understand that once the download is available I lose my 14-day right to cancel.{" "}
-                  <Link href="/shop/terms" className="underline">Shop terms</Link>
-                </span>
-              </label>
-              <label className="mt-3 flex items-start gap-3 text-sm">
-                <input type="checkbox" name="uk" value="yes" required className="mt-1 h-4 w-4 accent-[var(--accent)]" />
-                <span>I’m buying from the UK. Plans are for UK customers only.</span>
-              </label>
-              {error && ERRORS[error] && <p className="mt-3 text-sm font-semibold text-red-700">{ERRORS[error]}</p>}
-              <button className="btn mt-5 text-lg">Buy now with secure checkout</button>
-              <p className="mt-3 text-xs text-muted">Payments are handled by Stripe. You’ll get your download straight after paying, plus a receipt email with a link to download it again.</p>
-            </form>
+            <BuyForm
+              slug={p.slug}
+              price={p.price}
+              error={error ? ERRORS[error] : undefined}
+              limits={GIFT_LIMITS}
+              addon={addon && { slug: addon.slug, name: addon.name, short: addon.short, usual: formatPrice(addon.price), price: formatPrice(ADDON_PRICE), pence: ADDON_PRICE }}
+            />
 
-            <div className="mt-6"><FreeSample slug={p.slug} name={`the ${p.short.toLowerCase()}`} /></div>
+            {isBundle ? (
+              <p className="mt-6 text-sm text-muted">Want to see inside first? Each plan’s page has free sample pages.</p>
+            ) : (
+              <>
+                <Link href={`/shop/${BUNDLE.slug}`} className="group mt-6 flex items-center gap-4 border border-line p-4 transition hover:border-ink">
+                  <div className="w-14 shrink-0"><PlanCover p={BUNDLE} sizes="56px" /></div>
+                  <div className="min-w-0">
+                    <p className="font-semibold group-hover:text-accent">Or get all five plans for {formatPrice(BUNDLE.price)}</p>
+                    <p className="text-sm text-muted">The New Year starter bundle, instead of {formatPrice(PLANS_TOTAL)} separately. Can be sent as a gift.</p>
+                  </div>
+                </Link>
+                <div className="mt-6"><FreeSample slug={p.slug} name={`the ${p.short.toLowerCase()}`} /></div>
+              </>
+            )}
 
             <div className="mt-6 bg-accent p-6 text-paper">
               <p className="display text-2xl">Want a plan built around you?</p>

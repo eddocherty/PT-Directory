@@ -105,8 +105,12 @@ export default async function ArticlePage({ params }: Props) {
                   {plan && i === shopAfter && (
                     <aside className="border-l-4 border-accent bg-soft px-5 py-4">
                       <p className="eyebrow text-accent">From the shop</p>
-                      <p className="mt-1.5 font-semibold leading-snug">Want something structured to follow? Our {plan.short.toLowerCase()}, “{plan.name}”, is {formatPrice(plan.price)}.</p>
-                      <Link href={`/shop/${plan.slug}`} className="btn mt-2">See the plan</Link>
+                      <p className="mt-1.5 font-semibold leading-snug">
+                        {plan.includes
+                          ? <>All five of our printable plans in one go: “{plan.name}” is {formatPrice(plan.price)}, and you can send it as a gift.</>
+                          : <>Want something structured to follow? Our {plan.short.toLowerCase()}, “{plan.name}”, is {formatPrice(plan.price)}.</>}
+                      </p>
+                      <Link href={`/shop/${plan.slug}`} className="btn mt-2">{plan.includes ? "See the bundle" : "See the plan"}</Link>
                     </aside>
                   )}
                 </Fragment>
