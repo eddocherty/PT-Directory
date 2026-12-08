@@ -7,7 +7,7 @@ import { PlanCover } from "@/components/PlanCover";
 import { RaceTable } from "@/components/RaceTable";
 import { RacesNearMe } from "@/components/RacesNearMe";
 import { formatPrice, getProduct } from "@/lib/products";
-import { countdown, liveRaceTypes, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
+import { countdown, hubRaces, liveRaceHubs, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
 import { SITE_NAME, abs } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 
@@ -29,7 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RacesPage() {
   const races = upcomingRaces();
   const soon = startingSoon();
-  const types = liveRaceTypes();
+  const types = liveRaceHubs("type");
+  const places = liveRaceHubs("nation");
+  const months = liveRaceHubs("month");
   const plan = getProduct("first-half-marathon-plan")!;
   const nations = [...new Set(races.map((r) => CITIES.find((c) => c.slug === r.town)?.nation).filter(Boolean))];
   const nearItems = races.flatMap((r) => {
@@ -72,7 +74,7 @@ export default function RacesPage() {
               <nav aria-label="Race types" className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
                 {types.map((t) => (
                   <Link key={t.slug} href={`/races/${t.slug}`} className="group inline-flex items-center gap-2 border-b-4 border-ink pb-1 font-bold hover:border-accent hover:text-accent">
-                    {t.name} <span className="text-sm font-semibold text-muted">{races.filter(t.match).length}</span>
+                    {t.name} <span className="text-sm font-semibold text-muted">{hubRaces(t).length}</span>
                   </Link>
                 ))}
               </nav>
@@ -103,6 +105,14 @@ export default function RacesPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12">
+        {(places.length > 0 || months.length > 0) && (
+          <nav aria-label="Races by place and month" className="mb-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <span className="text-muted">Browse:</span>
+            {[...places, ...months].map((h) => (
+              <Link key={h.slug} href={`/races/${h.slug}`} className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">{h.name}</Link>
+            ))}
+          </nav>
+        )}
         <RaceTable races={races} />
       </section>
 
