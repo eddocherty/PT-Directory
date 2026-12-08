@@ -57,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/locations" className="-my-3 hidden py-3 text-muted hover:text-ink sm:inline">Locations</Link>
               <Link href="/specialisms" className="-my-3 hidden py-3 text-muted hover:text-ink md:inline">Specialisms</Link>
               <Link href="/articles" className="-my-3 hidden py-3 text-muted hover:text-ink min-[350px]:inline">Articles</Link>
+              <Link href="/races" className="-my-3 hidden py-3 text-muted hover:text-ink lg:inline">Races</Link>
               <Link href="/shop" className="-my-3 py-3 text-muted hover:text-ink">Plans <span className="ml-1 hidden text-xs font-semibold text-accent sm:inline">from {FROM_PRICE}</span></Link>
               <Link href="/trainers" className="btn whitespace-nowrap py-1 text-sm">
                 <span className="sm:hidden">Search</span>
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/specialisms" className="text-paper/70 hover:text-paper">By specialism</Link>
               <Link href="/online" className="text-paper/70 hover:text-paper">Online coaching</Link>
               <Link href="/shop" className="text-paper/70 hover:text-paper">Training plans</Link>
+              <Link href="/races" className="text-paper/70 hover:text-paper">UK running races</Link>
               <Link href="/articles" className="text-paper/70 hover:text-paper">Articles</Link>
               <Link href="/register" className="text-paper/70 hover:text-paper">Register as a trainer</Link>
               <Link href="/match" className="text-paper/70 hover:text-paper">Find your training match</Link>

@@ -121,7 +121,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
             <RaceSection
               eyebrow="Something to train for"
               title={`Races near ${city.name}`}
-              intro={<p>Marathons, half marathons and 10Ks starting within {RACE_RADIUS} miles of {city.name}, soonest first. <Link href="/specialisms/running#races" className="underline decoration-line underline-offset-2 hover:text-accent">See every UK race we list</Link>.</p>}
+              intro={<p>Marathons, half marathons and 10Ks starting within {RACE_RADIUS} miles of {city.name}, soonest first. <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">See every UK race we list</Link>.</p>}
               races={racesNear(city)}
               from={city}
             />

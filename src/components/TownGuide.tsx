@@ -247,13 +247,13 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
             <p className="eyebrow text-accent">Something to train for</p>
             <h2 className="display mt-3 text-2xl">Races near {town}</h2>
             <p className="mt-3 max-w-xl text-sm text-muted">
-              Big road races starting within {RACE_RADIUS} miles of {town}, soonest first, linked to each organiser’s own site.{" "}
+              Big road races starting within {RACE_RADIUS} miles of {town}, soonest first, each with a countdown and the date to start training.{" "}
               {has("running") ? (
                 <Link href={`${base}/running`} className="underline decoration-line underline-offset-2 hover:text-accent">Find a running coach near {town}</Link>
               ) : (
                 <Link href="/specialisms/running" className="underline decoration-line underline-offset-2 hover:text-accent">Find a running coach</Link>
               )}{" "}
-              or <Link href="/specialisms/running#races" className="underline decoration-line underline-offset-2 hover:text-accent">see every UK race we list</Link>.
+              or <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">see every UK race we list</Link>.
             </p>
             <RaceRows races={races} from={city} />
           </div>
