@@ -215,7 +215,7 @@ export default async function Home() {
               </p>
               <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
                 <Link href="/races" className="group inline-flex items-center gap-2.5 border-b-4 border-accent pb-1.5 pt-2 text-[15px] font-bold hover:text-accent">
-                  See all {races.length} races <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                  Find a race: all {races.length} UK races <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </Link>
                 <Link href="/specialisms/running" className="group inline-flex items-center gap-2.5 border-b-4 border-ink pb-1.5 pt-2 text-[15px] font-bold hover:border-accent hover:text-accent">
                   Running coaches <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />

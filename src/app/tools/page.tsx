@@ -6,7 +6,7 @@ import { TOOLS } from "@/lib/tools";
 
 export const metadata: Metadata = {
   title: "Free fitness tools",
-  description: "Quick, free tools: find the kind of training that suits you, work out how many sessions with a trainer you need, and plan your half marathon training.",
+  description: "Quick, free tools: running pace calculator, protein calculator, half marathon countdown, how many sessions with a trainer you need, and your training match.",
   alternates: { canonical: "/tools" },
 };
 

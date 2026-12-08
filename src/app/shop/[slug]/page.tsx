@@ -205,6 +205,18 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">See the UK races we list</Link>.
               </p>
             )}
+            {p.slug === "first-half-marathon-plan" && (
+              <p className="mt-4 text-muted">
+                Wondering what pace to aim for?{" "}
+                <Link href="/tools/running-pace-calculator" className="underline decoration-line underline-offset-2 hover:text-accent">Try the free pace calculator</Link>.
+              </p>
+            )}
+            {p.slug === "high-protein-guide" && (
+              <p className="mt-4 text-muted">
+                Not sure how much protein you need?{" "}
+                <Link href="/tools/protein-calculator" className="underline decoration-line underline-offset-2 hover:text-accent">Work it out with the free protein calculator</Link>.
+              </p>
+            )}
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-14">

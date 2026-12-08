@@ -8,7 +8,8 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { RACES, countdown, getRace, hasHalf, raceWhen, raceYear, shortDate, upcomingRaces } from "@/lib/races";
+import { RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, raceWhen, raceYear, shortDate, upcomingRaces, type RaceHub } from "@/lib/races";
+import { RaceTable } from "@/components/RaceTable";
 import { SITE_NAME } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
@@ -19,14 +20,28 @@ export const revalidate = 21600;
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return RACES.map((r) => ({ slug: r.slug }));
+  return [...RACES.map((r) => ({ slug: r.slug })), ...RACE_HUBS.map((h) => ({ slug: h.slug }))];
 }
 
 const titleFor = (name: string, year?: string, half = true) =>
   half ? `${name}${year ? ` ${year}` : ""} training plan: when to start, and a race-day countdown` : `${name}${year ? ` ${year}` : ""}: date, countdown and when to start training`;
 
+const hubYear = (h: RaceHub) => hubRaces(h).find((r) => r.date)?.date?.slice(0, 4) ?? "";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const r = getRace((await params).slug);
+  const slug = (await params).slug;
+  const hub = getRaceHub(slug);
+  if (hub) {
+    const n = hubRaces(hub).length;
+    const y = hub.kind === "month" ? "" : hubYear(hub);
+    return {
+      title: `${hub.heading}${y ? ` ${y}` : ""}: dates and countdowns`,
+      description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up, from 10Ks to marathons, with race dates, a countdown for each and when to start training.`,
+      alternates: { canonical: `/races/${hub.slug}` },
+      robots: hubLive(hub) ? undefined : { index: false },
+    };
+  }
+  const r = getRace(slug);
   if (!r) return {};
   const c = countdown(r);
   const past = !!c && c.days < 0;
@@ -43,8 +58,51 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function HubPage({ hub }: { hub: RaceHub }) {
+  const races = hubRaces(hub);
+  const y = hub.kind === "month" ? "" : hubYear(hub);
+  const groups: { title: string; hubs: RaceHub[] }[] = [
+    { title: "By distance", hubs: liveRaceHubs("type") },
+    { title: "By nation", hubs: liveRaceHubs("nation") },
+    { title: "By month", hubs: liveRaceHubs("month") },
+  ].map((g) => ({ ...g, hubs: g.hubs.filter((h) => h !== hub) })).filter((g) => g.hubs.length);
+  return (
+    <>
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
+          <Breadcrumbs items={[{ name: "Races", href: "/races" }, { name: hub.name, href: `/races/${hub.slug}` }]} />
+          <h1 className="display mt-6 max-w-4xl text-4xl sm:text-6xl">{hub.heading}{y ? ` ${y}` : ""}</h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted">
+            {races.length} {races.length === 1 ? "race" : "races"} coming up, soonest first. Each has its own page with the date, a countdown and the Monday to start training, plus running coaches and parkruns near the start.
+          </p>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-4 py-12">
+        {races.length ? <RaceTable races={races} /> : <p className="text-muted">No races listed here right now. <Link href="/races" className="underline">See every UK race</Link>.</p>}
+        {groups.length > 0 && (
+          <nav aria-label="More ways to find a race" className="mt-10 grid gap-8 border-t-2 border-ink pt-6 sm:grid-cols-3">
+            {groups.map((g) => (
+              <div key={g.title}>
+                <p className="eyebrow text-muted">{g.title}</p>
+                <ul className="mt-2">
+                  {g.hubs.map((h) => (
+                    <li key={h.slug}><Link href={`/races/${h.slug}`} className="flex justify-between gap-4 border-b border-line py-2 font-semibold hover:text-accent"><span>{h.name}</span><span className="text-sm font-normal text-muted">{hubRaces(h).length}</span></Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        )}
+      </section>
+    </>
+  );
+}
+
 export default async function RacePage({ params }: Props) {
-  const r = getRace((await params).slug);
+  const slug = (await params).slug;
+  const hub = getRaceHub(slug);
+  if (hub) return <HubPage hub={hub} />;
+  const r = getRace(slug);
   if (!r) notFound();
   const c = countdown(r);
   const past = !!c && c.days < 0;

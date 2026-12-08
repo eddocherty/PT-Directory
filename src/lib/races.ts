@@ -145,3 +145,34 @@ export function startingSoon(now = new Date(), within = 21): Race[] {
     return toStart >= -7 && toStart <= within;
   });
 }
+
+/**
+ * Race finder pages under /races: by distance, by nation and by month. A page is only indexed (and in the
+ * sitemap) while it has MIN_RACES_PER_HUB upcoming races, so none is a thin page. As the race list grows,
+ * more month and nation pages switch on by themselves.
+ */
+export type RaceHub = { slug: string; kind: "type" | "nation" | "month"; name: string; heading: string; match: (r: Race) => boolean };
+export const MIN_RACES_PER_HUB = 5;
+
+const isDist = (re: RegExp) => (r: Race) => r.distances.some((d) => re.test(d));
+const TYPES: RaceHub[] = [
+  { slug: "half-marathons", kind: "type", name: "Half marathons", heading: "Half marathons in the UK", match: isDist(/^half marathon$/i) },
+  { slug: "marathons", kind: "type", name: "Marathons", heading: "Marathons in the UK", match: isDist(/^marathon$/i) },
+  { slug: "10k-races", kind: "type", name: "10K races", heading: "10K races in the UK", match: isDist(/^10k$/i) },
+  { slug: "10-mile-races", kind: "type", name: "10-mile races", heading: "10-mile races in the UK", match: isDist(/^10 miles$/i) },
+  { slug: "5k-races", kind: "type", name: "5K races", heading: "5K races in the UK", match: isDist(/^5k$/i) },
+];
+const NATIONS = ["England", "Scotland", "Wales", "Northern Ireland"];
+const nationOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.nation;
+const NATION_HUBS: RaceHub[] = NATIONS.map((n) => ({
+  slug: `races-in-${n.toLowerCase().replace(/ /g, "-")}`, kind: "nation", name: n, heading: `Running races in ${n}`, match: (r: Race) => nationOf(r) === n,
+}));
+const MONTH_HUBS: RaceHub[] = [...new Set(RACES.filter((r) => r.date).map((r) => r.date!.slice(0, 7)))].sort().map((ym) => {
+  const label = `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+  return { slug: `${MONTHS[Number(ym.slice(5, 7)) - 1].toLowerCase()}-${ym.slice(0, 4)}`, kind: "month", name: label, heading: `UK running races in ${label}`, match: (r: Race) => r.date?.slice(0, 7) === ym };
+});
+export const RACE_HUBS: RaceHub[] = [...TYPES, ...NATION_HUBS, ...MONTH_HUBS];
+export const getRaceHub = (slug: string) => RACE_HUBS.find((h) => h.slug === slug);
+export const hubRaces = (h: RaceHub, now = new Date()) => upcomingRaces(now).filter(h.match);
+export const hubLive = (h: RaceHub, now = new Date()) => hubRaces(h, now).length >= MIN_RACES_PER_HUB;
+export const liveRaceHubs = (kind?: RaceHub["kind"], now = new Date()) => RACE_HUBS.filter((h) => (!kind || h.kind === kind) && hubLive(h, now));
