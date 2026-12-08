@@ -192,6 +192,7 @@ const sections: LegalSection[] = [
           <li>Our own team gets a cookie to log in to our admin area, and one that keeps our own visits out of the statistics. Visitors never get these.</li>
           <li>Stripe’s checkout pages are run by Stripe and use cookies that are needed to take payment safely and prevent fraud.</li>
           <li>Some paid profiles include videos from YouTube or Vimeo. We use their privacy-enhanced players (youtube-nocookie.com and Vimeo’s “do not track” mode), but once you press play, those companies may store information on your device under their own policies.</li>
+          <li>Some pages may show links to shops marked “Ad”. If you click one, the affiliate network (Awin) and the shop may store a cookie on your device, on their own websites, to record that you came from us so we can be paid a commission. That happens under their own privacy policies, and we don’t receive your name or what you bought.</li>
         </ul>
       </>
     ),

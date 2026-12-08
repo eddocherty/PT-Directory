@@ -10,6 +10,7 @@ import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, raceWhen, raceYear, shortDate, upcomingRaces, type RaceHub } from "@/lib/races";
 import { RaceTable } from "@/components/RaceTable";
+import { AdRows } from "@/components/AdRows";
 import { SITE_NAME } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
@@ -183,6 +184,7 @@ export default async function RacePage({ params }: Props) {
             <p className="mt-2 max-w-2xl text-muted">Every Monday from week 1 to race week, with the milestones from our first half marathon plan.</p>
             <div className="mt-6"><PlanStrip race={r} /></div>
             <div className="mt-10"><RacePlanCard race={r} /></div>
+            <AdRows placement="race" className="mt-12 max-w-3xl" />
           </div>
         </section>
       )}

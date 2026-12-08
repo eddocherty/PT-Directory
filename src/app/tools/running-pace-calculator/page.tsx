@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PaceTool } from "@/components/Tools";
+import { AdRows } from "@/components/AdRows";
 
 export const metadata: Metadata = {
   title: "Running pace calculator: your pace per km and mile, and a half marathon time predictor",
@@ -36,6 +37,7 @@ export default function Page() {
         </dl>
         <p className="mt-6 text-muted">Got a race in mind? <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">See UK races with a countdown for each</Link>, or <Link href="/tools/half-marathon-countdown" className="underline decoration-line underline-offset-2 hover:text-accent">work out when to start training</Link>.</p>
       </section>
+      <AdRows placement="pace" className="mt-14 max-w-3xl" />
     </div>
   );
 }
