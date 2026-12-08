@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/products";
-import { upcomingRaces } from "@/lib/races";
+import { liveRaceTypes, upcomingRaces } from "@/lib/races";
 import { abs } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
 import { publishedArticles } from "@/lib/articles";
@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/running-pace-calculator", 0.6),
     page("/tools/protein-calculator", 0.6),
     page("/races", 0.7),
+    ...liveRaceTypes().map((t) => page(`/races/${t.slug}`, 0.6)),
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
     page("/shop", 0.6),
     page("/register", 0.5),

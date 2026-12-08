@@ -8,7 +8,8 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { RACES, countdown, getRace, hasHalf, raceWhen, raceYear, shortDate, upcomingRaces } from "@/lib/races";
+import { RACES, RACE_TYPES, countdown, getRace, getRaceType, hasHalf, liveRaceTypes, raceWhen, raceYear, shortDate, upcomingRaces, type RaceType } from "@/lib/races";
+import { RaceTable } from "@/components/RaceTable";
 import { SITE_NAME } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
@@ -19,14 +20,28 @@ export const revalidate = 21600;
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return RACES.map((r) => ({ slug: r.slug }));
+  return [...RACES.map((r) => ({ slug: r.slug })), ...RACE_TYPES.map((t) => ({ slug: t.slug }))];
 }
 
 const titleFor = (name: string, year?: string, half = true) =>
   half ? `${name}${year ? ` ${year}` : ""} training plan: when to start, and a race-day countdown` : `${name}${year ? ` ${year}` : ""}: date, countdown and when to start training`;
 
+const typeYear = (t: RaceType) => upcomingRaces().filter(t.match).find((r) => r.date)?.date?.slice(0, 4) ?? "";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const r = getRace((await params).slug);
+  const slug = (await params).slug;
+  const type = getRaceType(slug);
+  if (type) {
+    const n = upcomingRaces().filter(type.match).length;
+    const y = typeYear(type);
+    return {
+      title: `${type.name} in the UK ${y}: dates and countdowns`,
+      description: `${n} UK ${type.name.toLowerCase()} coming up in ${y}, with race dates, a countdown for each, and when to start training.`,
+      alternates: { canonical: `/races/${type.slug}` },
+      robots: liveRaceTypes().includes(type) ? undefined : { index: false },
+    };
+  }
+  const r = getRace(slug);
   if (!r) return {};
   const c = countdown(r);
   const past = !!c && c.days < 0;
@@ -43,8 +58,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function TypePage({ type }: { type: RaceType }) {
+  const races = upcomingRaces().filter(type.match);
+  const others = RACE_TYPES.filter((t) => t !== type && liveRaceTypes().includes(t));
+  const y = typeYear(type);
+  return (
+    <>
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
+          <Breadcrumbs items={[{ name: "Races", href: "/races" }, { name: type.name, href: `/races/${type.slug}` }]} />
+          <h1 className="display mt-6 max-w-4xl text-4xl sm:text-6xl">{type.name} in the UK{y ? ` in ${y}` : ""}</h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted">
+            {races.length} big UK {type.name.toLowerCase()} coming up, soonest first. Each has its own page with the date, a countdown and the Monday to start training{type.slug === "half-marathons" ? " on a 12-week plan" : ""}.
+          </p>
+          <nav aria-label="More race types" className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
+            <Link href="/races" className="inline-flex items-center gap-2 border-b-4 border-ink pb-1 font-bold hover:border-accent hover:text-accent">All races</Link>
+            {others.map((t) => (
+              <Link key={t.slug} href={`/races/${t.slug}`} className="inline-flex items-center gap-2 border-b-4 border-ink pb-1 font-bold hover:border-accent hover:text-accent">{t.name}</Link>
+            ))}
+          </nav>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-4 py-12">
+        <RaceTable races={races} />
+      </section>
+    </>
+  );
+}
+
 export default async function RacePage({ params }: Props) {
-  const r = getRace((await params).slug);
+  const slug = (await params).slug;
+  const type = getRaceType(slug);
+  if (type) return <TypePage type={type} />;
+  const r = getRace(slug);
   if (!r) notFound();
   const c = countdown(r);
   const past = !!c && c.days < 0;

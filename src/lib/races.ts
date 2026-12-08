@@ -145,3 +145,14 @@ export function startingSoon(now = new Date(), within = 21): Race[] {
     return toStart >= -7 && toStart <= within;
   });
 }
+
+/** Distance pages under /races. A page only exists while it has enough races to be worth a visit. */
+export const RACE_TYPES = [
+  { slug: "half-marathons", name: "Half marathons", one: "half marathon", match: (r: Race) => r.distances.some((d) => /^half marathon$/i.test(d)) },
+  { slug: "marathons", name: "Marathons", one: "marathon", match: (r: Race) => r.distances.some((d) => /^marathon$/i.test(d)) },
+  { slug: "10k-races", name: "10K races", one: "10K", match: (r: Race) => r.distances.some((d) => /^10k$/i.test(d)) },
+] as const;
+export type RaceType = (typeof RACE_TYPES)[number];
+export const MIN_RACES_PER_TYPE = 5;
+export const getRaceType = (slug: string) => RACE_TYPES.find((t) => t.slug === slug);
+export const liveRaceTypes = (now = new Date()) => RACE_TYPES.filter((t) => upcomingRaces(now).filter(t.match).length >= MIN_RACES_PER_TYPE);
