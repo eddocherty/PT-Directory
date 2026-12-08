@@ -202,7 +202,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             {p.slug === "first-half-marathon-plan" && (
               <p className="mt-4 text-muted">
                 Still choosing a race?{" "}
-                <Link href="/specialisms/running#races" className="underline decoration-line underline-offset-2 hover:text-accent">See the UK races we list</Link>.
+                <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">See the UK races we list</Link>.
               </p>
             )}
           </div>

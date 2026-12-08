@@ -80,3 +80,68 @@ export function racesNear(city: City, now = new Date()): Race[] {
     return t && milesBetween(city, t) <= RACE_RADIUS;
   });
 }
+
+// ---------------------------------------------------------------------------------------------
+// Countdown maths for the race pages. Dates are handled as UK calendar days (noon UTC avoids clock changes).
+
+const DAY = 86_400_000;
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+/** Today's date in the UK, as yyyy-mm-dd. */
+export const ukToday = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+
+export const getRace = (slug: string) => RACES.find((r) => r.slug === slug);
+export const hasHalf = (r: Race) => r.distances.some((d) => /half/i.test(d));
+export const raceYear = (r: Race) => (r.date ? r.date.slice(0, 4) : undefined);
+
+/** Length of the LocalPT half marathon plan. Week 12 is race week. */
+export const PLAN_WEEKS = 12;
+
+/** "Mon 21 Dec" style label for a yyyy-mm-dd date. */
+export function shortDate(isoDate: string, withYear = false) {
+  return day(isoDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+}
+
+/**
+ * The 12-week plan laid against a race: week 1 starts on the Monday 11 weeks before race week,
+ * so week 12 is the week of the race. Only for races with a published date.
+ */
+export function planWeeks(r: Race): { week: number; start: string }[] {
+  if (!r.date) return [];
+  const race = day(r.date);
+  const raceMonday = new Date(race.getTime() - ((race.getUTCDay() + 6) % 7) * DAY);
+  return Array.from({ length: PLAN_WEEKS }, (_, i) => ({ week: i + 1, start: iso(new Date(raceMonday.getTime() - (PLAN_WEEKS - 1 - i) * 7 * DAY)) }));
+}
+
+export type Countdown = {
+  /** Whole days until race day (0 on the day). Negative once it has been run. */
+  days: number;
+  /** Full weeks until race day. */
+  weeks: number;
+  /** Monday that week 1 of a 12-week plan starts. */
+  planStart: string;
+  /** Which plan week it is today (1-12), 0 before week 1, or 13 once the race is over. */
+  planWeek: number;
+};
+
+export function countdown(r: Race, now = new Date()): Countdown | null {
+  if (!r.date) return null;
+  const today = day(ukToday(now));
+  const days = Math.round((day(r.date).getTime() - today.getTime()) / DAY);
+  const weeks = planWeeks(r);
+  const todayIso = iso(today);
+  let planWeek = 0;
+  for (const w of weeks) if (w.start <= todayIso) planWeek = w.week;
+  if (days < 0) planWeek = 13;
+  return { days, weeks: Math.floor(Math.max(days, 0) / 7), planStart: weeks[0].start, planWeek };
+}
+
+/** Races whose 12-week start date falls in the next `within` days (or started up to a week ago). */
+export function startingSoon(now = new Date(), within = 21): Race[] {
+  return upcomingRaces(now).filter((r) => {
+    const c = countdown(r, now);
+    if (!c) return false;
+    const toStart = Math.round((day(c.planStart).getTime() - day(ukToday(now)).getTime()) / DAY);
+    return toStart >= -7 && toStart <= within;
+  });
+}
