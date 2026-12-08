@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ProteinTool } from "@/components/Tools";
+import { AdRows } from "@/components/AdRows";
 
 export const metadata: Metadata = {
   title: "Protein calculator: how much protein do I need a day?",
@@ -35,6 +36,7 @@ export default function Page() {
         </dl>
         <p className="mt-6 text-sm text-muted">General information, not medical or dietary advice.</p>
       </section>
+      <AdRows placement="protein" className="mt-14 max-w-3xl" />
     </div>
   );
 }

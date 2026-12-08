@@ -8,6 +8,8 @@ import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ArticleNextUp } from "@/components/NextUp";
+import { AdNote, AdRows } from "@/components/AdRows";
+import { liveAds } from "@/lib/affiliates";
 import { articleBy, buildableArticles, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
 import { formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs } from "@/lib/site";
@@ -41,6 +43,7 @@ export default async function ArticlePage({ params }: Props) {
   const plan = g.shop ? getProduct(g.shop) : undefined;
   const more = articlesIn(g.section).filter((x) => x.slug !== g.slug).slice(0, 4);
   const shopAfter = Math.min(2, g.sections.length - 1);
+  const hasAds = !!g.ads && liveAds(g.ads.placement).length > 0;
 
   return (
     <>
@@ -62,6 +65,7 @@ export default async function ArticlePage({ params }: Props) {
             {g.updated !== g.published && <span>Updated {dateLabel(g.updated)}</span>}
             <span>{readingMinutes(g)} min read</span>
           </p>
+          {hasAds && <AdNote className="mt-3 max-w-3xl" />}
         </header>
 
         <figure className="mx-auto mt-8 max-w-6xl sm:px-4">
@@ -103,6 +107,7 @@ export default async function ArticlePage({ params }: Props) {
                       <p className="pb-2 text-lg font-semibold leading-snug">{g.callout.text}</p>
                     </aside>
                   )}
+                  {hasAds && g.ads!.at === i && <AdRows placement={g.ads!.placement} />}
                   {plan && i === shopAfter && (
                     <aside className="border-l-4 border-accent bg-soft px-5 py-4">
                       <p className="eyebrow text-accent">From the shop</p>

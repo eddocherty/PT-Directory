@@ -12,6 +12,8 @@
  * To schedule a piece, remove `status` and give it a future `published` date: it stays hidden on the live site
  * until that day (UK time), then appears on its own. The pages that list articles re-check every few hours.
  */
+import type { AdPlacementKey } from "./affiliates";
+
 export const SECTIONS = [
   { slug: "choosing", name: "Choosing a trainer" },
   { slug: "training", name: "Training" },
@@ -44,6 +46,8 @@ export type Article = {
    * we own, never images found through Google. `source` is the photo's page, kept as the licence record.
    */
   photo: { alt: string; credit: string; source: string };
+  /** Affiliate links (src/lib/affiliates.ts) shown after section `at` (counted from 0). Kit-related pieces only. */
+  ads?: { placement: AdPlacementKey; at: number };
   /** "The short version": three snappy takeaways, each already said in the piece. */
   quick: string[];
   /** One big-number callout, shown after section `at` (counted from 0). Only facts the piece itself states. */
@@ -327,6 +331,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 0, big: "7", text: "days to go. Vouchers, class passes and race entries can all be sorted at the last minute" },
     shop: "new-year-plan-bundle",
+    ads: { placement: "gifts", at: 3 },
     sections: [
       {
         heading: "The one rule",
@@ -468,6 +473,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 0, big: "9", text: "weeks of the free NHS Couch to 5K plan, with three runs a week and a rest day between each" },
     shop: "first-half-marathon-plan",
+    ads: { placement: "firstRun", at: 3 },
     sections: [
       {
         heading: "The plan everyone's talking about",
@@ -535,6 +541,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 0, big: "2", text: "days a week of muscle-strengthening activity: what the UK Chief Medical Officers recommend for adults" },
     shop: "beginner-gym-plan",
+    ads: { placement: "homeKit", at: 1 },
     sections: [
       {
         heading: "Strength isn't just for gym regulars",
@@ -1555,6 +1562,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 4, big: "10µg", text: "of vitamin D a day in autumn and winter: what the NHS advises everyone to consider" },
     shop: "dumbbell-only-plan",
+    ads: { placement: "winter", at: 3 },
     sections: [
       {
         heading: "The slump is normal",
