@@ -163,3 +163,9 @@ a.chip:hover, a.chip-ink:hover { @apply text-accent; }
 .legal table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .legal th, .legal td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 0.5rem 0.75rem 0.5rem 0; }
 .legal th { font-weight: 700; border-bottom-color: var(--ink); }
+
+/* Find a race: the hero photo drifts very slowly, like a camera following the runners. */
+@keyframes racepan {
+  from { transform: scale(1.06) translateX(1.5%); }
+  to { transform: scale(1.06) translateX(-1.5%); }
+}

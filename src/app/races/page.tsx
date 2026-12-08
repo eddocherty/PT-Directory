@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NewYearSignup } from "@/components/NewYearSignup";
+import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -7,6 +8,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { PlanCover } from "@/components/PlanCover";
 import { RaceTable } from "@/components/RaceTable";
 import { RacesNearMe } from "@/components/RacesNearMe";
+import { RaceMap } from "@/components/RaceMap";
+import { NextRaceCountdown } from "@/components/NextRaceCountdown";
+import { RaceMonthStrip } from "@/components/RaceMonthStrip";
+import { RACE_KINDS, hubColour, raceColour, raceKind } from "@/lib/raceColours";
 import { formatPrice, getProduct } from "@/lib/products";
 import { countdown, hubRaces, liveRaceHubs, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
 import { SITE_NAME, abs } from "@/lib/site";
@@ -30,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RacesPage() {
   const races = upcomingRaces();
   const soon = startingSoon();
+  const next = races.find((r) => r.date);
   const types = liveRaceHubs("type");
   const places = liveRaceHubs("nation");
   const months = liveRaceHubs("month");
@@ -69,17 +75,32 @@ export default function RacesPage() {
             <div>
               <h1 className="display text-4xl sm:text-6xl">Find a running race in the UK</h1>
               <p className="mt-4 max-w-2xl text-lg text-muted">
-                {races.length} big UK road races for {year()}: half marathons, marathons, 10Ks and 10-milers across {nations.length > 3 ? "England, Scotland, Wales and Northern Ireland" : "the UK"}.
+                {races.length} UK road and trail races for {year()}: half marathons, marathons, 10Ks and trail runs across {nations.length > 3 ? "England, Scotland, Wales and Northern Ireland" : "the UK"}.
                 Every race has its own page with the date, a countdown, the Monday to start a 12-week training plan, and running coaches and parkruns nearby.
               </p>
               <nav aria-label="Race types" className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
                 {types.map((t) => (
-                  <Link key={t.slug} href={`/races/${t.slug}`} className="group inline-flex items-center gap-2 border-b-4 border-ink pb-1 font-bold hover:border-accent hover:text-accent">
+                  <Link key={t.slug} href={`/races/${t.slug}`} style={{ borderColor: hubColour(t.slug) }} className="group inline-flex items-center gap-2 border-b-4 border-ink pb-1 font-bold transition hover:text-accent">
                     {t.name} <span className="text-sm font-semibold text-muted">{hubRaces(t).length}</span>
                   </Link>
                 ))}
               </nav>
+              <figure className="mt-8">
+                <div className="relative aspect-[16/7] overflow-hidden bg-soft">
+                  <Image src="/photos/race-crowd.jpg" alt="A crowd of runners in bright kit streams past the glass office towers of Canary Wharf in London during a road race" fill priority sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw" className="object-cover object-[50%_72%] motion-safe:animate-[racepan_18s_ease-in-out_infinite_alternate]" />
+                </div>
+                <figcaption className="mt-2 text-xs text-muted">Runners passing Canary Wharf, London. Photo: <a href="https://unsplash.com/photos/runners-participate-in-a-marathon-on-a-city-street-8pNsZRjxtnw" className="underline decoration-line underline-offset-2 hover:text-accent" rel="noopener" target="_blank">Henry Ren on Unsplash</a></figcaption>
+              </figure>
             </div>
+            <div className="relative flex justify-center lg:justify-end">
+              <RaceMap races={races} className="relative h-[18rem] sm:h-[28rem] lg:h-[30rem]" />
+            </div>
+          </div>
+          <div className="mt-10 grid gap-10 lg:grid-cols-3">
+            {next && (
+              <NextRaceCountdown slug={next.slug} name={next.name} when={raceWhen(next)} place={next.place} date={next.date!} colour={raceColour(next)} kind={RACE_KINDS.find((k) => k.kind === raceKind(next))!.label} />
+            )}
+            <RaceMonthStrip races={races} />
             <div className="space-y-8">
               <RacesNearMe races={nearItems} />
               {soon.length > 0 && (
@@ -105,7 +126,7 @@ export default function RacesPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12">
+      <section id="all-races" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12">
         {(places.length > 0 || months.length > 0) && (
           <nav aria-label="Races by place and month" className="mb-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <span className="text-muted">Browse:</span>
