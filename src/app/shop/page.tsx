@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewYearSignup } from "@/components/NewYearSignup";
 import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { PlanCover } from "@/components/PlanCover";
@@ -33,6 +34,7 @@ export default function Shop() {
           </p>
           <ul className="mt-6 flex max-w-2xl flex-wrap gap-x-5 gap-y-1.5">
             <li className="chip-ink text-accent">Free sample pages of every plan</li>
+            <li className="chip"><Link href="/match" className="underline decoration-line underline-offset-4 hover:text-accent">Not sure which? Take the 1-minute quiz</Link></li>
             <li className="chip">Instant PDF download</li>
             <li className="chip">Secure checkout with Stripe</li>
             <li className="chip">Print it or use it on your phone</li>
@@ -77,6 +79,8 @@ export default function Shop() {
           </div>
         </div>
       </section>
+
+      <div className="mb-14"><NewYearSignup /></div>
 
       <section className="mx-auto max-w-7xl px-4 pb-16">
         <div className="flex flex-col items-start justify-between gap-6 bg-accent p-8 text-paper sm:flex-row sm:items-center sm:p-10">

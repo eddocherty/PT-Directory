@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewYearSignup } from "@/components/NewYearSignup";
 import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -115,6 +116,8 @@ export default function RacesPage() {
         )}
         <RaceTable races={races} />
       </section>
+
+      <div className="mb-14"><NewYearSignup /></div>
 
       <section className="mx-auto max-w-7xl px-4 pb-16">
         <div className="grid items-center gap-8 bg-zap p-6 sm:p-10 md:grid-cols-[10rem_minmax(0,1fr)]">

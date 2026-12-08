@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { NewYearSignup } from "@/components/NewYearSignup";
 import Link from "next/link";
 import { articleBy, articles, readingMinutes, sectionName, type Article } from "@/lib/articles";
 import { mostReadArticleSlugs } from "@/lib/article-stats";
@@ -229,6 +230,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <NewYearSignup />
 
       {/* Tools */}
       <section className="bg-ink text-paper">
