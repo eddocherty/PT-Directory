@@ -86,7 +86,18 @@ export default function RacesPage() {
                   </Link>
                 ))}
               </nav>
-              <div className="mt-8 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-5 bg-accent p-5 text-paper sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-7 sm:p-7">
+              <figure className="mt-8">
+                <div className="relative aspect-[16/7] overflow-hidden bg-soft">
+                  <Image src="/photos/race-crowd.jpg" alt="A crowd of runners in bright kit streams past the glass office towers of Canary Wharf in London during a road race" fill priority sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw" className="object-cover object-[50%_72%] motion-safe:animate-[racepan_18s_ease-in-out_infinite_alternate]" />
+                </div>
+                <figcaption className="mt-2 text-xs text-muted">Runners passing Canary Wharf, London. Photo: <a href="https://unsplash.com/photos/runners-participate-in-a-marathon-on-a-city-street-8pNsZRjxtnw" className="underline decoration-line underline-offset-2 hover:text-accent" rel="noopener" target="_blank">Henry Ren on Unsplash</a></figcaption>
+              </figure>
+            </div>
+            <div className="flex flex-col items-center lg:items-stretch">
+              <div className="flex justify-center lg:justify-end">
+                <RaceMap races={races} className="relative h-[18rem] sm:h-[26rem] lg:h-[27rem]" />
+              </div>
+              <div className="mt-6 grid w-full grid-cols-[4.5rem_minmax(0,1fr)] gap-5 bg-accent p-5 text-paper sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-7 sm:p-7">
                 <Link href={`/shop/${plan.slug}`} className="block -rotate-3 transition hover:rotate-0" aria-label={`See the ${plan.short}`}>
                   <PlanCover p={plan} sizes="120px" eager className="border-paper/40 shadow-lg" />
                 </Link>
@@ -103,15 +114,6 @@ export default function RacesPage() {
                   </div>
                 </div>
               </div>
-              <figure className="mt-8">
-                <div className="relative aspect-[16/7] overflow-hidden bg-soft">
-                  <Image src="/photos/race-crowd.jpg" alt="A crowd of runners in bright kit streams past the glass office towers of Canary Wharf in London during a road race" fill priority sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw" className="object-cover object-[50%_72%] motion-safe:animate-[racepan_18s_ease-in-out_infinite_alternate]" />
-                </div>
-                <figcaption className="mt-2 text-xs text-muted">Runners passing Canary Wharf, London. Photo: <a href="https://unsplash.com/photos/runners-participate-in-a-marathon-on-a-city-street-8pNsZRjxtnw" className="underline decoration-line underline-offset-2 hover:text-accent" rel="noopener" target="_blank">Henry Ren on Unsplash</a></figcaption>
-              </figure>
-            </div>
-            <div className="relative flex justify-center lg:justify-end">
-              <RaceMap races={races} className="relative h-[18rem] sm:h-[28rem] lg:h-[30rem]" />
             </div>
           </div>
           <div className="mt-10 grid gap-10 lg:grid-cols-3">
