@@ -14,11 +14,11 @@ export function GET() {
     return `    <item>
       <g:id>${esc(p.slug)}</g:id>
       <g:title>${esc(p.seoTitle)}</g:title>
-      <g:description>${esc(`${p.description} ${p.inside.join(". ")}. ${p.pages} pages, printable A4 PDF, instant download.`)}</g:description>
+      <g:description>${esc(`${p.description} ${p.inside.join(". ")}. ${p.includes ? `${p.includes.length} printable A4 PDFs, ${p.pages} pages in all` : `${p.pages} pages, printable A4 PDF`}, instant download.`)}</g:description>
       <g:link>${esc(url)}</g:link>
       <g:image_link>${esc(abs(`/shop/${p.slug}-cover.jpg`))}</g:image_link>
-      <g:additional_image_link>${esc(abs(`/shop/previews/${p.slug}-1.jpg`))}</g:additional_image_link>
-      <g:additional_image_link>${esc(abs(`/shop/previews/${p.slug}-2.jpg`))}</g:additional_image_link>
+${(p.includes ? p.includes.map((s) => `/shop/${s}-cover.jpg`) : [1, 2].map((n) => `/shop/previews/${p.slug}-${n}.jpg`))
+  .map((img) => `      <g:additional_image_link>${esc(abs(img))}</g:additional_image_link>`).join("\n")}
       <g:availability>in_stock</g:availability>
       <g:price>${(p.price / 100).toFixed(2)} GBP</g:price>
       <g:brand>${esc(SITE_NAME)}</g:brand>

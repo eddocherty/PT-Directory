@@ -22,6 +22,8 @@ export type Product = {
   howItWorks: string[];
   /** Visible Q&As, also sent to Google as FAQ data. Answers must be true to the PDF. */
   faqs: { q: string; a: string }[];
+  /** A bundle: the plans it contains (each downloaded as its own PDF). `file` is unused. */
+  includes?: string[];
 };
 
 export const PRODUCTS: Product[] = [
@@ -215,12 +217,70 @@ export const PRODUCTS: Product[] = [
       { q: "What’s the longest run?", a: "17 km in week 10. You don’t need to run the full 21.1 km before race day." },
     ],
   },
+  {
+    slug: "new-year-plan-bundle",
+    name: "The New Year starter bundle",
+    short: "All 5 plans bundle",
+    description:
+      "All five LocalPT plans in one go: the beginner gym plan, the dumbbell-only plan, the high-protein guide, the postnatal return plan and the first half marathon plan. Five printable PDFs.",
+    price: 1900,
+    file: "",
+    pages: 0, // worked out below from the plans it contains
+    level: "Every level",
+    inside: [
+      "Your first 8 weeks in the gym (beginner gym plan)",
+      "8-week dumbbell-only plan for home or gym",
+      "High-protein everyday eating guide",
+      "12-week return to exercise after birth",
+      "12-week first half marathon plan",
+    ],
+    seoTitle: "Training plan bundle: 5 printable PDF workout and nutrition plans",
+    metaDescription:
+      "All five LocalPT plans in one bundle: beginner gym, dumbbell-only, high-protein eating, postnatal return and first half marathon. Five printable PDFs, £19 instead of £31.",
+    facts: ["5 printable PDFs", "Gym, home, road and kitchen", "£12 less than buying separately", "Can be sent as a gift"],
+    forWho: [
+      "You want a plan for now and one for later in the year",
+      "You’re buying for a household where people train in different ways",
+      "You’re giving it as a present and aren’t sure which plan they’d pick",
+    ],
+    howItWorks: [
+      "You get all five plans as separate printable PDFs, straight after paying. Each one is the full plan sold in the shop, with its own safety page, so you can start with whichever fits now and keep the others for later.",
+      "Buying it as a present? Tick the gift box before you pay and add their name and a message. Every PDF then opens with a gift page made out to them, ready to forward or print.",
+    ],
+    faqs: [
+      { q: "Is it the same as buying the five plans separately?", a: "Yes. The bundle has the same five PDFs as the separate plans, for £19 instead of £31." },
+      { q: "Can I give it as a present?", a: "Yes. Tick the gift box and add their name and a short message. Each PDF starts with a gift page made out to them, which you can forward by email or print." },
+      { q: "Is the postnatal plan suitable for everyone?", a: "No. It’s for after your postnatal check and GP clearance. Each plan’s first pages say who it suits and when to stop and get advice." },
+    ],
+    includes: ["beginner-gym-plan", "dumbbell-only-plan", "high-protein-guide", "postnatal-return-plan", "first-half-marathon-plan"],
+  },
 ];
 
 export const getProduct = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
 export const formatPrice = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
 
 export const FROM_PRICE = formatPrice(Math.min(...PRODUCTS.map((p) => p.price)));
+
+/** The five single plans (everything except bundles). Use this wherever a list shows "a plan". */
+export const PLANS = PRODUCTS.filter((p) => !p.includes);
+export const BUNDLE = PRODUCTS.find((p) => p.includes)!;
+BUNDLE.pages = BUNDLE.includes!.reduce((n, s) => n + (getProduct(s)?.pages ?? 0), 0);
+/** What the five plans cost bought one at a time. */
+export const PLANS_TOTAL = PLANS.reduce((n, p) => n + p.price, 0);
+
+/** The single plans an order gives you: a bundle's contents, or the plan itself. */
+export const planFiles = (p: Product): Product[] => (p.includes ? p.includes.map((s) => getProduct(s)!).filter(Boolean) : [p]);
+
+/** Checkout add-on: a second plan at a small price, ticked on the plan page. */
+export const ADDON_PRICE = 300;
+export function addonFor(slug: string): Product | undefined {
+  const p = getProduct(slug);
+  if (!p || p.includes) return undefined;
+  return getProduct(slug === "high-protein-guide" ? "beginner-gym-plan" : "high-protein-guide");
+}
+
+/** Gift details, kept short so they fit Stripe metadata and one PDF page. */
+export const GIFT_LIMITS = { to: 40, from: 40, message: 240 };
 
 /** The plan that best fits what someone is searching for, or a trainer's specialisms. */
 export function pickPlan(goals: string[] = [], styles: string[] = []): Product {
@@ -231,4 +291,14 @@ export function pickPlan(goals: string[] = [], styles: string[] = []): Product {
     : has("muscle-gain", "strength", "bodybuilding", "kettlebells") ? "dumbbell-only-plan"
     : "beginner-gym-plan";
   return getProduct(slug)!;
+}
+
+/** Every single plan an order can download: the plan (or a bundle's five), plus a ticked add-on. */
+export function orderPlans(slug: string, meta: Record<string, string> = {}): Product[] {
+  const p = getProduct(slug);
+  if (!p) return [];
+  const out = planFiles(p);
+  const addon = meta.addon && addonFor(slug)?.slug === meta.addon ? getProduct(meta.addon) : undefined;
+  if (addon && !out.includes(addon)) out.push(addon);
+  return out;
 }
