@@ -13,7 +13,7 @@ import { NextRaceCountdown } from "@/components/NextRaceCountdown";
 import { RaceMonthStrip } from "@/components/RaceMonthStrip";
 import { RACE_KINDS, hubColour, raceColour, raceKind } from "@/lib/raceColours";
 import { formatPrice, getProduct } from "@/lib/products";
-import { countdown, hubRaces, liveRaceHubs, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
+import { countdown, hasHalf, hubRaces, liveRaceHubs, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
 import { SITE_NAME, abs } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 
@@ -40,6 +40,7 @@ export default function RacesPage() {
   const places = liveRaceHubs("nation");
   const months = liveRaceHubs("month");
   const plan = getProduct("first-half-marathon-plan")!;
+  const bundle = getProduct("new-year-plan-bundle");
   const nations = [...new Set(races.map((r) => CITIES.find((c) => c.slug === r.town)?.nation).filter(Boolean))];
   const nearItems = races.flatMap((r) => {
     const t = CITIES.find((c) => c.slug === r.town);
@@ -85,6 +86,23 @@ export default function RacesPage() {
                   </Link>
                 ))}
               </nav>
+              <div className="mt-8 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-5 bg-accent p-5 text-paper sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-7 sm:p-7">
+                <Link href={`/shop/${plan.slug}`} className="block -rotate-3 transition hover:rotate-0" aria-label={`See the ${plan.short}`}>
+                  <PlanCover p={plan} sizes="120px" eager className="border-paper/40 shadow-lg" />
+                </Link>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#c9d8f8]">Picked your race? Here’s how to finish it</p>
+                  <h2 className="display mt-1.5 text-2xl leading-tight sm:text-3xl">The 12-week first half marathon plan</h2>
+                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-[#dfe8fb]">
+                    {plan.facts?.map((f) => <li key={f}><span aria-hidden className="mr-1.5 text-paper">/</span>{f}</li>)}
+                  </ul>
+                  <p className="mt-3 max-w-xl text-sm text-[#dfe8fb]">From regular 5K runner to half marathon finisher. Every race page tells you the Monday to start week 1.</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+                    <Link href={`/shop/${plan.slug}`} className="btn-light">Get the plan, {formatPrice(plan.price)}</Link>
+                    {bundle && <Link href={`/shop/${bundle.slug}`} className="border-b-2 border-paper/50 pb-0.5 text-sm font-semibold hover:border-paper">Or all 5 plans for {formatPrice(bundle.price)}</Link>}
+                  </div>
+                </div>
+              </div>
               <figure className="mt-8">
                 <div className="relative aspect-[16/7] overflow-hidden bg-soft">
                   <Image src="/photos/race-crowd.jpg" alt="A crowd of runners in bright kit streams past the glass office towers of Canary Wharf in London during a road race" fill priority sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw" className="object-cover object-[50%_72%] motion-safe:animate-[racepan_18s_ease-in-out_infinite_alternate]" />
@@ -98,7 +116,7 @@ export default function RacesPage() {
           </div>
           <div className="mt-10 grid gap-10 lg:grid-cols-3">
             {next && (
-              <NextRaceCountdown slug={next.slug} name={next.name} when={raceWhen(next)} place={next.place} date={next.date!} colour={raceColour(next)} kind={RACE_KINDS.find((k) => k.kind === raceKind(next))!.label} />
+              <NextRaceCountdown slug={next.slug} name={next.name} when={raceWhen(next)} place={next.place} date={next.date!} colour={raceColour(next)} kind={RACE_KINDS.find((k) => k.kind === raceKind(next))!.label} plan={hasHalf(next) ? { href: `/shop/${plan.slug}`, label: `Train for it: 12-week plan, ${formatPrice(plan.price)}` } : undefined} />
             )}
             <RaceMonthStrip races={races} />
             <div className="space-y-8">

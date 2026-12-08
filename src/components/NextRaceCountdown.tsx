@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type Props = { slug: string; name: string; when: string; place: string; date: string; colour: string; kind: string };
+type Props = { slug: string; name: string; when: string; place: string; date: string; colour: string; kind: string; plan?: { href: string; label: string } };
 
 /** 9am UK time on race day, which is when most UK road races start. */
 function raceMorning(date: string) {
@@ -13,7 +13,7 @@ function raceMorning(date: string) {
 }
 
 /** A big ticking countdown to the next race on the list. Numbers only appear once the page is running in the browser. */
-export function NextRaceCountdown({ slug, name, when, place, date, colour, kind }: Props) {
+export function NextRaceCountdown({ slug, name, when, place, date, colour, kind, plan }: Props) {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
     const target = raceMorning(date);
@@ -48,6 +48,7 @@ export function NextRaceCountdown({ slug, name, when, place, date, colour, kind 
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">To 9am on race day. Check the race’s own site for its start time.</p>
+      {plan && <Link href={plan.href} className="btn mt-4">{plan.label}</Link>}
     </div>
   );
 }
