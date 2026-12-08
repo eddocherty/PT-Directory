@@ -85,3 +85,43 @@ export async function requestSampleAction(_prev: SampleState, form: FormData): P
   // Never hold the sample back because saving failed: the visitor did their part.
   return { ok: true, slug };
 }
+
+export type NewYearState = { ok?: boolean; error?: string };
+
+/** "New Year emails": a short opt-in series sent from 1 January. Saved as a consented sign-up. */
+export async function newYearSignupAction(_prev: NewYearState, form: FormData): Promise<NewYearState> {
+  if (form.get("website")) return { ok: true }; // honeypot
+  const email = str(form, "email", 200).toLowerCase();
+  if (!EMAIL.test(email)) return { error: "Please enter a valid email address." };
+  if (form.get("consent") !== "yes") return { error: "Please tick the box so we know you’re happy to get the emails." };
+  try {
+    const { getAdminDb } = await import("@/lib/admin-db");
+    const db = getAdminDb();
+    if (db) {
+      const { error } = await db.from("email_signups").insert({ email, plan_slug: "new-year-emails", marketing_ok: true, source_path: str(form, "path", 200) || null });
+      if (error) console.error("new year signup", error.message);
+    }
+  } catch (e) {
+    console.error("new year signup", e);
+  }
+  return { ok: true };
+}
+
+export type UnsubState = { ok?: boolean; error?: string };
+
+/** Stops all marketing email to an address. Always says done, so nobody can test which addresses are on the list. */
+export async function unsubscribeAction(_prev: UnsubState, form: FormData): Promise<UnsubState> {
+  const email = str(form, "email", 200).toLowerCase();
+  if (!EMAIL.test(email)) return { error: "Please enter a valid email address." };
+  try {
+    const { getAdminDb } = await import("@/lib/admin-db");
+    const db = getAdminDb();
+    if (db) {
+      const { error } = await db.from("email_signups").update({ unsubscribed_at: new Date().toISOString(), marketing_ok: false }).eq("email", email).is("unsubscribed_at", null);
+      if (error) console.error("unsubscribe", error.message);
+    }
+  } catch (e) {
+    console.error("unsubscribe", e);
+  }
+  return { ok: true };
+}

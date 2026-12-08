@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewYearSignup } from "@/components/NewYearSignup";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -166,6 +167,7 @@ export default async function ArticlePage({ params }: Props) {
           </section>
         )}
       </article>
+      <div className="mt-16"><NewYearSignup /></div>
       <div className="mt-16"><ArticleNextUp g={g} /></div>
       <JsonLd
         data={{

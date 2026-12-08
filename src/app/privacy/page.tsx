@@ -136,7 +136,12 @@ const sections: LegalSection[] = [
           If you ask for free sample pages of a plan, we store your email address, which plan you asked about, the page you
           were on and the date. We only send you emails about new plans and articles if you tick the box to say yes (your
           consent, Article 6(1)(a)). Every email has an unsubscribe link, and you can withdraw consent at any time by
-          emailing us. If you don’t tick the box we won’t send you marketing.
+          emailing us or at localpt.co.uk/unsubscribe. If you don’t tick the box we won’t send you marketing.
+        </p>
+        <p>
+          If you sign up for our New Year emails, we store your email address, the page you signed up on and the date,
+          and send you a short series of emails about getting started, with our plans and trainers mentioned along the way
+          (your consent, Article 6(1)(a)). You can unsubscribe at any time from any email or at localpt.co.uk/unsubscribe.
         </p>
         <h3>Searching</h3>
         <p>
