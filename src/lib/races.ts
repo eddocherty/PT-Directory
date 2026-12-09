@@ -26,6 +26,8 @@ export type Race = {
 };
 
 export const RACES: Race[] = [
+  { slug: "aberdeen-santa-run", name: "Aberdeen Santa Run 5K", distances: ["5K"], place: "Beach promenade, Aberdeen", town: "aberdeen", date: "2026-12-13", month: 12, url: "https://www.entrycentral.com/aberdeensantarun" },
+  { slug: "brewdog-christmas-run", name: "BrewDog Christmas Run (fun run)", distances: ["21 miles", "15 miles"], place: "Aberdeen to Ellon", town: "aberdeen", date: "2026-12-28", month: 12, url: "https://www.entrycentral.com/brewdog2026" },
   { slug: "run-aintree", name: "Run Aintree Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Aintree Racecourse, Liverpool", town: "liverpool", date: "2027-01-03", month: 1, url: "https://www.runthrough.co.uk/event/run-aintree-half-marathon-10k-5k-january-2027" },
   { slug: "victoria-park-half", name: "Victoria Park Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Victoria Park, London", town: "london", date: "2027-01-10", month: 1, url: "https://www.runthrough.co.uk/event/victoria-park-half-marathon-10k-5k-january-2027" },
   { slug: "run-heaton-park", name: "Run Heaton Park Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Heaton Park, Manchester", town: "manchester", date: "2027-01-17", month: 1, url: "https://www.runthrough.co.uk/event/run-heaton-park-5k-10k-half-marathon-junior-race-january-2027" },
@@ -65,6 +67,7 @@ export const RACES: Race[] = [
   { slug: "london-landmarks-half", name: "London Landmarks Half Marathon", distances: ["Half marathon"], place: "Central London", town: "london", date: "2027-04-04", month: 4, url: "https://www.llhm.co.uk/" },
   { slug: "lydd-half", name: "Lydd Half Marathon and 20 Mile", distances: ["20 miles", "Half marathon"], place: "Lydd, Kent", town: "hastings", date: "2027-04-04", month: 4, url: "https://www.nice-work.org.uk/e/brett-lydd-half-marathon-and-20-mile-9046" },
   { slug: "sheffield-half", name: "Sheffield Half Marathon", distances: ["Half marathon"], place: "Sheffield", town: "sheffield", date: "2027-04-04", month: 4, url: "https://www.runforall.com/events/half-marathon/sheffield-half-marathon/" },
+  { slug: "st-andrews-brewco-fife-run", name: "St Andrews Brewing Co Fife Run", distances: ["19.5 miles"], place: "Dundee to St Andrews", town: "dundee", date: "2027-04-10", month: 4, url: "https://www.entrycentral.com/fife2027" },
   { slug: "coventry-half", name: "Coventry Half Marathon", distances: ["Half marathon"], place: "Coventry", town: "coventry", date: "2027-04-11", month: 4, url: "https://www.runforall.com/events/half-marathon/coventry-half-marathon" },
   { slug: "manchester-marathon", name: "Manchester Marathon", distances: ["Marathon"], place: "Manchester", town: "manchester", date: "2027-04-18", month: 4, url: "https://www.manchestermarathon.co.uk/" },
   { slug: "newport-marathon", name: "ABP Newport Marathon Festival", distances: ["Marathon", "Half marathon", "10K"], place: "Newport", town: "newport", date: "2027-04-18", month: 4, url: "https://newportwalesmarathon.co.uk/" },
@@ -92,6 +95,7 @@ export const RACES: Race[] = [
   { slug: "great-manchester-run", name: "Great Manchester Run", distances: ["Half marathon", "10K"], place: "Manchester", town: "manchester", date: "2027-05-23", month: 5, url: "https://www.greatrun.org/events/great-manchester-run/" },
   { slug: "nottingham-10k", name: "Nottingham 10K", distances: ["10K"], place: "Nottingham", town: "nottingham", date: "2027-05-23", month: 5, url: "https://www.runforall.com/events/10k/nottingham-10k/" },
   { slug: "edinburgh-marathon-festival", name: "Edinburgh Marathon Festival", distances: ["Marathon", "Half marathon", "10K"], place: "Edinburgh", town: "edinburgh", date: "2027-05-30", month: 5, url: "https://www.edinburghmarathon.com/" },
+  { slug: "brewdog-summer-run", name: "BrewDog Summer Run (fun run)", distances: ["21 miles", "15 miles"], place: "Aberdeen to Ellon", town: "aberdeen", date: "2027-06-05", month: 6, url: "https://www.entrycentral.com/brewdogsummer2027" },
   { slug: "run-redditch", name: "Run Redditch 10K & Half Marathon", distances: ["Half marathon", "10K"], place: "Redditch", town: "redditch", date: "2027-06-06", month: 6, url: "https://www.runthrough.co.uk/event/run-redditch-half-marathon-10k-june-2027" },
   { slug: "wendover-woods-half", name: "Wendover Woods Half Marathon, 10K and 5K", distances: ["Half marathon", "10K", "5K", "Trail"], place: "Wendover Woods", town: "aylesbury", date: "2027-06-06", month: 6, url: "https://www.nice-work.org.uk/e/wendover-woods-half-marathon-10k-and-5k-13866" },
   { slug: "leeds-10k", name: "Leeds 10K", distances: ["10K"], place: "Leeds", town: "leeds", date: "2027-06-13", month: 6, url: "https://www.runforall.com/events/10k/leeds-10k/" },

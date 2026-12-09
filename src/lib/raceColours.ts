@@ -7,7 +7,7 @@ import type { Race } from "./races";
 export type RaceKind = "marathon" | "half" | "10k" | "trail" | "short";
 
 export const RACE_KINDS: { kind: RaceKind; label: string; colour: string; hub: string }[] = [
-  { kind: "marathon", label: "Marathon or longer", colour: "#e0481b", hub: "marathons" },
+  { kind: "marathon", label: "Marathon or longer than a half", colour: "#e0481b", hub: "marathons" },
   { kind: "half", label: "Half marathon", colour: "#2457c5", hub: "half-marathons" },
   { kind: "10k", label: "10K or 10 miles", colour: "#0f8a5f", hub: "10k-races" },
   { kind: "trail", label: "Trail", colour: "#9a6a1c", hub: "trail-races" },
@@ -18,7 +18,8 @@ export const RACE_KINDS: { kind: RaceKind; label: string; colour: string; hub: s
 export function raceKind(r: Race): RaceKind {
   const d = r.distances.map((x) => x.toLowerCase());
   if (d.includes("trail")) return "trail";
-  if (d.some((x) => x === "marathon" || x === "ultra" || x.startsWith("20 miles") || x.startsWith("marathon"))) return "marathon";
+  const miles = Math.max(0, ...d.map((x) => parseFloat(x.match(/^([\d.]+) miles/)?.[1] ?? "0")));
+  if (miles > 13.1 || d.some((x) => x === "marathon" || x === "ultra" || x.startsWith("marathon"))) return "marathon";
   if (d.some((x) => x.includes("half") || x.startsWith("metric"))) return "half";
   if (d.some((x) => x === "10k" || x === "10 miles")) return "10k";
   return "short";
