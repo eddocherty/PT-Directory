@@ -58,6 +58,201 @@ export type Article = {
 
 const ALL_ARTICLES: Article[] = [
   {
+    slug: "new-year-fitness-resolutions-that-last",
+    title: "New Year fitness resolutions: how to make yours last past January",
+    summary: "Most fitness resolutions don't fail because people are lazy. They fail because they're too big, too vague, or too lonely. How to set one you'll still be keeping in March.",
+    published: "2027-01-01",
+    updated: "2027-01-01",
+    section: "body-mind",
+    headline: "Your New Year fitness resolution isn't doomed. It's probably just too big",
+    photo: { alt: "A woman runs along a city street at night, the lights behind her blurred into streaks", credit: "Venti Views", source: "https://unsplash.com/photos/a-woman-running-on-a-city-street-at-night-Ayd1dEmSSjU" },
+    quick: [
+      "Make it small, specific and booked into your week.",
+      "Tie it to something you already do, and to someone expecting you.",
+      "Missing a week isn't failing. Stopping is. Just turn up to the next one.",
+    ],
+    callout: { at: 1, big: "150 minutes", text: "of moderate activity a week, plus strength work on two days, is the UK guideline for adults. You can build up to it" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "It's not you, it's the resolution",
+        body: [
+          "“Get fit.” “Lose weight.” “Go to the gym every day.” These are the classic New Year resolutions, and they share a problem: none of them tells you what to do on a cold Tuesday evening in the second week of January. A goal you can't act on today is a wish, not a plan.",
+          "The people who are still going in March are rarely the most motivated on 1 January. They're the ones who picked something small enough to keep doing when the motivation runs out, which it always does.",
+        ],
+      },
+      {
+        heading: "Make it small and specific",
+        body: [
+          "Swap the big goal for an action: “walk for 20 minutes at lunchtime on Monday, Wednesday and Friday”, or “do one strength session a week with a trainer”. You'll know every day whether you've done it, and that clarity is what keeps you going.",
+          "If you want a bigger target to aim at, the UK Chief Medical Officers' guidelines suggest adults get 150 minutes of moderate activity a week, and do something that strengthens the muscles on at least two days. That's the destination. January is just the first few steps towards it.",
+        ],
+      },
+      {
+        heading: "Put it in the diary",
+        body: [
+          "Treat exercise like any other appointment. Pick the days and times now, put them in your calendar, and protect them like you would a dentist's appointment. “I'll go when I get a chance” is how January turns into February.",
+          "It also helps to attach the new habit to something you already do every day. A walk straight after dropping the kids at school, a stretch while the kettle boils, a class on the way home from work. The old habit becomes the reminder for the new one.",
+        ],
+      },
+      {
+        heading: "Don't do it alone",
+        body: [
+          "Someone expecting you is one of the strongest reasons to turn up. That might be a friend you walk with, a running club, a parkrun on Saturday morning, a regular class, or a personal trainer with a booked session. It is much harder to skip when skipping means letting someone down.",
+          "A trainer adds something else too: a plan that fits your starting point, so you don't do too much in week one and spend week two too sore to move.",
+        ],
+      },
+      {
+        heading: "Expect to miss a week",
+        body: [
+          "Colds happen. Work gets busy. The car breaks down. Missing a session, or even a week, isn't the end of the resolution, and thinking it is causes more people to give up than anything else. The rule that works is simple: never miss twice. Just turn up to the next one.",
+          "And if the resolution you picked turns out to be the wrong one, change it. Hating running and switching to swimming or Pilates isn't quitting. It's finding the thing you'll actually keep doing.",
+        ],
+      },
+      {
+        heading: "Where to start this week",
+        body: [
+          "Pick one action, put it in the diary for this week, and tell one person about it. If you'd like help, you can find personal trainers and classes near you by town on LocalPT, or start on your own with one of our plans, written for exactly these first few weeks.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a personal trainer in January" },
+      { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/articles/how-parkrun-changed-saturday-mornings", label: "How parkrun changed Saturday mornings" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "physio-or-personal-trainer-training-around-an-injury",
+    title: "Physio or personal trainer? Who to see when you're training around an injury",
+    summary: "A sore knee, a grumbling back, a shoulder that clicks. When to see a physio, when a personal trainer can help, and how the two work best together to get you moving again.",
+    published: "2027-01-08",
+    updated: "2027-01-08",
+    section: "body-mind",
+    headline: "Physio, trainer, or both? How to get back to training after an injury",
+    photo: { alt: "A therapist kneels beside a man lying on a treatment couch and examines his bent knee", credit: "yury kirillov", source: "https://unsplash.com/photos/a-man-getting-his-leg-examined-by-a-doctor-pbUWW-CBoqY" },
+    quick: [
+      "Physios diagnose and treat injuries. Personal trainers don't diagnose.",
+      "Often the best route is a physio first, then a trainer to build you back up.",
+      "Severe pain, swelling, numbness or not being able to bear weight means see a doctor first.",
+    ],
+    callout: { at: 1, big: "HCPC", text: "registration is required for anyone in the UK calling themselves a physiotherapist. You can check the register online" },
+    sections: [
+      {
+        heading: "When it hurts, who do you call?",
+        body: [
+          "Most people who exercise end up with a niggle at some point: a knee that aches after running, a back that complains after lifting, a shoulder that won't go overhead. The question is who to see about it, and the answer depends on what you need: someone to work out what's wrong, or someone to help you get stronger around it.",
+        ],
+      },
+      {
+        heading: "What a physio does",
+        body: [
+          "Physiotherapists are trained to assess, diagnose and treat injuries and problems with how the body moves. In the UK, physiotherapist is a protected title: anyone using it must be registered with the Health and Care Professions Council, and you can check a name on the HCPC register online.",
+          "A physio will examine you, work out what's going on, and give you a treatment plan, which almost always includes exercises to do at home. In many parts of the UK you can refer yourself to an NHS physio without seeing a GP first, and plenty of physios also work privately.",
+        ],
+      },
+      {
+        heading: "What a personal trainer does",
+        body: [
+          "A personal trainer's job is to help you get fitter and stronger safely. They aren't trained to diagnose injuries, and a good one won't try. What they're very good at is the long middle part of recovery: taking the exercises a physio has given you, building on them week by week, and getting you back to the training you enjoy.",
+          "Some trainers have extra qualifications in exercise after injury or for people with long-term health conditions. On LocalPT you can filter for trainers who list injury rehab as a specialism. It's always worth asking what training they've done and what kind of injuries they usually work with.",
+        ],
+      },
+      {
+        heading: "Why both often works best",
+        body: [
+          "For many injuries, the smoothest route back is a physio first, then a trainer. The physio works out what's wrong and sets the early exercises. Once you're cleared to train, a trainer can turn those into a full plan and keep an eye on how you move as the work gets harder.",
+          "The best results come when everyone is on the same page. Tell your trainer exactly what your physio said, share any exercises you've been given, and go back to the physio if something gets worse rather than better.",
+        ],
+      },
+      {
+        heading: "Other people you might see",
+        body: [
+          "Osteopaths and chiropractors are also regulated health professions in the UK, with their own registers. Sports therapists and sports massage therapists can be helpful too, especially for people who play sport, though they are not regulated in the same way, so check qualifications and membership of a professional body.",
+        ],
+      },
+      {
+        heading: "When to see a doctor first",
+        body: [
+          "Some things need medical advice before anyone else. Severe pain, a lot of swelling, numbness or pins and needles, not being able to put weight on a leg, or pain after a fall or a crash are all reasons to see your GP, call NHS 111, or go to urgent care. The same goes for chest pain, dizziness or feeling faint during exercise: stop, and get it checked.",
+          "For everyday aches that don't settle after a week or two of rest and gentle movement, a physio is usually a good first stop.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/rehab", label: "Trainers who work with injuries" },
+      { href: "/specialisms/older-adults", label: "Trainers for healthy ageing" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a trainer is qualified" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "how-much-protein-do-you-need",
+    title: "How much protein do you need? A no-hype guide for people who train",
+    summary: "Protein is on every snack bar and yoghurt pot now. What the UK guidance actually says, whether people who train need more, where to get it from everyday food, and whether you need a shake at all.",
+    published: "2027-01-15",
+    updated: "2027-01-15",
+    section: "nutrition",
+    headline: "Protein without the hype: how much you need and where to get it",
+    photo: { alt: "A wooden bowl of sliced meat, rice, chickpeas and salad", credit: "joe boshra", source: "https://unsplash.com/photos/healthy-bowl-with-chicken-rice-beans-and-corn-6XDDOrCMs64" },
+    quick: [
+      "UK guidance for adults is about 0.75g of protein per kilo of body weight a day.",
+      "Most people in the UK already eat enough. Spreading it across meals helps.",
+      "Food first. A shake is a convenience, not a requirement.",
+    ],
+    callout: { at: 0, big: "0.75g", text: "of protein per kilo of body weight a day is the UK reference intake for adults" },
+    shop: "high-protein-guide",
+    sections: [
+      {
+        heading: "What the guidance says",
+        body: [
+          "The UK reference intake for protein for adults is about 0.75g per kilo of body weight a day. For a typical adult that works out at roughly 45g a day for women and 55g a day for men, which are the figures you'll see in NHS advice.",
+          "That's the amount that covers the needs of most healthy adults. It isn't a target to beat or a magic number for building muscle. It's a sensible floor.",
+        ],
+      },
+      {
+        heading: "Do people who train need more?",
+        body: [
+          "If you do a lot of strength training, or you're trying to build muscle, many sports nutrition experts suggest eating somewhat more than the basic reference intake. Older adults can also benefit from paying attention to protein, because it helps keep muscle as we age, especially alongside strength training.",
+          "But more isn't always better, and the right amount depends on you: your size, your training, your health and your goals. If you have a health condition, particularly a kidney condition, or you want tailored advice, a registered dietitian is the person to ask. Dietitian is a protected title in the UK, while “nutritionist” on its own is not.",
+        ],
+      },
+      {
+        heading: "Spread it out",
+        body: [
+          "Many people eat most of their protein at dinner and very little at breakfast. Spreading it across the day, with some at each meal, is an easy change that many trainers suggest, and it tends to keep you fuller between meals too.",
+        ],
+      },
+      {
+        heading: "Where to get it from",
+        body: [
+          "The NHS Eatwell Guide points to beans, pulses, fish, eggs and meat as good protein sources, alongside dairy and dairy alternatives. Lentils, chickpeas, tofu, Greek yoghurt, cottage cheese, tinned fish and eggs are all cheap, quick and easy to add to meals you already eat.",
+          "The NHS suggests two portions of fish a week, one of them oily, and advises people who eat more than 90g of red or processed meat a day to cut down to 70g. Plant proteins count too, and a mix of beans, pulses, grains, nuts and seeds covers the bases for people who don't eat meat.",
+        ],
+      },
+      {
+        heading: "Do you need protein shakes?",
+        body: [
+          "Most people don't. A shake is just protein in a convenient form, handy after training or when you're short of time, but it does nothing that food can't. Bars and “high protein” snacks can be useful too, though some are high in sugar or salt, so check the label.",
+          "If you'd like a hand putting it into practice, our high-protein guide in the shop has everyday meal ideas built around ordinary supermarket food.",
+        ],
+      },
+      {
+        heading: "The bigger picture",
+        body: [
+          "Protein matters, but it's one part of eating well. Fruit and vegetables, fibre, enough water and enough sleep all do their bit. A personal trainer can help you fit good habits around your training, and if you need detailed dietary advice they should point you to a registered dietitian.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/muscle-gain", label: "Trainers for muscle gain" },
+      { href: "/specialisms/strength", label: "Strength coaches" },
+      { href: "/articles/how-to-start-lifting-weights", label: "How to start lifting weights" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
     slug: "personal-training-for-beginners",
     title: "Personal training for beginners: what to expect if you've never trained",
     summary: "Never set foot in a gym? What a personal trainer does with complete beginners, the worries nearly everyone has before the first session, and how to find a trainer who is good with people starting from scratch.",
@@ -65,7 +260,7 @@ const ALL_ARTICLES: Article[] = [
     updated: "2026-12-06",
     section: "choosing",
     headline: "Never trained before? Good. That's exactly who personal trainers are for",
-    photo: { alt: "A personal trainer and a client sit together in a gym, talking through a training plan on a clipboard", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/trainer-and-client-discussing-workout-plan-in-gym-6ESp0qoio_I" },
+    photo: { alt: "A personal trainer and a client sit together in a gym, going through a plan on a tablet", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/man-and-woman-looking-at-tablet-in-gym--9ZkLl7uoT0" },
     quick: [
       "Trainers expect beginners: you don't need to get fit before you start.",
       "The first session is mostly talking, then gentle movement to see where you are.",
@@ -1639,6 +1834,9 @@ export const dateLabel = (iso: string, short = false) =>
 
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
+  "new-year-fitness-resolutions-that-last": ["confidence", "general-fitness", "weight-loss", "running"],
+  "physio-or-personal-trainer-training-around-an-injury": ["rehab", "older-adults", "sports-performance"],
+  "how-much-protein-do-you-need": ["muscle-gain", "strength", "bodybuilding", "weight-loss"],
   "personal-training-for-beginners": ["confidence", "general-fitness", "strength"],
   "mobile-personal-trainer-home-visits": ["home-visits", "older-adults", "pre-post-natal", "rehab"],
   "staying-active-over-christmas": ["general-fitness", "running", "confidence"],
