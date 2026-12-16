@@ -236,7 +236,8 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
               <p className="eyebrow text-accent">Free every Saturday</p>
               <h2 className="display mt-3 text-2xl">parkruns near {town}</h2>
               <p className="mt-3 max-w-xl text-sm text-muted">
-                Free, timed 5k runs and walks in local parks, every Saturday morning, run by volunteers. A good first goal to train for.
+                Free, timed 5k runs and walks in local parks, every Saturday morning, run by volunteers. A good first goal to train for.{" "}
+                <Link href="/articles/how-parkrun-changed-saturday-mornings" className="underline decoration-line underline-offset-2 hover:text-accent">How parkrun changed Saturday mornings</Link>.
               </p>
               {runs.length > 0 ? (
                 <Rows rows={runs} />
