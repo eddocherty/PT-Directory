@@ -11,6 +11,7 @@ import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
+import { januaryGroups, januaryYear } from "@/lib/january";
 import { TOWN_RADIUS, topicLower } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
@@ -91,6 +92,12 @@ export default async function CityPage({ params, searchParams }: Props) {
               title={`Specialisms in ${city.name}`}
               items={topics.map((x) => ({ href: `/locations/${city.slug}/${x.topic.slug}`, label: x.topic.people, count: x.count }))}
             />
+            {januaryGroups(s).length > 0 && (
+              <LinkList
+                title={`New year in ${city.name}`}
+                items={[{ href: `/locations/${city.slug}/january-fitness`, label: `January ${januaryYear()}: trainers, Pilates and parkruns` }]}
+              />
+            )}
             <LinkList
               title={`Towns near ${city.name}`}
               items={nearby.map((c) => ({ href: `/locations/${c.slug}`, label: c.name, count: stats[c.slug]?.total }))}

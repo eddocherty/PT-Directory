@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/products";
 import { liveRaceHubs, upcomingRaces } from "@/lib/races";
+import { januaryIndexable } from "@/lib/january";
 import { abs } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
 import { publishedArticles } from "@/lib/articles";
@@ -41,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...liveTopics(stats[c.slug])
         .filter((x) => townTopicIndexable(stats[c.slug], x.topic.slug))
         .map((x) => page(`/locations/${c.slug}/${x.topic.slug}`, 0.7)),
+      ...(januaryIndexable(stats[c.slug]) ? [page(`/locations/${c.slug}/january-fitness`, 0.7)] : []),
     ]),
     ...AREAS.filter((a) => areaIndexable(areaStats[areaKey(a)])).map((a) => page(`/locations/${a.city}/${a.slug}`, 0.7)),
     ...trainers.map((t) => page(`/trainers/${t.slug}`, 0.5, t.updated_at)),
@@ -55,6 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/protein-calculator", 0.6),
     page("/races", 0.7),
     page("/christmas-parkruns", 0.7),
+    page("/boxing-day-races", 0.7),
+    page("/january-fitness", 0.7),
     ...liveRaceHubs().map((h) => page(`/races/${h.slug}`, 0.6)),
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
     page("/shop", 0.6),

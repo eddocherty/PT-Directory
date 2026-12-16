@@ -164,7 +164,7 @@ export default async function ChristmasParkrunsPage() {
               <Link href="/trainers" className="btn-dark">Search all trainers</Link>
             </div>
             <p className="mt-6 text-sm text-muted">
-              Picking a spring race? <Link href="/races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">See UK races for 2027</Link>, or read <Link href="/articles/how-parkrun-changed-saturday-mornings" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">how parkrun changed Saturday mornings</Link>.
+              Fancy a proper race? <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Boxing Day and New Year’s Day races</Link>. Picking a spring race? <Link href="/races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">See UK races for 2027</Link>, or read <Link href="/articles/how-parkrun-changed-saturday-mornings" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">how parkrun changed Saturday mornings</Link>.
             </p>
             {bundle && (
               <p className="mt-2 text-sm text-muted">
