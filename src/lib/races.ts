@@ -214,6 +214,11 @@ export const raceYear = (r: Race) => (r.date ? r.date.slice(0, 4) : undefined);
 /** Length of the LocalPT half marathon plan. Week 12 is race week. */
 export const PLAN_WEEKS = 12;
 
+/** "Sunday 14 March 2027" for a yyyy-mm-dd date. */
+export function longDate(isoDate: string) {
+  return day(isoDate).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
+}
+
 /** "Mon 21 Dec" style label for a yyyy-mm-dd date. */
 export function shortDate(isoDate: string, withYear = false) {
   return day(isoDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });

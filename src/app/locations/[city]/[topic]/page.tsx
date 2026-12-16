@@ -15,6 +15,7 @@ import type { City } from "@/lib/taxonomy";
 import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPIC_INTROS, TOWN_RADIUS, topicBySlug, topicLower, topicParam, type Topic } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
+import { articlesForTopics } from "@/lib/articles";
 
 type Props = { params: Promise<{ city: string; topic: string }>; searchParams: Promise<RawParams> };
 
@@ -136,6 +137,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
               items={others.map((x) => ({ href: `/locations/${city.slug}/${x.topic.slug}`, label: x.topic.people, count: x.count }))}
             />
             <LinkList title="Across the UK" items={[{ href: `/specialisms/${topic.slug}`, label: `${topic.people} in every town` }]} />
+            <LinkList title="Before you book" items={articlesForTopics([topic.slug], 3).map((g) => ({ href: `/articles/${g.slug}`, label: g.headline }))} />
           </LinkSections>
           </>
         }
