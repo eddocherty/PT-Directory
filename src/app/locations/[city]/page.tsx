@@ -27,10 +27,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // Only the kinds of training this town's trainers actually list.
   const kinds = ["1-2-1", ...(s?.topics.bootcamp ? ["small group"] : []), ...(s?.homeVisits ? ["at-home"] : [])];
   const top = s ? liveTopics(s).slice(0, 3).map((x) => topicLower(x.topic.name)) : [];
+  const kindList = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}` : kinds[0];
+  // Written for the "personal trainer near me" searches these pages show up for: the count, the town and what a
+  // searcher gets (free to browse, no sign-up, contact trainers direct), all true for every town.
   return {
-    title: n >= 3 ? `Personal trainers in ${city.name}: ${n} local PTs` : `Personal trainers in ${city.name}`,
+    title: n >= 3 ? `Personal trainers in ${city.name}: ${n} local PTs near you` : `Personal trainers in ${city.name}`,
     description: n
-      ? `Find a PT in ${city.name}: compare ${n} independent personal trainers and fitness instructors near ${city.name}, ${city.county}, for ${kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}` : kinds[0]} personal training${top.length ? `. Specialisms include ${top.join(", ")}` : ""}. Contact them directly.`
+      ? `Compare ${n} independent personal trainers in and around ${city.name} for ${kindList} sessions. Free to browse, no sign-up, contact trainers direct.${top.length ? ` Popular here: ${top.join(", ")}.` : ""}`
       : `Independent personal trainers near ${city.name}, ${city.county}, plus UK online coaches.`,
     alternates: { canonical: `/locations/${city.slug}` },
     // Filtered views and empty towns are for visitors, not for Google.

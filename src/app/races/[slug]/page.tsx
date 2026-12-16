@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const n = hubRaces(hub).length;
     const y = hub.kind === "month" ? "" : hubYear(hub);
     return {
-      title: `${hub.heading}${y ? ` ${y}` : ""}: dates and countdowns`,
-      description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up, from 10Ks to marathons, with race dates, a countdown for each and when to start training.`,
+      title: `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`,
+      description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up${hub.kind === "type" ? "" : ", from 5Ks to marathons"}, with the race date, a countdown for each and the date to start training.`,
       alternates: { canonical: `/races/${hub.slug}` },
       robots: hubLive(hub) ? undefined : { index: false },
     };
