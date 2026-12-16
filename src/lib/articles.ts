@@ -12,6 +12,8 @@
  * To schedule a piece, remove `status` and give it a future `published` date: it stays hidden on the live site
  * until that day (UK time), then appears on its own. The pages that list articles re-check every few hours.
  */
+import type { AdPlacementKey } from "./affiliates";
+
 export const SECTIONS = [
   { slug: "choosing", name: "Choosing a trainer" },
   { slug: "training", name: "Training" },
@@ -44,6 +46,8 @@ export type Article = {
    * we own, never images found through Google. `source` is the photo's page, kept as the licence record.
    */
   photo: { alt: string; credit: string; source: string };
+  /** Affiliate links (src/lib/affiliates.ts) shown after section `at` (counted from 0). Kit-related pieces only. */
+  ads?: { placement: AdPlacementKey; at: number };
   /** "The short version": three snappy takeaways, each already said in the piece. */
   quick: string[];
   /** One big-number callout, shown after section `at` (counted from 0). Only facts the piece itself states. */
@@ -53,6 +57,460 @@ export type Article = {
 };
 
 const ALL_ARTICLES: Article[] = [
+  {
+    slug: "new-year-fitness-resolutions-that-last",
+    title: "New Year fitness resolutions: how to make yours last past January",
+    summary: "Most fitness resolutions don't fail because people are lazy. They fail because they're too big, too vague, or too lonely. How to set one you'll still be keeping in March.",
+    published: "2027-01-01",
+    updated: "2027-01-01",
+    section: "body-mind",
+    headline: "Your New Year fitness resolution isn't doomed. It's probably just too big",
+    photo: { alt: "A woman runs along a city street at night, the lights behind her blurred into streaks", credit: "Venti Views", source: "https://unsplash.com/photos/a-woman-running-on-a-city-street-at-night-Ayd1dEmSSjU" },
+    quick: [
+      "Make it small, specific and booked into your week.",
+      "Tie it to something you already do, and to someone expecting you.",
+      "Missing a week isn't failing. Stopping is. Just turn up to the next one.",
+    ],
+    callout: { at: 1, big: "150 minutes", text: "of moderate activity a week, plus strength work on two days, is the UK guideline for adults. You can build up to it" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "It's not you, it's the resolution",
+        body: [
+          "“Get fit.” “Lose weight.” “Go to the gym every day.” These are the classic New Year resolutions, and they share a problem: none of them tells you what to do on a cold Tuesday evening in the second week of January. A goal you can't act on today is a wish, not a plan.",
+          "The people who are still going in March are rarely the most motivated on 1 January. They're the ones who picked something small enough to keep doing when the motivation runs out, which it always does.",
+        ],
+      },
+      {
+        heading: "Make it small and specific",
+        body: [
+          "Swap the big goal for an action: “walk for 20 minutes at lunchtime on Monday, Wednesday and Friday”, or “do one strength session a week with a trainer”. You'll know every day whether you've done it, and that clarity is what keeps you going.",
+          "If you want a bigger target to aim at, the UK Chief Medical Officers' guidelines suggest adults get 150 minutes of moderate activity a week, and do something that strengthens the muscles on at least two days. That's the destination. January is just the first few steps towards it.",
+        ],
+      },
+      {
+        heading: "Put it in the diary",
+        body: [
+          "Treat exercise like any other appointment. Pick the days and times now, put them in your calendar, and protect them like you would a dentist's appointment. “I'll go when I get a chance” is how January turns into February.",
+          "It also helps to attach the new habit to something you already do every day. A walk straight after dropping the kids at school, a stretch while the kettle boils, a class on the way home from work. The old habit becomes the reminder for the new one.",
+        ],
+      },
+      {
+        heading: "Don't do it alone",
+        body: [
+          "Someone expecting you is one of the strongest reasons to turn up. That might be a friend you walk with, a running club, a parkrun on Saturday morning, a regular class, or a personal trainer with a booked session. It is much harder to skip when skipping means letting someone down.",
+          "A trainer adds something else too: a plan that fits your starting point, so you don't do too much in week one and spend week two too sore to move.",
+        ],
+      },
+      {
+        heading: "Expect to miss a week",
+        body: [
+          "Colds happen. Work gets busy. The car breaks down. Missing a session, or even a week, isn't the end of the resolution, and thinking it is causes more people to give up than anything else. The rule that works is simple: never miss twice. Just turn up to the next one.",
+          "And if the resolution you picked turns out to be the wrong one, change it. Hating running and switching to swimming or Pilates isn't quitting. It's finding the thing you'll actually keep doing.",
+        ],
+      },
+      {
+        heading: "Where to start this week",
+        body: [
+          "Pick one action, put it in the diary for this week, and tell one person about it. If you'd like help, you can find personal trainers and classes near you by town on LocalPT, or start on your own with one of our plans, written for exactly these first few weeks.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a personal trainer in January" },
+      { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/articles/how-parkrun-changed-saturday-mornings", label: "How parkrun changed Saturday mornings" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "physio-or-personal-trainer-training-around-an-injury",
+    title: "Physio or personal trainer? Who to see when you're training around an injury",
+    summary: "A sore knee, a grumbling back, a shoulder that clicks. When to see a physio, when a personal trainer can help, and how the two work best together to get you moving again.",
+    published: "2027-01-08",
+    updated: "2027-01-08",
+    section: "body-mind",
+    headline: "Physio, trainer, or both? How to get back to training after an injury",
+    photo: { alt: "A therapist kneels beside a man lying on a treatment couch and examines his bent knee", credit: "yury kirillov", source: "https://unsplash.com/photos/a-man-getting-his-leg-examined-by-a-doctor-pbUWW-CBoqY" },
+    quick: [
+      "Physios diagnose and treat injuries. Personal trainers don't diagnose.",
+      "Often the best route is a physio first, then a trainer to build you back up.",
+      "Severe pain, swelling, numbness or not being able to bear weight means see a doctor first.",
+    ],
+    callout: { at: 1, big: "HCPC", text: "registration is required for anyone in the UK calling themselves a physiotherapist. You can check the register online" },
+    sections: [
+      {
+        heading: "When it hurts, who do you call?",
+        body: [
+          "Most people who exercise end up with a niggle at some point: a knee that aches after running, a back that complains after lifting, a shoulder that won't go overhead. The question is who to see about it, and the answer depends on what you need: someone to work out what's wrong, or someone to help you get stronger around it.",
+        ],
+      },
+      {
+        heading: "What a physio does",
+        body: [
+          "Physiotherapists are trained to assess, diagnose and treat injuries and problems with how the body moves. In the UK, physiotherapist is a protected title: anyone using it must be registered with the Health and Care Professions Council, and you can check a name on the HCPC register online.",
+          "A physio will examine you, work out what's going on, and give you a treatment plan, which almost always includes exercises to do at home. In many parts of the UK you can refer yourself to an NHS physio without seeing a GP first, and plenty of physios also work privately.",
+        ],
+      },
+      {
+        heading: "What a personal trainer does",
+        body: [
+          "A personal trainer's job is to help you get fitter and stronger safely. They aren't trained to diagnose injuries, and a good one won't try. What they're very good at is the long middle part of recovery: taking the exercises a physio has given you, building on them week by week, and getting you back to the training you enjoy.",
+          "Some trainers have extra qualifications in exercise after injury or for people with long-term health conditions. On LocalPT you can filter for trainers who list injury rehab as a specialism. It's always worth asking what training they've done and what kind of injuries they usually work with.",
+        ],
+      },
+      {
+        heading: "Why both often works best",
+        body: [
+          "For many injuries, the smoothest route back is a physio first, then a trainer. The physio works out what's wrong and sets the early exercises. Once you're cleared to train, a trainer can turn those into a full plan and keep an eye on how you move as the work gets harder.",
+          "The best results come when everyone is on the same page. Tell your trainer exactly what your physio said, share any exercises you've been given, and go back to the physio if something gets worse rather than better.",
+        ],
+      },
+      {
+        heading: "Other people you might see",
+        body: [
+          "Osteopaths and chiropractors are also regulated health professions in the UK, with their own registers. Sports therapists and sports massage therapists can be helpful too, especially for people who play sport, though they are not regulated in the same way, so check qualifications and membership of a professional body.",
+        ],
+      },
+      {
+        heading: "When to see a doctor first",
+        body: [
+          "Some things need medical advice before anyone else. Severe pain, a lot of swelling, numbness or pins and needles, not being able to put weight on a leg, or pain after a fall or a crash are all reasons to see your GP, call NHS 111, or go to urgent care. The same goes for chest pain, dizziness or feeling faint during exercise: stop, and get it checked.",
+          "For everyday aches that don't settle after a week or two of rest and gentle movement, a physio is usually a good first stop.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/rehab", label: "Trainers who work with injuries" },
+      { href: "/specialisms/older-adults", label: "Trainers for healthy ageing" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a trainer is qualified" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "how-much-protein-do-you-need",
+    title: "How much protein do you need? A no-hype guide for people who train",
+    summary: "Protein is on every snack bar and yoghurt pot now. What the UK guidance actually says, whether people who train need more, where to get it from everyday food, and whether you need a shake at all.",
+    published: "2027-01-15",
+    updated: "2027-01-15",
+    section: "nutrition",
+    headline: "Protein without the hype: how much you need and where to get it",
+    photo: { alt: "A wooden bowl of sliced meat, rice, chickpeas and salad", credit: "joe boshra", source: "https://unsplash.com/photos/healthy-bowl-with-chicken-rice-beans-and-corn-6XDDOrCMs64" },
+    quick: [
+      "UK guidance for adults is about 0.75g of protein per kilo of body weight a day.",
+      "Most people in the UK already eat enough. Spreading it across meals helps.",
+      "Food first. A shake is a convenience, not a requirement.",
+    ],
+    callout: { at: 0, big: "0.75g", text: "of protein per kilo of body weight a day is the UK reference intake for adults" },
+    shop: "high-protein-guide",
+    sections: [
+      {
+        heading: "What the guidance says",
+        body: [
+          "The UK reference intake for protein for adults is about 0.75g per kilo of body weight a day. For a typical adult that works out at roughly 45g a day for women and 55g a day for men, which are the figures you'll see in NHS advice.",
+          "That's the amount that covers the needs of most healthy adults. It isn't a target to beat or a magic number for building muscle. It's a sensible floor.",
+        ],
+      },
+      {
+        heading: "Do people who train need more?",
+        body: [
+          "If you do a lot of strength training, or you're trying to build muscle, many sports nutrition experts suggest eating somewhat more than the basic reference intake. Older adults can also benefit from paying attention to protein, because it helps keep muscle as we age, especially alongside strength training.",
+          "But more isn't always better, and the right amount depends on you: your size, your training, your health and your goals. If you have a health condition, particularly a kidney condition, or you want tailored advice, a registered dietitian is the person to ask. Dietitian is a protected title in the UK, while “nutritionist” on its own is not.",
+        ],
+      },
+      {
+        heading: "Spread it out",
+        body: [
+          "Many people eat most of their protein at dinner and very little at breakfast. Spreading it across the day, with some at each meal, is an easy change that many trainers suggest, and it tends to keep you fuller between meals too.",
+        ],
+      },
+      {
+        heading: "Where to get it from",
+        body: [
+          "The NHS Eatwell Guide points to beans, pulses, fish, eggs and meat as good protein sources, alongside dairy and dairy alternatives. Lentils, chickpeas, tofu, Greek yoghurt, cottage cheese, tinned fish and eggs are all cheap, quick and easy to add to meals you already eat.",
+          "The NHS suggests two portions of fish a week, one of them oily, and advises people who eat more than 90g of red or processed meat a day to cut down to 70g. Plant proteins count too, and a mix of beans, pulses, grains, nuts and seeds covers the bases for people who don't eat meat.",
+        ],
+      },
+      {
+        heading: "Do you need protein shakes?",
+        body: [
+          "Most people don't. A shake is just protein in a convenient form, handy after training or when you're short of time, but it does nothing that food can't. Bars and “high protein” snacks can be useful too, though some are high in sugar or salt, so check the label.",
+          "If you'd like a hand putting it into practice, our high-protein guide in the shop has everyday meal ideas built around ordinary supermarket food.",
+        ],
+      },
+      {
+        heading: "The bigger picture",
+        body: [
+          "Protein matters, but it's one part of eating well. Fruit and vegetables, fibre, enough water and enough sleep all do their bit. A personal trainer can help you fit good habits around your training, and if you need detailed dietary advice they should point you to a registered dietitian.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/muscle-gain", label: "Trainers for muscle gain" },
+      { href: "/specialisms/strength", label: "Strength coaches" },
+      { href: "/articles/how-to-start-lifting-weights", label: "How to start lifting weights" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "personal-training-for-beginners",
+    title: "Personal training for beginners: what to expect if you've never trained",
+    summary: "Never set foot in a gym? What a personal trainer does with complete beginners, the worries nearly everyone has before the first session, and how to find a trainer who is good with people starting from scratch.",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    section: "choosing",
+    headline: "Never trained before? Good. That's exactly who personal trainers are for",
+    photo: { alt: "A personal trainer and a client sit together in a gym, going through a plan on a tablet", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/man-and-woman-looking-at-tablet-in-gym--9ZkLl7uoT0" },
+    quick: [
+      "Trainers expect beginners: you don't need to get fit before you start.",
+      "The first session is mostly talking, then gentle movement to see where you are.",
+      "Look for a trainer who lists beginners or confidence as a specialism.",
+    ],
+    callout: { at: 2, big: "2 days", text: "a week of muscle-strengthening activity is part of the UK guidelines for adults, alongside 150 minutes of moderate activity" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "You don't need to get fit first",
+        body: [
+          "The most common thing beginners say is some version of “I'll get a bit fitter, then I'll book a trainer.” It's backwards. Starting from nothing is exactly when a trainer earns their money, because the first few weeks are where people pick up bad habits, overdo it, get sore, and give up.",
+          "Personal trainers work with beginners all the time. Many of them would tell you it's their favourite kind of client, because the progress in the first few months is so quick and so obvious. You are not going to shock anyone by being out of breath after a few minutes.",
+        ],
+      },
+      {
+        heading: "The worries nearly everyone has",
+        body: [
+          "Being judged. Not knowing how to use anything. Being the least fit person in the room. Being made to do something that hurts, or being shouted at like on the telly. Feeling awkward about your body. These come up again and again, and they are completely normal.",
+          "A good trainer deals with all of them before you start. They will explain everything they ask you to do, show it first, and go at your pace. If the gym itself is the scary part, plenty of trainers work in small private studios, outdoors in a local park, or at your home, so the first sessions can happen somewhere you feel comfortable.",
+        ],
+      },
+      {
+        heading: "What actually happens at the start",
+        body: [
+          "Most trainers begin with a conversation rather than a workout. Expect questions about your health, any injuries or conditions, any medication, your sleep, your job, and what you want to get out of it. Many use a short health questionnaire called a PAR-Q, and if anything on it needs checking they may suggest you speak to your GP before you start.",
+          "Then comes some gentle movement so they can see how you move: getting up from a chair, a few easy stretches, maybe some walking or light work on a machine. It's not a test you can fail. It just gives them a starting point, so the plan fits you rather than some imagined average person.",
+        ],
+      },
+      {
+        heading: "What the first few weeks look like",
+        body: [
+          "For most beginners, the early weeks are about learning a handful of basic movements well: squatting, pushing, pulling, lifting something off the floor, carrying, and getting your heart rate up in a way you can keep going. Weights start light, or with just your bodyweight, and go up as you get comfortable.",
+          "The UK Chief Medical Officers' guidelines suggest adults aim for 150 minutes of moderate activity a week and do something that strengthens the muscles on at least two days. You don't need to hit that in week one. A good trainer will build you towards it, and help you fit some of it in between sessions too.",
+          "Expect to feel some muscle soreness a day or two after the first sessions. It usually fades quickly as your body gets used to the work. Sharp pain is different, and worth telling your trainer about straight away.",
+        ],
+      },
+      {
+        heading: "How to find a trainer who's good with beginners",
+        body: [
+          "Look at who a trainer says they work with. Some trainers mainly coach athletes or bodybuilders, which is great for those people but not always what a nervous beginner needs. On LocalPT you can filter by the Beginners and confidence specialism, as well as by town, so you only see people who say they like working with new starters.",
+          "Before you book, check the basics: a recognised qualification (the usual one is a Level 3 Diploma in Personal Training) and insurance. Then have a quick chat. If they listen more than they talk and explain things in plain English, that's a very good sign.",
+        ],
+      },
+      {
+        heading: "If one-to-one feels like too much",
+        body: [
+          "Some beginners find a trainer's full attention a lot to handle at first. Small group sessions, outdoor bootcamps and online coaching are all ways to get some expert help with a bit less spotlight, and they usually cost less per session too.",
+          "And if you'd rather start on your own, a simple, structured plan beats making it up as you go. Our beginner gym plan is written for exactly that first month.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/articles/what-happens-in-a-personal-training-session", label: "What happens in a personal training session" },
+      { href: "/articles/questions-to-ask-a-personal-trainer", label: "Questions to ask a personal trainer" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "mobile-personal-trainer-home-visits",
+    title: "Mobile personal trainers: what training at home with a PT is really like",
+    summary: "A personal trainer who comes to your house sounds like a luxury, but for plenty of people it is the thing that makes training happen. How home sessions work, how much space you need, and who they suit best.",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    section: "choosing",
+    headline: "The personal trainer who comes to you: is training at home the answer?",
+    photo: { alt: "A personal trainer kneels beside a woman in a wheelchair as she lifts small dumbbells in her living room", credit: "Care Assure", source: "https://unsplash.com/photos/woman-in-wheelchair-lifting-dumbbells-Zx4ddAfk0Ck" },
+    quick: [
+      "Mobile trainers bring the kit; you need about the floor space of a yoga mat.",
+      "Home sessions suit new parents, older adults, nervous starters and busy diaries.",
+      "Check qualifications and insurance, as with any trainer, before they visit.",
+    ],
+    shop: "dumbbell-only-plan",
+    sections: [
+      {
+        heading: "Training without leaving the house",
+        body: [
+          "A mobile personal trainer is just a trainer who comes to you, usually to your home, sometimes to your workplace or a local park. You get the same thing you'd get in a gym: a plan built for you, someone watching your technique, and a booked time that you're very unlikely to skip when they're already on the doorstep.",
+          "What you lose is the travel, the changing rooms and the walk across a busy gym floor. For a lot of people, those are exactly the things that stopped them going in the first place.",
+        ],
+      },
+      {
+        heading: "How much space do you really need?",
+        body: [
+          "Less than most people think. If you can lie down on a mat with your arms stretched out without hitting the sofa, you have enough room for a proper session. A living room with the coffee table pushed back, a bedroom, a garage or a garden all work.",
+          "Most mobile trainers bring the kit: things like resistance bands, a set of dumbbells or kettlebells, a mat and a step. Some will also show you how to use what you already have, from the stairs to a sturdy chair, so you can keep going between visits.",
+        ],
+      },
+      {
+        heading: "Who home sessions suit best",
+        body: [
+          "New parents are an obvious fit. Getting out of the house with a baby is a project in itself, and a trainer who comes to you can work around naps. If you're returning to exercise after having a baby, look for a trainer with pre and postnatal training, and get the go-ahead from your GP or midwife first, usually around your six to eight week check.",
+          "Older adults often like home training too, especially when balance, strength and confidence are the main goals. Doing exercises in the room where you'll use that strength, getting up from your own chair and climbing your own stairs, can make it feel very practical.",
+          "Then there are people who simply don't like gyms, people with very tight schedules, and anyone recovering from an illness or injury who isn't ready for a busy room yet.",
+        ],
+      },
+      {
+        heading: "The downsides, honestly",
+        body: [
+          "You won't have the big equipment. If your goal is to lift heavy barbells, a home setup will only take you so far, and you may be better off with a trainer in a gym or studio. Home sessions also mean having someone in your house, which some people love and some don't.",
+          "Distractions are real, too. Phones, deliveries, children and dogs all have a way of joining in. It helps to treat the session like any other appointment and clear the room for the hour.",
+        ],
+      },
+      {
+        heading: "Checks before someone comes to your home",
+        body: [
+          "The same basics apply as with any trainer: a recognised qualification and insurance that covers personal training, including at clients' homes. It's fine to ask to see both.",
+          "If there are children or vulnerable people in the house during sessions, it's also reasonable to ask whether the trainer has a DBS check. A good trainer won't mind any of these questions.",
+        ],
+      },
+      {
+        heading: "Finding a mobile trainer near you",
+        body: [
+          "On LocalPT, trainers who offer home visits are marked as such, and you can see them all on the home visits page or narrow it down by town. If nobody nearby travels to you, online coaching is another way to train at home with a professional checking in.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/home-visits", label: "Mobile personal trainers who come to you" },
+      { href: "/online", label: "Online personal trainers" },
+      { href: "/articles/personal-training-for-over-50s", label: "Personal training for over 50s" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a trainer is qualified" },
+    ],
+  },
+  {
+    slug: "staying-active-over-christmas",
+    title: "How to stay active over Christmas (without being the one who ruins it)",
+    summary: "Christmas is not the time for a new regime. Easy, sociable ways to keep moving through the festive weeks, from the Boxing Day walk to a parkrun on Christmas morning, so January feels like a restart rather than a start.",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    section: "body-mind",
+    headline: "Mince pies, sofas and one long walk: how to stay active over Christmas",
+    photo: { alt: "A grown-up and a child walk side by side through deep snow on a bright winter day, leaving footprints behind them", credit: "Kostiantyn Li", source: "https://unsplash.com/photos/a-man-and-a-child-walking-in-the-snow-vsJeRsxPPsY" },
+    quick: [
+      "Aim to keep moving, not to get fitter. Christmas is maintenance season.",
+      "The best festive exercise is sociable: walks, games and parkrun.",
+      "A little often beats a big session you'll skip.",
+    ],
+    callout: { at: 1, big: "10 minutes", text: "of brisk walking counts. Little bits of activity across the day all add up" },
+    sections: [
+      {
+        heading: "Lower the bar on purpose",
+        body: [
+          "The festive weeks are not the time to start a punishing new regime, and they're definitely not the time to make anyone else feel guilty about the trifle. The goal is simply to keep moving, so that when normal life comes back in January you are picking things up rather than starting from scratch.",
+          "Think of it as maintenance. If you usually train three times a week, two shorter sessions and plenty of walking is a good Christmas. If you don't usually train at all, a daily walk is a brilliant one.",
+        ],
+      },
+      {
+        heading: "Walking is the secret weapon",
+        body: [
+          "A brisk walk is the easiest exercise to fit around Christmas, because it doubles as time with people. The Boxing Day walk is a tradition for a reason. NHS advice is that even 10 minutes of brisk walking counts towards your weekly activity, and that breaking up long spells of sitting is good for you in itself.",
+          "So go for the walk before lunch, take the long way to the pub, or get everyone out of the house between the presents and the film. A bit of fresh air also does wonders for the post-dinner slump.",
+        ],
+      },
+      {
+        heading: "parkrun doesn't stop for Christmas",
+        body: [
+          "Many parkrun events put on a special run on Christmas Day, and New Year's Day brings extra events too. It is still free, you can walk the whole thing, and plenty of people turn up in festive jumpers or hats. Check your local event's page nearer the time, because not every course runs on the day, and remember your barcode.",
+          "If you've never been, Christmas morning is a friendly first time. Nobody is there to race you.",
+        ],
+      },
+      {
+        heading: "Short sessions at home",
+        body: [
+          "If you like a proper workout, keep it short and keep it booked in. Fifteen or twenty minutes first thing, before the day gets away from you, is far easier to protect than an hour in the afternoon. Squats, lunges, press-ups against the kitchen worktop and a plank on the living room floor need no kit at all.",
+          "If you train with a personal trainer, ask what they suggest for the weeks they're off. Many will happily give you a few sessions to do on your own so you don't lose momentum.",
+        ],
+      },
+      {
+        heading: "Make it a game, not a lecture",
+        body: [
+          "Sociable movement works better than solo virtue. A kick-about in the park, a family bike ride on new Christmas bikes, ice skating, sledging if you're lucky enough to get snow, or dancing to the music channel all count, and nobody has to call it exercise.",
+          "It is also kind to remember that not everyone wants to talk about calories or weight over Christmas. Keep your own goals to yourself, invite people along, and let them say no.",
+        ],
+      },
+      {
+        heading: "Then, January",
+        body: [
+          "If you want to start properly in the new year, a little planning in the quiet days after Christmas goes a long way. Find a trainer or a class near you, book the first session for the first full week of January, and you'll be one of the people who started rather than one of the people who meant to.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/christmas-parkruns", label: "Which parkruns are on Christmas Day and New Year's Day" },
+      { href: "/articles/how-parkrun-changed-saturday-mornings", label: "How parkrun changed Saturday mornings" },
+      { href: "/articles/training-through-a-british-winter", label: "Training through a British winter" },
+      { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a personal trainer in January" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
+    slug: "pilates-vs-yoga",
+    title: "Pilates vs yoga: what's the difference and which should you try?",
+    summary: "They both happen on a mat and both make you bendier, but Pilates and yoga come from very different places and feel different in a class. What each one is, what it's good for, and how to choose.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    section: "pilates-yoga",
+    headline: "Pilates or yoga? The honest difference, and how to pick",
+    photo: { alt: "A mixed group sits cross-legged on mats in a bright studio, arms stretched out to the sides during a class", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/people-practicing-yoga-in-studio-j4Hrnxp6Mv8" },
+    quick: [
+      "Pilates is about control, core strength and precise movement.",
+      "Yoga is about flowing through poses, flexibility and the breath, often with a calmer feel.",
+      "Pick the one you'll keep going to. Plenty of people do both.",
+    ],
+    sections: [
+      {
+        heading: "Same mat, different roots",
+        body: [
+          "From the doorway, a Pilates class and a yoga class can look almost identical: people on mats, moving slowly, breathing loudly. But they come from very different places.",
+          "Yoga is thousands of years old and comes from India, where it was part of a wider spiritual practice. The yoga taught in most UK classes today focuses on the physical poses and the breath, though many teachers keep some of the relaxation and meditation that goes with it.",
+          "Pilates is a much newer invention. It was developed in the early twentieth century by Joseph Pilates, who originally called it Contrology, and was brought to wider fame in New York. It was designed as a method of exercise, with a strong focus on controlled movement and the deep muscles around the trunk.",
+        ],
+      },
+      {
+        heading: "What a Pilates class feels like",
+        body: [
+          "Pilates tends to feel precise. You'll do lots of small, controlled movements, often lying down, with a teacher talking about posture, alignment and which muscles should be working. The repetitions are slow, and the focus is on doing each one well rather than doing lots of them. It can be surprisingly hard work.",
+          "There are two main kinds. Mat Pilates needs nothing more than a mat and sometimes small props like a ball or band. Reformer Pilates uses a sliding machine with springs to add resistance, and has become hugely popular in studios across the UK.",
+        ],
+      },
+      {
+        heading: "What a yoga class feels like",
+        body: [
+          "Yoga is more about moving between poses and holding them, linked to the breath. Styles vary a lot. Vinyasa and power yoga flow quickly and can be sweaty, hatha is usually slower, and yin and restorative yoga are mostly about long, gentle holds. Hot yoga does it all in a heated room.",
+          "Most yoga classes end with a few minutes lying still, and many include some breathing practice or a short relaxation. If you're looking for something that calms you down as well as stretches you out, yoga is often the better bet.",
+        ],
+      },
+      {
+        heading: "Which is better for what",
+        body: [
+          "If your main aim is core strength, posture or control, especially if you sit at a desk all day, Pilates is a natural fit. It's also popular with people coming back from injury and after having a baby, though anyone with a health condition, back pain or a recent pregnancy should check with a GP or physio first and tell the instructor.",
+          "If you want flexibility, balance and a bit of headspace, yoga is a great choice. Both build strength and both improve how you move, so you won't go wrong with either. Neither is a replacement for some heavier strength work or cardio if those are your goals, but both make a very good partner to them.",
+        ],
+      },
+      {
+        heading: "How to choose (and why you don't have to)",
+        body: [
+          "Try one class of each and see which one you look forward to. The one you'll actually go to every week is the better choice, whatever anyone says about the benefits.",
+          "If you're nervous, look for classes labelled beginners or foundations, or book a one-to-one session first. A good instructor will ask about injuries before you start and give you easier options for anything that doesn't feel right. Plenty of people end up doing both: Pilates for strength and control, yoga for stretching and switching off.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/pilates", label: "Pilates instructors" },
+      { href: "/specialisms/yoga", label: "Yoga teachers and trainers" },
+      { href: "/articles/reformer-vs-mat-pilates", label: "Reformer vs mat Pilates" },
+      { href: "/articles/pilates-for-beginners", label: "Pilates for beginners" },
+    ],
+  },
   {
     slug: "christmas-gifts-for-people-who-train",
     title: "Christmas gift ideas for people who love fitness (that they'll actually use)",
@@ -68,7 +526,8 @@ const ALL_ARTICLES: Article[] = [
       "Skip anything that hints someone should change how they look.",
     ],
     callout: { at: 0, big: "7", text: "days to go. Vouchers, class passes and race entries can all be sorted at the last minute" },
-    shop: "beginner-gym-plan",
+    shop: "new-year-plan-bundle",
+    ads: { placement: "gifts", at: 3 },
     sections: [
       {
         heading: "The one rule",
@@ -116,6 +575,7 @@ const ALL_ARTICLES: Article[] = [
         heading: "And one for you",
         body: [
           "If January is when you plan to start, you can give yourself a head start now. Our shop has plans you can download and follow from your first session, and you can browse trainers near you by town in the meantime, so the first week of the new year is already sorted.",
+          "The same plans work as a last-minute present for someone who has said they want to start in January. Tick the gift box at checkout and the PDF opens with a page made out to them, with your message, ready to forward on Christmas morning.",
         ],
       },
     ],
@@ -128,7 +588,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "is-a-personal-trainer-worth-it",
-    title: "Is a personal trainer worth it? An honest look before you book",
+    title: "Is a personal trainer worth it? Who it pays off for, and who can skip it",
     summary: "What you really get from a personal trainer, who gets the most out of one, when you can do without, and how to make every session count if you go for it.",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -209,6 +669,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 0, big: "9", text: "weeks of the free NHS Couch to 5K plan, with three runs a week and a rest day between each" },
     shop: "first-half-marathon-plan",
+    ads: { placement: "firstRun", at: 3 },
     sections: [
       {
         heading: "The plan everyone's talking about",
@@ -276,6 +737,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 0, big: "2", text: "days a week of muscle-strengthening activity: what the UK Chief Medical Officers recommend for adults" },
     shop: "beginner-gym-plan",
+    ads: { placement: "homeKit", at: 1 },
     sections: [
       {
         heading: "Strength isn't just for gym regulars",
@@ -394,7 +856,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "how-to-find-a-personal-trainer",
-    title: "How to find a personal trainer near you: where to look and how to choose",
+    title: "How to find a personal trainer near you (and pick one you'll stick with)",
     summary: "Where to look for a personal trainer near you, how to narrow it down to three, and what to say in your first message, whether you're a complete beginner or getting back into it.",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -468,7 +930,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "personal-trainer-pt-private-trainer-names",
-    title: "Personal trainer, PT or private trainer: what's the difference?",
+    title: "PT, personal trainer or private trainer? What each name really means in the UK",
     summary: "PT, 1-2-1 training, private trainer, mobile PT, coach, instructor: what each name usually means in the UK, and which one fits what you want.",
     updated: "2026-11-27",
     published: "2026-11-27",
@@ -539,9 +1001,9 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "pilates-for-beginners",
-    title: "Pilates for beginners: what happens at your first class",
-    summary: "What a first Pilates class is like, the words instructors use, what to wear and bring, how often to go, and how to choose a class or instructor.",
-    updated: "2026-11-26",
+    title: "Pilates for beginners: what your first class is really like (+ 5 easy moves)",
+    summary: "What a first Pilates class is like and how long it lasts, five beginner moves to try at home, the words instructors use, what to wear, how often to go, and how to find a beginners' class near you.",
+    updated: "2026-12-06",
     published: "2026-11-26",
     section: "pilates-yoga",
     headline: "Your first Pilates class: the shaking is normal (and other things nobody tells you)",
@@ -568,10 +1030,21 @@ const ALL_ARTICLES: Article[] = [
         ],
       },
       {
-        heading: "What happens in the class",
+        heading: "What happens in your first class, and how long it lasts",
         body: [
           "Classes usually last 45 to 60 minutes. Expect to start lying on your back, learning how to breathe and how to find a comfortable position for your spine. From there the class works through a series of exercises for your middle, legs, arms and back, often finishing with some stretching.",
           "It may feel gentle at first, and then surprisingly hard. Small, slow movements done properly ask a lot of muscles you don't often use. Shaking is normal. If something pinches or hurts, stop and tell the instructor, who should give you another option.",
+        ],
+      },
+      {
+        heading: "Five beginner Pilates moves to try at home",
+        body: [
+          "These are the basic moves most beginners' classes build on. Do them slowly on a mat or carpet, breathing steadily, five to eight times each. Stop if anything hurts, and if you have a back problem, are pregnant or have recently given birth, get an instructor or physiotherapist to show you first.",
+          "Pelvic curl: lie on your back with knees bent and feet flat. Breathe out and gently roll your hips and then your back off the floor, one section at a time, until you are resting on your shoulder blades. Breathe in at the top, then roll back down slowly.",
+          "Toe taps: lie on your back and lift your legs one at a time so your knees are bent at a right angle over your hips. Keeping your lower back steady, lower one foot to tap the floor, bring it back, then switch legs.",
+          "Chest lift: lie with knees bent and hands behind your head. Breathe out and curl your head and shoulders a little way off the floor, keeping your chin off your chest, then lower with control. It is smaller than a sit-up, and that is the point.",
+          "Side-lying leg lift: lie on your side with your head resting on your lower arm and your legs long. Lift the top leg to about hip height and lower it slowly, without letting your hips roll back. Then turn over.",
+          "Opposite arm and leg reach: on your hands and knees, slide one arm forward and the opposite leg back until both are level with your body, hold for a breath, then return and switch sides. Keep your hips level, as if balancing a cup of tea on your lower back.",
         ],
       },
       {
@@ -600,9 +1073,16 @@ const ALL_ARTICLES: Article[] = [
           "If you have a back problem, an injury, a long-term condition, or are pregnant or recently postnatal, start with one-to-one sessions or a small group, and check with your GP, midwife or physiotherapist first. Some instructors specialise in these groups and will say so.",
         ],
       },
+      {
+        heading: "Finding a beginners' Pilates class near you",
+        body: [
+          "Look for classes called beginners, foundation or introduction, and ask whether newcomers can join any week or need to start with a block. Mat classes in community halls are usually the cheapest way in; reformer studios cost more because of the machines and the smaller groups. Our Pilates listings cover independent instructors and small studios across the UK, by town, and each listing links to the instructor's own site so you can check class times and levels.",
+        ],
+      },
     ],
     related: [
       { href: "/specialisms/pilates", label: "Pilates instructors near you" },
+      { href: "/specialisms/reformer-pilates", label: "Reformer Pilates studios near you" },
       { href: "/articles/reformer-vs-mat-pilates", label: "Reformer or mat Pilates?" },
     ],
   },
@@ -738,7 +1218,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "how-to-check-a-personal-trainer-is-qualified",
-    title: "How to check a personal trainer is qualified",
+    title: "How to check a personal trainer is qualified: Level 3, CIMSPA and insurance",
     summary: "What a Level 3 qualification means, how to look a trainer up on the CIMSPA register, and the insurance they should hold.",
     updated: "2026-11-24",
     published: "2026-11-24",
@@ -848,6 +1328,7 @@ const ALL_ARTICLES: Article[] = [
     published: "2026-11-24",
     section: "choosing",
     headline: "Online coach or someone in the room? The honest pros and cons",
+    shop: "dumbbell-only-plan",
     photo: { alt: "A woman stretches on a mat at home while watching a laptop", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/woman-stretching-on-yoga-mat-watching-laptop-02_PUCjs7pw" },
     quick: [
       "Online coaching suits people who know the basics, train at odd hours or travel a lot.",
@@ -1044,7 +1525,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "what-happens-in-a-personal-training-session",
-    title: "What happens in a personal training session?",
+    title: "What happens in a personal training session, and how long does it last?",
     summary: "What to expect from your first session with a personal trainer, what a normal session looks like, and what to wear and bring.",
     updated: "2026-11-24",
     published: "2026-11-24",
@@ -1157,6 +1638,7 @@ const ALL_ARTICLES: Article[] = [
     published: "2026-11-24",
     section: "body-mind",
     headline: "Strong at 50, 60 and beyond: what to look for in a trainer",
+    shop: "beginner-gym-plan",
     photo: { alt: "An older man and a younger man high-five in a sports hall", credit: "Centre for Ageing Better", source: "https://unsplash.com/photos/two-men-giving-each-other-a-high-five-indoors-oFQHh4jBREc" },
     quick: [
       "From middle age, people slowly lose muscle and bone strength unless they work to keep it.",
@@ -1255,6 +1737,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/christmas-parkruns", label: "Which parkruns are on Christmas Day and New Year's Day" },
       { href: "/specialisms/running", label: "Running coaches" },
       { href: "/online", label: "Online coaches" },
       { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a trainer in January" },
@@ -1276,6 +1759,7 @@ const ALL_ARTICLES: Article[] = [
     ],
     callout: { at: 4, big: "10µg", text: "of vitamin D a day in autumn and winter: what the NHS advises everyone to consider" },
     shop: "dumbbell-only-plan",
+    ads: { placement: "winter", at: 3 },
     sections: [
       {
         heading: "The slump is normal",
@@ -1352,6 +1836,13 @@ export const dateLabel = (iso: string, short = false) =>
 
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
+  "new-year-fitness-resolutions-that-last": ["confidence", "general-fitness", "weight-loss", "running"],
+  "physio-or-personal-trainer-training-around-an-injury": ["rehab", "older-adults", "sports-performance"],
+  "how-much-protein-do-you-need": ["muscle-gain", "strength", "bodybuilding", "weight-loss"],
+  "personal-training-for-beginners": ["confidence", "general-fitness", "strength"],
+  "mobile-personal-trainer-home-visits": ["home-visits", "older-adults", "pre-post-natal", "rehab"],
+  "staying-active-over-christmas": ["general-fitness", "running", "confidence"],
+  "pilates-vs-yoga": ["pilates", "yoga", "reformer-pilates", "flexibility", "mobility"],
   "christmas-gifts-for-people-who-train": ["running", "pilates", "general-fitness", "confidence"],
   "how-to-find-a-personal-trainer": ["confidence", "general-fitness", "online", "home-visits"],
   "is-a-personal-trainer-worth-it": ["confidence", "general-fitness", "bootcamp", "online"],

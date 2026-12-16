@@ -13,7 +13,7 @@ export const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 export const ORDER_ID = /^[a-f0-9-]{36}$/;
 
 export type OrderCheck =
-  | { status: "ok"; slug: string; email?: string | null }
+  | { status: "ok"; slug: string; email?: string | null; meta: Record<string, string> }
   | { status: "non-uk"; email?: string | null }
   | { status: "not-found" };
 
@@ -26,6 +26,7 @@ export async function checkOrder(stripe: Stripe, ref: { sessionId?: string; orde
   let country: string | null | undefined;
   let email: string | null | undefined;
   let slug: string | undefined;
+  let meta: Record<string, string> = {};
 
   if (ref.sessionId && SESSION_ID.test(ref.sessionId)) {
     const s = await stripe.checkout.sessions.retrieve(ref.sessionId, { expand: ["payment_intent.latest_charge"] });
@@ -34,6 +35,7 @@ export async function checkOrder(stripe: Stripe, ref: { sessionId?: string; orde
     country = s.customer_details?.address?.country;
     email = s.customer_details?.email;
     slug = s.metadata?.product;
+    meta = { ...(s.metadata ?? {}) };
   } else if (ref.order && ORDER_ID.test(ref.order)) {
     const res = await stripe.paymentIntents.search({ query: `metadata['order']:'${ref.order}' AND status:'succeeded'`, limit: 1 });
     if (!res.data[0]) return { status: "not-found" };
@@ -42,6 +44,7 @@ export async function checkOrder(stripe: Stripe, ref: { sessionId?: string; orde
     country = charge?.billing_details?.address?.country;
     email = charge?.billing_details?.email;
     slug = pi.metadata?.product;
+    meta = { ...(pi.metadata ?? {}) };
   } else {
     return { status: "not-found" };
   }
@@ -54,7 +57,7 @@ export async function checkOrder(stripe: Stripe, ref: { sessionId?: string; orde
     await stripe.refunds.create({ payment_intent: pi.id, reason: "requested_by_customer" }, { idempotencyKey: `uk-only-${pi.id}` });
     return { status: "non-uk", email };
   }
-  return { status: "ok", slug, email };
+  return { status: "ok", slug, email, meta };
 }
 
 // ---------------------------------------------------------------------------------------------

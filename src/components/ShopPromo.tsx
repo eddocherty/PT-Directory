@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Arrow } from "./Arrow";
 import { PlanCover } from "./PlanCover";
-import { FROM_PRICE, PRODUCTS, formatPrice, pickPlan } from "@/lib/products";
+import { FROM_PRICE, PLANS, formatPrice, pickPlan } from "@/lib/products";
 
 /** Big home-page section: the shop as a low-cost first step before a PT. */
 export function ShopBanner() {
@@ -20,7 +20,7 @@ export function ShopBanner() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {PRODUCTS.map((p, i) => (
+            {PLANS.map((p, i) => (
               <Link key={p.slug} href={`/shop/${p.slug}`} className={`group min-w-0 ${i > 2 ? "hidden sm:block" : ""}`}>
                 <PlanCover p={p} className="transition group-hover:-translate-y-1" />
                 <p className="mt-2 truncate text-xs font-semibold">{p.short}</p>

@@ -12,7 +12,7 @@ import { Avatar } from "@/components/Avatar";
 import { ArticleCard } from "@/components/NextUp";
 import { articlesForTopics } from "@/lib/articles";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
-import { abs } from "@/lib/site";
+import { abs, SITE_NAME } from "@/lib/site";
 import { allTownStats, countySlug, townFor } from "@/lib/stats";
 import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch, getTrainer, isThin, type Trainer } from "@/lib/trainers";
@@ -378,6 +378,19 @@ export default async function TrainerPage({ params }: Props) {
             Is this your listing?{" "}
             <Link href={`/remove?listing=${t.slug}`} className="underline hover:text-ink">Request removal or a correction</Link>.
           </p>}
+          <details className="mt-3 px-2 text-xs text-muted">
+            <summary className="cursor-pointer underline hover:text-ink">Add a “Find me on {SITE_NAME}” badge to your website</summary>
+            <p className="mt-3">Paste this code into your site. It shows the badge below and links people straight to this page.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/badge.svg" alt={`Find me on ${SITE_NAME}`} height={44} className="mt-3" />
+            <textarea
+              readOnly
+              rows={4}
+              aria-label="Badge code to copy"
+              className="mt-3 w-full border border-line bg-paper p-2 font-mono text-[11px] text-ink"
+              defaultValue={`<a href="${abs(`/trainers/${t.slug}`)}"><img src="${abs("/badge.svg")}" alt="Find me on ${SITE_NAME}" height="44"></a>`}
+            />
+          </details>
         </aside>
       </div>
 

@@ -22,5 +22,5 @@ export const LEGAL = {
   vatConfirmed: true,
   tradingName: BRAND.name,
   /** Shown at the top of each legal page. Change it whenever a page changes. */
-  updated: "28 November 2026",
+  updated: "8 December 2026",
 };

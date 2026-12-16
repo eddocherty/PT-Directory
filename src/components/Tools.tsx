@@ -193,3 +193,165 @@ export function RaceTool() {
     </div>
   );
 }
+
+// ---------------------------------------------------------------------------------------------
+// Running pace calculator: pace from a recent run, and Riegel-formula predictions for other distances.
+
+const DISTANCES = [
+  { key: "5k", label: "5K", km: 5 },
+  { key: "10k", label: "10K", km: 10 },
+  { key: "10m", label: "10 miles", km: 16.0934 },
+  { key: "half", label: "Half marathon", km: 21.0975 },
+  { key: "full", label: "Marathon", km: 42.195 },
+] as const;
+type DistanceKey = (typeof DISTANCES)[number]["key"];
+const MILE = 1.609344;
+
+/** 1:52:07 or 24:05 from seconds. */
+function clock(sec: number) {
+  const s = Math.round(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+function NumberBox({ id, label, value, onChange, max }: { id: string; label: string; value: string; onChange: (v: string) => void; max: number }) {
+  return (
+    <label htmlFor={id} className="flex flex-col text-sm text-muted">
+      {label}
+      <input id={id} inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, String(max).length))} className="input mt-1 w-20 text-center text-base tabular-nums text-ink" />
+    </label>
+  );
+}
+
+export function PaceTool() {
+  const [dist, setDist] = useState<DistanceKey>("5k");
+  const [h, setH] = useState("0");
+  const [m, setM] = useState("30");
+  const [s, setS] = useState("00");
+  const km = DISTANCES.find((d) => d.key === dist)!.km;
+  const secs = (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
+  const ok = secs >= 60 && Number(m) < 60 && Number(s) < 60;
+  const plan = getProduct("first-half-marathon-plan")!;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="space-y-8 border border-line p-6 sm:p-8">
+        <div>
+          <p className="font-semibold">A run you’ve done recently</p>
+          <Options<DistanceKey> name="Distance" value={dist} onChange={setDist} options={DISTANCES.map((d) => ({ value: d.key, label: d.label }))} />
+        </div>
+        <div>
+          <p className="font-semibold">Your time</p>
+          <div className="mt-3 flex items-end gap-3">
+            <NumberBox id="pace-h" label="Hours" value={h} onChange={setH} max={9} />
+            <NumberBox id="pace-m" label="Minutes" value={m} onChange={setM} max={59} />
+            <NumberBox id="pace-s" label="Seconds" value={s} onChange={setS} max={59} />
+          </div>
+        </div>
+        <p className="text-sm text-muted">Your parkrun time is a good one to use: it’s a measured 5K.</p>
+      </div>
+      <div className="flex flex-col bg-accent p-6 text-paper sm:p-8" aria-live="polite">
+        {!ok ? (
+          <p className="display text-3xl">Add your time to see your pace</p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
+              <p><span className="display text-6xl tabular-nums">{clock(secs / km)}</span><span className="ml-2 text-lg font-semibold">per km</span></p>
+              <p><span className="display text-3xl tabular-nums">{clock((secs / km) * MILE)}</span><span className="ml-2 font-semibold">per mile</span></p>
+            </div>
+            <p className="mt-6 text-sm font-semibold text-paper/80">If you trained for each distance, a likely finish time is about:</p>
+            <ul className="mt-2 border-t border-paper/30">
+              {DISTANCES.filter((d) => d.key !== dist).map((d) => {
+                const t = secs * Math.pow(d.km / km, 1.06);
+                return (
+                  <li key={d.key} className="flex items-baseline justify-between gap-4 border-b border-paper/20 py-2">
+                    <span>{d.label}</span>
+                    <span className="whitespace-nowrap font-semibold tabular-nums">{clock(t)} <span className="font-normal text-paper/75">({clock(t / d.km)}/km)</span></span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-auto flex flex-wrap gap-3 pt-6">
+              <Link href={`/shop/${plan.slug}`} className="btn-light">Train for your first half, {formatPrice(plan.price)} <Arrow /></Link>
+              <Link href="/races" className="inline-flex items-center px-2 text-sm font-semibold underline">Pick a race</Link>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Protein calculator: grams a day from body weight and how you train. Ranges and sources are on the tool page.
+
+type Activity = "light" | "cardio" | "strength" | "older";
+export const PROTEIN_RANGES: Record<Activity, { label: string; lo: number; hi: number }> = {
+  light: { label: "Not much exercise", lo: 0.75, hi: 0.75 },
+  cardio: { label: "Regular running, classes or sport", lo: 1.2, hi: 1.4 },
+  strength: { label: "Strength training to build muscle", lo: 1.6, hi: 2.0 },
+  older: { label: "Aged 65 or over and active", lo: 1.0, hi: 1.2 },
+};
+
+export function ProteinTool() {
+  const [unit, setUnit] = useState<"kg" | "st">("kg");
+  const [kg, setKg] = useState("70");
+  const [st, setSt] = useState("11");
+  const [lb, setLb] = useState("0");
+  const [act, setAct] = useState<Activity>("cardio");
+  const weight = unit === "kg" ? Number(kg) || 0 : ((Number(st) || 0) * 14 + (Number(lb) || 0)) * 0.45359237;
+  const ok = weight >= 30 && weight <= 250;
+  const r = PROTEIN_RANGES[act];
+  const lo = Math.round(weight * r.lo);
+  const hi = Math.round(weight * r.hi);
+  const guide = getProduct("high-protein-guide")!;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="space-y-8 border border-line p-6 sm:p-8">
+        <div>
+          <p className="font-semibold">Your weight</p>
+          <Options<"kg" | "st"> name="Units" value={unit} onChange={setUnit} options={[{ value: "kg", label: "Kilograms" }, { value: "st", label: "Stones and pounds" }]} />
+          <div className="mt-4 flex items-end gap-3">
+            {unit === "kg" ? (
+              <NumberBox id="pro-kg" label="kg" value={kg} onChange={setKg} max={250} />
+            ) : (
+              <>
+                <NumberBox id="pro-st" label="Stones" value={st} onChange={setSt} max={39} />
+                <NumberBox id="pro-lb" label="Pounds" value={lb} onChange={setLb} max={13} />
+              </>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="font-semibold">How you train</p>
+          <Options<Activity> name="Activity" value={act} onChange={setAct} options={(Object.keys(PROTEIN_RANGES) as Activity[]).map((k) => ({ value: k, label: PROTEIN_RANGES[k].label }))} />
+        </div>
+      </div>
+      <div className="flex flex-col bg-accent p-6 text-paper sm:p-8" aria-live="polite">
+        {!ok ? (
+          <p className="display text-3xl">Add your weight to see your daily protein</p>
+        ) : (
+          <>
+            <p><span className="display text-6xl tabular-nums">{lo === hi ? lo : `${lo} to ${hi}`}</span><span className="ml-2 text-lg font-semibold">grams a day</span></p>
+            <p className="mt-3 text-paper/90">
+              That’s {r.lo === r.hi ? `${r.lo} g` : `${r.lo} to ${r.hi} g`} per kilogram of body weight. Spread over three or four meals, it’s about {Math.round(lo / 4)} to {Math.round(hi / 3)} g a meal.
+            </p>
+            <ul className="mt-5 border-t border-paper/30 text-sm">
+              <li className="flex justify-between gap-4 border-b border-paper/20 py-2"><span>Two medium eggs</span><span className="whitespace-nowrap font-semibold">about 13 g</span></li>
+              <li className="flex justify-between gap-4 border-b border-paper/20 py-2"><span>A cooked chicken breast (120 g)</span><span className="whitespace-nowrap font-semibold">about 37 g</span></li>
+              <li className="flex justify-between gap-4 border-b border-paper/20 py-2"><span>A 150 g pot of plain Greek or Greek-style yogurt</span><span className="whitespace-nowrap font-semibold">about 8 to 15 g</span></li>
+              <li className="flex justify-between gap-4 border-b border-paper/20 py-2"><span>Half a 400 g tin of chickpeas, drained</span><span className="whitespace-nowrap font-semibold">about 8 g</span></li>
+            </ul>
+            <p className="mt-2 text-xs text-paper/75">Food amounts vary by brand: check the label.</p>
+            <div className="mt-auto flex flex-wrap gap-3 pt-6">
+              <Link href={`/shop/${guide.slug}`} className="btn-light">Meal ideas in our protein guide, {formatPrice(guide.price)} <Arrow /></Link>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

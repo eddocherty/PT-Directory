@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewYearSignup } from "@/components/NewYearSignup";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +8,8 @@ import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ArticleNextUp } from "@/components/NextUp";
+import { AdNote, AdRows } from "@/components/AdRows";
+import { liveAds } from "@/lib/affiliates";
 import { articleBy, buildableArticles, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
 import { formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs } from "@/lib/site";
@@ -40,6 +43,7 @@ export default async function ArticlePage({ params }: Props) {
   const plan = g.shop ? getProduct(g.shop) : undefined;
   const more = articlesIn(g.section).filter((x) => x.slug !== g.slug).slice(0, 4);
   const shopAfter = Math.min(2, g.sections.length - 1);
+  const hasAds = !!g.ads && liveAds(g.ads.placement).length > 0;
 
   return (
     <>
@@ -61,6 +65,7 @@ export default async function ArticlePage({ params }: Props) {
             {g.updated !== g.published && <span>Updated {dateLabel(g.updated)}</span>}
             <span>{readingMinutes(g)} min read</span>
           </p>
+          {hasAds && <AdNote className="mt-3 max-w-3xl" />}
         </header>
 
         <figure className="mx-auto mt-8 max-w-6xl sm:px-4">
@@ -102,11 +107,16 @@ export default async function ArticlePage({ params }: Props) {
                       <p className="pb-2 text-lg font-semibold leading-snug">{g.callout.text}</p>
                     </aside>
                   )}
+                  {hasAds && g.ads!.at === i && <AdRows placement={g.ads!.placement} />}
                   {plan && i === shopAfter && (
                     <aside className="border-l-4 border-accent bg-soft px-5 py-4">
                       <p className="eyebrow text-accent">From the shop</p>
-                      <p className="mt-1.5 font-semibold leading-snug">Want something structured to follow? Our {plan.short.toLowerCase()}, “{plan.name}”, is {formatPrice(plan.price)}.</p>
-                      <Link href={`/shop/${plan.slug}`} className="btn mt-2">See the plan</Link>
+                      <p className="mt-1.5 font-semibold leading-snug">
+                        {plan.includes
+                          ? <>All five of our printable plans in one go: “{plan.name}” is {formatPrice(plan.price)}, and you can send it as a gift.</>
+                          : <>Want something structured to follow? Our {plan.short.toLowerCase()}, “{plan.name}”, is {formatPrice(plan.price)}.</>}
+                      </p>
+                      <Link href={`/shop/${plan.slug}`} className="btn mt-2">{plan.includes ? "See the bundle" : "See the plan"}</Link>
                     </aside>
                   )}
                 </Fragment>
@@ -162,6 +172,7 @@ export default async function ArticlePage({ params }: Props) {
           </section>
         )}
       </article>
+      <div className="mt-16"><NewYearSignup /></div>
       <div className="mt-16"><ArticleNextUp g={g} /></div>
       <JsonLd
         data={{

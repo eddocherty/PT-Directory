@@ -48,7 +48,7 @@ export const NATIONS: Nation[] = ["England", "Scotland", "Wales", "Northern Irel
 export type City = { slug: string; name: string; county: string; nation: Nation; lat: number; lng: number; popular?: boolean };
 
 export const CITIES: City[] = [
-  { slug: "aberdeen", name: "Aberdeen", county: "Aberdeen", nation: "Scotland", lat: 57.1406, lng: -2.1139 },
+  { slug: "aberdeen", name: "Aberdeen", county: "Aberdeen", nation: "Scotland", lat: 57.1406, lng: -2.1139, popular: true },
   { slug: "armagh", name: "Armagh", county: "County Armagh", nation: "Northern Ireland", lat: 54.3307, lng: -6.6356 },
   { slug: "aylesbury", name: "Aylesbury", county: "Buckinghamshire", nation: "England", lat: 51.8156, lng: -0.8084 },
   { slug: "ayr", name: "Ayr", county: "South Ayrshire", nation: "Scotland", lat: 55.4586, lng: -4.6292 },
@@ -76,7 +76,7 @@ export const CITIES: City[] = [
   { slug: "bury", name: "Bury", county: "Greater Manchester", nation: "England", lat: 53.5933, lng: -2.2966 },
   { slug: "bury-st-edmunds", name: "Bury St Edmunds", county: "Suffolk", nation: "England", lat: 52.2463, lng: 0.7111 },
   { slug: "camberley", name: "Camberley", county: "Surrey", nation: "England", lat: 51.337, lng: -0.742 },
-  { slug: "cambridge", name: "Cambridge", county: "Cambridgeshire", nation: "England", lat: 52.2183, lng: 0.1123 },
+  { slug: "cambridge", name: "Cambridge", county: "Cambridgeshire", nation: "England", lat: 52.2183, lng: 0.1123, popular: true },
   { slug: "canterbury", name: "Canterbury", county: "Kent", nation: "England", lat: 51.2806, lng: 1.1096 },
   { slug: "cardiff", name: "Cardiff", county: "Cardiff", nation: "Wales", lat: 51.4816, lng: -3.1791, popular: true },
   { slug: "carlisle", name: "Carlisle", county: "Cumbria", nation: "England", lat: 54.8858, lng: -2.9117 },
@@ -104,7 +104,7 @@ export const CITIES: City[] = [
   { slug: "elgin", name: "Elgin", county: "Moray", nation: "Scotland", lat: 57.6498, lng: -3.3168 },
   { slug: "ely", name: "Ely", county: "Cambridgeshire", nation: "England", lat: 52.3597, lng: 0.3272 },
   { slug: "epsom", name: "Epsom", county: "Surrey", nation: "England", lat: 51.336, lng: -0.268 },
-  { slug: "exeter", name: "Exeter", county: "Devon", nation: "England", lat: 50.7214, lng: -3.498 },
+  { slug: "exeter", name: "Exeter", county: "Devon", nation: "England", lat: 50.7214, lng: -3.498, popular: true },
   { slug: "fareham", name: "Fareham", county: "Hampshire", nation: "England", lat: 50.8526, lng: -1.1794 },
   { slug: "farnham", name: "Farnham", county: "Surrey", nation: "England", lat: 51.2146, lng: -0.799 },
   { slug: "gateshead", name: "Gateshead", county: "Tyne and Wear", nation: "England", lat: 54.9527, lng: -1.6034 },
@@ -153,11 +153,11 @@ export const CITIES: City[] = [
   { slug: "newry", name: "Newry", county: "County Down", nation: "Northern Ireland", lat: 54.1601, lng: -6.3882 },
   { slug: "north-shields", name: "North Shields", county: "Tyne and Wear", nation: "England", lat: 55.0097, lng: -1.4448 },
   { slug: "northampton", name: "Northampton", county: "Northamptonshire", nation: "England", lat: 52.2405, lng: -0.9027 },
-  { slug: "norwich", name: "Norwich", county: "Norfolk", nation: "England", lat: 52.6143, lng: 1.2829 },
+  { slug: "norwich", name: "Norwich", county: "Norfolk", nation: "England", lat: 52.6143, lng: 1.2829, popular: true },
   { slug: "nottingham", name: "Nottingham", county: "Nottinghamshire", nation: "England", lat: 52.9548, lng: -1.1581, popular: true },
   { slug: "nuneaton", name: "Nuneaton", county: "Warwickshire", nation: "England", lat: 52.523, lng: -1.4652 },
   { slug: "oldham", name: "Oldham", county: "Greater Manchester", nation: "England", lat: 53.5409, lng: -2.1114 },
-  { slug: "oxford", name: "Oxford", county: "Oxfordshire", nation: "England", lat: 51.7572, lng: -1.2292 },
+  { slug: "oxford", name: "Oxford", county: "Oxfordshire", nation: "England", lat: 51.7572, lng: -1.2292, popular: true },
   { slug: "paignton", name: "Paignton", county: "Devon", nation: "England", lat: 50.435, lng: -3.564 },
   { slug: "penrith", name: "Penrith", county: "Cumbria", nation: "England", lat: 54.6641, lng: -2.7522 },
   { slug: "penzance", name: "Penzance", county: "Cornwall", nation: "England", lat: 50.1186, lng: -5.5371 },
@@ -168,7 +168,7 @@ export const CITIES: City[] = [
   { slug: "portadown", name: "Portadown", county: "County Armagh", nation: "Northern Ireland", lat: 54.412, lng: -6.4663 },
   { slug: "portsmouth", name: "Portsmouth", county: "Hampshire", nation: "England", lat: 50.8135, lng: -1.0784 },
   { slug: "preston", name: "Preston", county: "Lancashire", nation: "England", lat: 53.7681, lng: -2.7042 },
-  { slug: "reading", name: "Reading", county: "Berkshire", nation: "England", lat: 51.4543, lng: -0.9781 },
+  { slug: "reading", name: "Reading", county: "Berkshire", nation: "England", lat: 51.4543, lng: -0.9781, popular: true },
   { slug: "redditch", name: "Redditch", county: "Worcestershire", nation: "England", lat: 52.3069, lng: -1.9403 },
   { slug: "ripon", name: "Ripon", county: "North Yorkshire", nation: "England", lat: 54.1568, lng: -1.5664 },
   { slug: "rochdale", name: "Rochdale", county: "Greater Manchester", nation: "England", lat: 53.6097, lng: -2.1561 },
@@ -180,7 +180,7 @@ export const CITIES: City[] = [
   { slug: "shrewsbury", name: "Shrewsbury", county: "Shropshire", nation: "England", lat: 52.7073, lng: -2.7553 },
   { slug: "slough", name: "Slough", county: "Berkshire", nation: "England", lat: 51.5105, lng: -0.595 },
   { slug: "solihull", name: "Solihull", county: "West Midlands", nation: "England", lat: 52.4118, lng: -1.7776 },
-  { slug: "southampton", name: "Southampton", county: "Hampshire", nation: "England", lat: 50.9113, lng: -1.3883 },
+  { slug: "southampton", name: "Southampton", county: "Hampshire", nation: "England", lat: 50.9113, lng: -1.3883, popular: true },
   { slug: "southend-on-sea", name: "Southend-on-Sea", county: "Essex", nation: "England", lat: 51.5447, lng: 0.7087 },
   { slug: "st-albans", name: "St Albans", county: "Hertfordshire", nation: "England", lat: 51.7534, lng: -0.3315 },
   { slug: "st-asaph", name: "St Asaph", county: "Denbighshire", nation: "Wales", lat: 53.2522, lng: -3.4369 },
@@ -219,7 +219,7 @@ export const CITIES: City[] = [
   { slug: "worthing", name: "Worthing", county: "West Sussex", nation: "England", lat: 50.8179, lng: -0.3729 },
   { slug: "wrexham", name: "Wrexham", county: "Wrexham", nation: "Wales", lat: 53.0697, lng: -3.0246 },
   { slug: "yeovil", name: "Yeovil", county: "Somerset", nation: "England", lat: 50.9421, lng: -2.6336 },
-  { slug: "york", name: "York", county: "North Yorkshire", nation: "England", lat: 53.9505, lng: -1.0767 },
+  { slug: "york", name: "York", county: "North Yorkshire", nation: "England", lat: 53.9505, lng: -1.0767, popular: true },
 ];
 
 export const nameFor = (list: Option[], slug: string) =>

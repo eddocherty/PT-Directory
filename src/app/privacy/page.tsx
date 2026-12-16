@@ -136,7 +136,12 @@ const sections: LegalSection[] = [
           If you ask for free sample pages of a plan, we store your email address, which plan you asked about, the page you
           were on and the date. We only send you emails about new plans and articles if you tick the box to say yes (your
           consent, Article 6(1)(a)). Every email has an unsubscribe link, and you can withdraw consent at any time by
-          emailing us. If you don’t tick the box we won’t send you marketing.
+          emailing us or at localpt.co.uk/unsubscribe. If you don’t tick the box we won’t send you marketing.
+        </p>
+        <p>
+          If you sign up for our New Year emails, we store your email address, the page you signed up on and the date,
+          and send you a short series of emails about getting started, with our plans and trainers mentioned along the way
+          (your consent, Article 6(1)(a)). You can unsubscribe at any time from any email or at localpt.co.uk/unsubscribe.
         </p>
         <h3>Searching</h3>
         <p>
@@ -187,6 +192,7 @@ const sections: LegalSection[] = [
           <li>Our own team gets a cookie to log in to our admin area, and one that keeps our own visits out of the statistics. Visitors never get these.</li>
           <li>Stripe’s checkout pages are run by Stripe and use cookies that are needed to take payment safely and prevent fraud.</li>
           <li>Some paid profiles include videos from YouTube or Vimeo. We use their privacy-enhanced players (youtube-nocookie.com and Vimeo’s “do not track” mode), but once you press play, those companies may store information on your device under their own policies.</li>
+          <li>Some pages may show links to shops marked “Ad”. If you click one, the affiliate network (Awin) and the shop may store a cookie on your device, on their own websites, to record that you came from us so we can be paid a commission. That happens under their own privacy policies, and we don’t receive your name or what you bought.</li>
         </ul>
       </>
     ),

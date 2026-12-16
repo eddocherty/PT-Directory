@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd, itemList } from "@/components/JsonLd";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // A UK page with fewer than three trainers would be thin, so it stays out of Google until the specialism fills up.
   const thin = (uk.topics[topic.slug] ?? 0) < MIN_TRAINERS;
   return {
-    title: `${topic.people} across the UK`,
+    title: `${topic.people} near you: find one in your town`,
     description: TOPIC_INTROS[topic.slug]?.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".") ?? `Find independent ${lowerFirst(topic.people)} near you. Browse by town, compare specialisms, then contact trainers directly.`,
     alternates: { canonical: `/specialisms/${topic.slug}` },
     robots: Object.keys(sp).length || thin ? { index: false, follow: true } : undefined,
@@ -62,8 +63,9 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
               title="Big UK races coming up"
               intro={
                 <p>
-                  Marathons, half marathons and 10Ks across the UK, soonest first, each linked to its organiser’s own site.
+                  Marathons, half marathons and 10Ks across the UK, soonest first, each with its own countdown and the date to start training.
                   A coach can plan your weeks back from race day. For a free 5k every Saturday, every town page lists its nearest parkruns.
+                  Training for your first 13.1? Our <Link href="/shop/first-half-marathon-plan" className="underline decoration-line underline-offset-2 hover:text-accent">12-week beginner half marathon plan</Link> is a printable PDF.
                 </p>
               }
               races={upcomingRaces()}

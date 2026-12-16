@@ -15,8 +15,8 @@ const gap = Math.round((top.per10k / bottom.per10k) * 10) / 10;
 const CSV = "/press/localpt-fitness-workers-by-area-census-2021.csv";
 
 export const metadata: Metadata = {
-  title: "Where England and Wales's fitness workers live: Census 2021 by area",
-  description: `${plainName(top.name)} has ${top.per10k} sports and fitness workers per 10,000 residents, more than twice the England and Wales average and ${gap} times ${plainName(bottom.name)}. Full ranking of ${CENSUS_AREAS.length} council areas, sources and method.`,
+  title: "How many fitness instructors are there in the UK? Census 2021 by area",
+  description: `About ${APS_2025.instructors.toLocaleString("en-GB")} fitness instructors work in the UK (ONS, 2025). ${plainName(top.name)} has ${top.per10k} sports and fitness workers per 10,000 residents, more than twice the England and Wales average and ${gap} times ${plainName(bottom.name)}. Full ranking of ${CENSUS_AREAS.length} council areas, sources and method.`,
   alternates: { canonical: FITNESS_DATA_PATH },
 };
 

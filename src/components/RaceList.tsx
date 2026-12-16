@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { CITIES, type City } from "@/lib/taxonomy";
 import { milesBetween } from "@/lib/geocode";
 import { raceWhen, type Race } from "@/lib/races";
 
 /**
- * Real UK races, each linked to its organiser's own site, laid out like a timetable: when, what, where.
+ * Real UK races laid out like a timetable (when, what, where), each linking to its own countdown page,
+ * which links on to the organiser's site.
  * Used on the running specialism pages and on town pages, so people training for a race can find a coach
  * and the races themselves get a useful link.
  */
@@ -15,10 +17,8 @@ export function RaceRows({ races, from }: { races: Race[]; from?: City }) {
         const d = from && town ? Math.round(milesBetween(from, town)) : undefined;
         return (
           <li key={r.slug}>
-            <a
-              href={r.url}
-              rel="noopener"
-              target="_blank"
+            <Link
+              href={`/races/${r.slug}`}
               className="grid items-baseline gap-x-6 gap-y-0.5 border-b border-line py-3 text-sm hover:border-accent sm:grid-cols-[8.5rem_1fr_auto] [&:hover_.name]:text-accent"
             >
               <span className="tabular-nums text-xs text-muted sm:text-sm">{raceWhen(r)}</span>
@@ -29,8 +29,8 @@ export function RaceRows({ races, from }: { races: Race[]; from?: City }) {
                   {d != null && d > 0 && <> · {d} {d === 1 ? "mile" : "miles"} away</>}
                 </span>
               </span>
-              <span className="text-xs font-semibold text-accent">Official site ↗</span>
-            </a>
+              <span className="whitespace-nowrap text-xs font-semibold text-accent">Countdown and training →</span>
+            </Link>
           </li>
         );
       })}
