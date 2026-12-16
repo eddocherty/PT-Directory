@@ -16,6 +16,13 @@ function send(body: Record<string, string | number>) {
   fetch("/api/track", { method: "POST", body: json, keepalive: true, headers: { "content-type": "application/json" } }).catch(() => {});
 }
 
+/** Apps such as Pinterest send no referrer, so links we post there carry ?utm_source=pinterest instead. */
+function utmReferrer(): string {
+  const src = new URLSearchParams(location.search).get("utm_source")?.toLowerCase() ?? "";
+  if (!/^[a-z0-9.-]{2,40}$/.test(src)) return "";
+  return `https://${src.includes(".") ? src : `${src}.com`}/`;
+}
+
 export function Tracker() {
   const pathname = usePathname();
   const first = useRef(true);
@@ -23,7 +30,7 @@ export function Tracker() {
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
     // Only the first page of a visit has a meaningful external referrer.
-    send({ k: "pageview", p: pathname, r: first.current ? document.referrer : "" });
+    send({ k: "pageview", p: pathname, r: first.current ? document.referrer || utmReferrer() : "" });
     first.current = false;
   }, [pathname]);
 
