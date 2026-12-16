@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/running-pace-calculator", 0.6),
     page("/tools/protein-calculator", 0.6),
     page("/races", 0.7),
+    page("/christmas-parkruns", 0.7),
     ...liveRaceHubs().map((h) => page(`/races/${h.slug}`, 0.6)),
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
     page("/shop", 0.6),
