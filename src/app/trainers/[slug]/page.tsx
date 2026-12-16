@@ -392,7 +392,7 @@ export default async function TrainerPage({ params }: Props) {
             />
           </details>
           {/* Outreach emails link to /trainers/<slug>#badge: open the badge code straight away. */}
-          <script dangerouslySetInnerHTML={{ __html: "if(location.hash==='#badge'){var b=document.getElementById('badge');if(b){b.open=true;b.scrollIntoView()}}" }} />
+          <script dangerouslySetInnerHTML={{ __html: "if(location.hash==='#badge'){var b=document.getElementById('badge');if(b){b.open=true;var go=function(){setTimeout(function(){b.scrollIntoView({block:'center'})},150)};document.readyState==='complete'?go():addEventListener('load',go)}}" }} />
         </aside>
       </div>
 
