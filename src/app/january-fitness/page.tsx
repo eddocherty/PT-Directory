@@ -71,7 +71,7 @@ export default async function JanuaryFitnessPage() {
                   <li key={c.slug}>
                     <Link href={`/locations/${c.slug}/january-fitness`} className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 text-sm font-medium hover:border-accent hover:text-accent">
                       {c.name}
-                      <span className="text-xs tabular-nums text-muted">{stats[c.slug]?.near || ""}</span>
+                      <span className="text-xs tabular-nums text-muted">{stats[c.slug]?.total || ""}</span>
                     </Link>
                   </li>
                 ))}
@@ -79,7 +79,7 @@ export default async function JanuaryFitnessPage() {
             </section>
           );
         })}
-        <p className="max-w-3xl text-sm text-muted">Numbers are the independent trainers we list within 10 miles of each town centre.</p>
+        <p className="max-w-3xl text-sm text-muted">Numbers are the independent trainers we list for each town: everyone within 10 miles, plus those further out who have it as their nearest town.</p>
       </div>
 
       <section className="border-t border-line">
