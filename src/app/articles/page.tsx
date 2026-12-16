@@ -30,7 +30,7 @@ function Row({ a, n }: { a: Article; n?: number }) {
           {n != null && <span className="w-7 shrink-0 pt-0.5 text-sm font-bold tabular-nums text-accent">{pad(n)}</span>}
           {n == null && (
             <div className="relative hidden aspect-[4/3] w-28 shrink-0 overflow-hidden bg-soft sm:block">
-              <Image src={`/articles/${a.slug}.jpg`} alt="" fill sizes="112px" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
+              <Image src={`/articles/${a.slug}.jpg`} alt={a.photo.alt} fill sizes="112px" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
             </div>
           )}
           <div className="min-w-0">

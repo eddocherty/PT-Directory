@@ -162,7 +162,7 @@ export default async function ArticlePage({ params }: Props) {
                 <li key={m.slug}>
                   <Link href={`/articles/${m.slug}`} className="group flex gap-4 border-b border-line py-4">
                     <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden bg-soft">
-                      <Image src={`/articles/${m.slug}.jpg`} alt="" fill sizes="96px" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
+                      <Image src={`/articles/${m.slug}.jpg`} alt={m.photo.alt} fill sizes="96px" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
                     </div>
                     <span className="font-bold leading-snug group-hover:text-accent">{m.headline}</span>
                   </Link>
@@ -180,7 +180,7 @@ export default async function ArticlePage({ params }: Props) {
           "@type": "Article",
           headline: g.headline,
           description: g.summary,
-          image: abs(`/articles/${g.slug}.jpg`),
+          image: { "@type": "ImageObject", url: abs(`/articles/${g.slug}.jpg`), width: 1800, height: 1125, caption: g.photo.alt, creditText: g.photo.credit },
           datePublished: g.published,
           dateModified: g.updated,
           articleSection: sectionName(g.section),

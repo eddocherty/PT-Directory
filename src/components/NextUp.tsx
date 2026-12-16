@@ -14,7 +14,7 @@ export function ArticleCard({ g, big = false }: { g: Article; big?: boolean }) {
     <Link href={`/articles/${g.slug}`} className={`group flex flex-col justify-between gap-4 border border-line bg-paper p-5 transition hover:border-ink ${big ? "sm:p-7" : ""}`}>
       <div>
         <div className={`relative -mx-5 -mt-5 mb-4 overflow-hidden bg-soft ${big ? "aspect-[2/1] sm:-mx-7 sm:-mt-7" : "aspect-[16/9]"}`}>
-          <Image src={`/articles/${g.slug}.jpg`} alt="" fill sizes={big ? "(min-width: 1024px) 700px, 100vw" : "(min-width: 1024px) 400px, 50vw"} className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+          <Image src={`/articles/${g.slug}.jpg`} alt={g.photo.alt} fill sizes={big ? "(min-width: 1024px) 700px, 100vw" : "(min-width: 1024px) 400px, 50vw"} className="object-cover transition duration-500 group-hover:scale-[1.03]" />
         </div>
         <p className="text-xs font-semibold text-accent">{sectionName(g.section)} · {readingMinutes(g)} min read</p>
         <p className={`display mt-2 group-hover:text-accent ${big ? "text-2xl sm:text-3xl" : "text-xl"}`}>{g.headline}</p>

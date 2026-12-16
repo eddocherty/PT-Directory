@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { LEGAL } from "@/lib/legal";
+import { chartsFor } from "@/lib/charts";
 import { abs, SITE_NAME } from "@/lib/site";
 import {
   APS_2025, BIG_CITIES, CENSUS_AREAS, DIRECTORY_SNAPSHOT as D, EW, EW_PER10K, FITNESS_DATA_PATH, REGIONS,
@@ -13,6 +14,9 @@ const top = CENSUS_AREAS[0];
 const bottom = CENSUS_AREAS[CENSUS_AREAS.length - 1];
 const gap = Math.round((top.per10k / bottom.per10k) * 10) / 10;
 const CSV = "/press/localpt-fitness-workers-by-area-census-2021.csv";
+const census = chartsFor(FITNESS_DATA_PATH)[0];
+// The census chart's alt text only uses the census figures, so it needs none of our listing data.
+const chartAltData = { counties: [], topics: [], total: 0, updated: "" };
 
 export const metadata: Metadata = {
   title: "How many fitness instructors are there in the UK? Census 2021 by area",
@@ -111,6 +115,15 @@ export default function FitnessWorkersData() {
 
       <Section title="Top 20 areas">
         <p>Sports and fitness workers living in each council area, per 10,000 residents. Areas with a LocalPT town page are linked.</p>
+        <figure className="max-w-3xl">
+          {/* A real PNG with a descriptive file name, so it can be found in image search and reused with credit. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/charts/${census.file}`} alt={census.alt(chartAltData)} width={census.width} height={census.height} loading="lazy" decoding="async" className="h-auto w-full border border-line" />
+          <figcaption className="mt-2 flex flex-wrap justify-between gap-3 text-base text-muted">
+            <span>{census.title}. Free to use with a credit to {SITE_NAME}.</span>
+            <a href={`/charts/${census.file}`} download className="font-semibold text-ink underline hover:text-accent">Download the chart</a>
+          </figcaption>
+        </figure>
         <RankTable rows={CENSUS_AREAS.slice(0, 20)} caption="Top 20 council areas" />
       </Section>
 
