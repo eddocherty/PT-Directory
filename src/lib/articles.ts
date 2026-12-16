@@ -587,7 +587,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "is-a-personal-trainer-worth-it",
-    title: "Is a personal trainer worth it? An honest look before you book",
+    title: "Is a personal trainer worth it? Who it pays off for, and who can skip it",
     summary: "What you really get from a personal trainer, who gets the most out of one, when you can do without, and how to make every session count if you go for it.",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -855,7 +855,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "how-to-find-a-personal-trainer",
-    title: "How to find a personal trainer near you: where to look and how to choose",
+    title: "How to find a personal trainer near you (and pick one you'll stick with)",
     summary: "Where to look for a personal trainer near you, how to narrow it down to three, and what to say in your first message, whether you're a complete beginner or getting back into it.",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -929,7 +929,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "personal-trainer-pt-private-trainer-names",
-    title: "Personal trainer, PT or private trainer: what's the difference?",
+    title: "PT, personal trainer or private trainer? What each name really means in the UK",
     summary: "PT, 1-2-1 training, private trainer, mobile PT, coach, instructor: what each name usually means in the UK, and which one fits what you want.",
     updated: "2026-11-27",
     published: "2026-11-27",
@@ -1000,7 +1000,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "pilates-for-beginners",
-    title: "Pilates for beginners: your first class + 5 easy moves",
+    title: "Pilates for beginners: what your first class is really like (+ 5 easy moves)",
     summary: "What a first Pilates class is like and how long it lasts, five beginner moves to try at home, the words instructors use, what to wear, how often to go, and how to find a beginners' class near you.",
     updated: "2026-12-06",
     published: "2026-11-26",
@@ -1217,7 +1217,7 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "how-to-check-a-personal-trainer-is-qualified",
-    title: "How to check a personal trainer is qualified",
+    title: "How to check a personal trainer is qualified: Level 3, CIMSPA and insurance",
     summary: "What a Level 3 qualification means, how to look a trainer up on the CIMSPA register, and the insurance they should hold.",
     updated: "2026-11-24",
     published: "2026-11-24",

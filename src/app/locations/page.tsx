@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { allTownStats, countySlug } from "@/lib/stats";
+import { allTownStats, countySlug, ukCounts } from "@/lib/stats";
 import { CITIES, NATIONS } from "@/lib/taxonomy";
 
-export const metadata: Metadata = {
-  title: "Personal trainers by town and county",
-  description: "Find a local personal trainer: pick your county, then your town or city, to compare independent PTs near you for 1-2-1, small group or home training.",
-  alternates: { canonical: "/locations" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const uk = await ukCounts();
+  const n = uk.total ? `${uk.total.toLocaleString("en-GB")} ` : "";
+  return {
+    title: "Find a personal trainer near you: every UK town and county",
+    description: `Pick your county, then your town, to compare ${n}independent personal trainers across ${CITIES.length} UK towns and cities for 1-2-1, small group or home training. Free to browse, no sign-up.`,
+    alternates: { canonical: "/locations" },
+  };
+}
 
 export const revalidate = 21600;
 
