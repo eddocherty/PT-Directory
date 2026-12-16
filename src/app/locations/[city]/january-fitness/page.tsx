@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const what = list(groups.map((g) => topicLower(g.topic.people)).slice(0, 3));
   return {
     title: `January ${y} fitness in ${city.name}: trainers, Pilates and parkruns`,
-    description: `Starting in January? ${s.near} independent trainers within ${TOWN_RADIUS} miles of ${city.name}, including ${what}, plus the parkruns and races nearby. Free to browse, contact trainers direct.`,
+    description: `Starting in January? ${s.total} independent trainers in and around ${city.name}, including ${what}, plus the parkruns and races nearby. Free to browse, contact trainers direct.`,
     alternates: { canonical: `/locations/${city.slug}/january-fitness` },
     robots: januaryIndexable(s) ? undefined : { index: false, follow: true },
   };
@@ -87,7 +87,7 @@ export default async function JanuaryTownPage({ params }: Props) {
   const faqs: { q: string; a: string }[] = [];
   faqs.push({
     q: `Where can I start getting fit in ${town} in January?`,
-    a: `We list ${plural(s.near, "independent trainer")} within ${TOWN_RADIUS} miles of ${town}: ${list(groups.map((g) => `${g.count} ${topicLower(g.topic.people)}`))}.${s.homeVisits ? ` ${s.homeVisits} will come to your home.` : ""}${parkruns?.total ? ` There ${parkruns.total === 1 ? "is 1 free parkrun" : `are ${parkruns.total} free parkruns`} within ${PARKRUN_RADIUS} miles every Saturday.` : ""}`,
+    a: `We list ${plural(s.total, "independent trainer")} in and around ${town}: ${list(groups.map((g) => `${g.count} ${topicLower(g.topic.people)}`))}.${s.extras.length ? ` That counts everyone within ${TOWN_RADIUS} miles plus ${s.extras.length} based a little further out who have ${town} as their nearest town.` : ""}${s.homeVisits ? ` ${s.homeVisits} will come to your home.` : ""}${parkruns?.total ? ` There ${parkruns.total === 1 ? "is 1 free parkrun" : `are ${parkruns.total} free parkruns`} within ${PARKRUN_RADIUS} miles every Saturday.` : ""}`,
   });
   if (nyd.length)
     faqs.push({
@@ -128,7 +128,7 @@ export default async function JanuaryTownPage({ params }: Props) {
           <p className="eyebrow mt-6 text-accent">New year, {town}</p>
           <h1 className="display mt-3 text-4xl sm:text-6xl">January fitness in {town}</h1>
           <p className="mt-5 max-w-3xl text-lg text-muted">
-            Everything local to start {y} with: {list(groups.map((g) => `${g.count} ${topicLower(g.topic.people)}`))} within {TOWN_RADIUS} miles,
+            Everything local to start {y} with: {list(groups.map((g) => `${g.count} ${topicLower(g.topic.people)}`))} in and around {town},
             {parkruns?.total ? ` ${plural(parkruns.total, "free Saturday parkrun")} nearby` : " the nearest free parkrun"}
             {races.length ? ` and ${plural(races.length, "January race")} to aim for` : ""}.
           </p>
