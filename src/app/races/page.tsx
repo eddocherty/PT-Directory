@@ -47,24 +47,9 @@ export default function RacesPage() {
     return t ? [{ slug: r.slug, name: r.name, when: raceWhen(r), distances: r.distances.join(", "), lat: t.lat, lng: t.lng }] : [];
   });
 
-  const events = races.filter((r) => r.date).map((r, i) => {
-    const t = CITIES.find((c) => c.slug === r.town);
-    return {
-      "@type": "ListItem",
-      position: i + 1,
-      url: abs(`/races/${r.slug}`),
-      item: {
-        "@type": "SportsEvent",
-        name: r.name,
-        url: abs(`/races/${r.slug}`),
-        startDate: r.date,
-        sport: "Running",
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        location: { "@type": "Place", name: r.place, address: { "@type": "PostalAddress", addressLocality: t?.name ?? r.place, addressCountry: "GB" } },
-      },
-    };
-  });
+  // A summary list of links: the event data itself sits on each race's own page, which is what Google's event
+  // listings read (they don't use pages that list many events).
+  const events = races.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/races/${r.slug}`), name: r.name }));
 
   return (
     <>

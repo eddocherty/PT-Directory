@@ -8,10 +8,10 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, raceWhen, raceYear, shortDate, upcomingRaces, type RaceHub } from "@/lib/races";
+import { RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, racesNear, raceWhen, raceYear, shortDate, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
 import { RaceTable } from "@/components/RaceTable";
 import { AdRows } from "@/components/AdRows";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, abs } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
 
@@ -67,8 +67,11 @@ function HubPage({ hub }: { hub: RaceHub }) {
     { title: "By nation", hubs: liveRaceHubs("nation") },
     { title: "By month", hubs: liveRaceHubs("month") },
   ].map((g) => ({ ...g, hubs: g.hubs.filter((h) => h !== hub) })).filter((g) => g.hubs.length);
+  const faqs = hubFaqs(hub, races);
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${hub.heading}${y ? ` ${y}` : ""}`, itemListElement: races.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/races/${r.slug}`), name: r.name })) }} />
+      {faqs.length > 0 && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
       <section className="border-b border-line">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
           <Breadcrumbs items={[{ name: "Races", href: "/races" }, { name: hub.name, href: `/races/${hub.slug}` }]} />
@@ -80,6 +83,19 @@ function HubPage({ hub }: { hub: RaceHub }) {
       </section>
       <section className="mx-auto max-w-7xl px-4 py-12">
         {races.length ? <RaceTable races={races} /> : <p className="text-muted">No races listed here right now. <Link href="/races" className="underline">See every UK race</Link>.</p>}
+        {faqs.length > 0 && (
+          <div className="mt-12 max-w-3xl">
+            <h2 className="display text-3xl">{hub.heading}{y ? ` ${y}` : ""}: quick answers</h2>
+            <dl className="mt-4 border-t border-line">
+              {faqs.map((f) => (
+                <div key={f.q} className="border-b border-line py-4">
+                  <dt className="font-semibold">{f.q}</dt>
+                  <dd className="mt-1.5 text-muted">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
         {groups.length > 0 && (
           <nav aria-label="More ways to find a race" className="mt-10 grid gap-8 border-t-2 border-ink pt-6 sm:grid-cols-3">
             {groups.map((g) => (
@@ -115,25 +131,37 @@ export default async function RacePage({ params }: Props) {
     town ? cachedSearch({ lat: town.lat, lng: town.lng, radius: 25, styles: ["running"] }).catch(() => ({ trainers: [], total: 0 })) : { trainers: [], total: 0 },
     town ? ukParkruns().then((all) => parkrunsNear(town, all)).catch(() => null) : null,
   ]);
-  const others = upcomingRaces().filter((x) => x.slug !== r.slug).slice(0, 6);
+  const near = town ? racesNear(town).filter((x) => x.slug !== r.slug).slice(0, 5) : [];
+  const others = upcomingRaces().filter((x) => x.slug !== r.slug && !near.includes(x)).slice(0, 6);
+  // The race finder pages this race appears on, so each race page links up to its distance, nation and month.
+  const hubs = liveRaceHubs().filter((h) => h.match(r));
 
   const faqs = [
+    r.date && { q: `When is the ${r.name} ${year}?`, a: `The ${r.name} ${year} is on ${longDate(r.date)}, starting in ${r.place}. ${past ? "That race has now been run." : `That is ${c!.days >= 14 ? `${c!.weeks} weeks` : `${c!.days} day${c!.days === 1 ? "" : "s"}`} from today.`}` },
     c && { q: `When should I start training for the ${r.name}?`, a: `For a 12-week plan, start on ${shortDate(c.planStart, true)}. That makes week 12 your race week, ending with the race on ${raceWhen(r)}.` },
     { q: `What distances does the ${r.name} have?`, a: `${r.distances.join(", ")}, starting in ${r.place}. Check the official site for start times, entry and any age limits.` },
     half && { q: "Can a beginner run a half marathon in 12 weeks?", a: "Yes, if you can already run for about 30 minutes without stopping (roughly 5 km at an easy pace) and can train four times a week. If you can’t run 5 km yet, spend 4 to 8 weeks building up to it first." },
     { q: `How do I enter the ${r.name}?`, a: `Through the organiser’s official website. Big races often sell out, so check entry opening dates early. ${SITE_NAME} isn’t connected to the event.` },
   ].filter(Boolean) as { q: string; a: string }[];
 
+  // Google's event listings want one event per page, with a real place and a plain description of the race itself.
   const event = r.date && {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     name: `${r.name} ${year}`,
+    description: describeRace(r),
     startDate: r.date,
+    endDate: r.date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     sport: "Running",
-    location: { "@type": "Place", name: r.place, address: { "@type": "PostalAddress", addressLocality: town?.name ?? r.place, addressCountry: "GB" } },
-    url: r.url,
+    location: {
+      "@type": "Place",
+      name: r.place,
+      address: { "@type": "PostalAddress", addressLocality: town?.name ?? r.place, ...(town ? { addressRegion: town.county } : {}), addressCountry: "GB" },
+    },
+    url: abs(`/races/${r.slug}`),
+    sameAs: r.url,
   };
 
   return (
@@ -238,6 +266,30 @@ export default async function RacePage({ params }: Props) {
         </div>
       </section>
 
+      {(near.length > 0 || hubs.length > 0) && (
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+            {near.length > 0 && town && (
+              <div>
+                <h2 className="display text-3xl">Other races near {town.name}</h2>
+                <p className="mt-2 text-muted">Starting within 30 miles, soonest first.</p>
+                <div className="max-w-3xl"><RaceRows races={near} /></div>
+              </div>
+            )}
+            {hubs.length > 0 && (
+              <nav aria-label="Races like this one">
+                <p className="eyebrow text-muted">Races like this one</p>
+                <ul className="mt-2">
+                  {hubs.map((h) => (
+                    <li key={h.slug}><Link href={`/races/${h.slug}`} className="flex justify-between gap-4 border-b border-line py-2 font-semibold hover:text-accent"><span>{h.heading}</span><span className="text-sm font-normal text-muted">{hubRaces(h).length}</span></Link></li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
+        </section>
+      )}
+
       {others.length > 0 && (
         <section className="border-t border-line bg-soft">
           <div className="mx-auto max-w-7xl px-4 py-12">
@@ -255,3 +307,65 @@ export default async function RacePage({ params }: Props) {
 }
 
 export const dynamicParams = false;
+
+const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? ""));
+const dayMonth = (r: Race) => (r.date ? shortDate(r.date).replace(/^\w+ /, "") : raceWhen(r));
+const named = (rs: Race[], max = 6) => join([...rs.slice(0, max).map((r) => `${r.name} (${dayMonth(r)})`), ...(rs.length > max ? [`${rs.length - max} more`] : [])]);
+const KIND: Record<string, [string, string]> = {
+  "half-marathons": ["half marathon", "half marathons"],
+  marathons: ["marathon", "marathons"],
+  "10k-races": ["10K", "10Ks"],
+  "10-mile-races": ["10-mile race", "10-mile races"],
+  "5k-races": ["5K", "5Ks"],
+  "trail-races": ["trail race", "trail races"],
+};
+const kindOf = (h: RaceHub, n = 2) => (KIND[h.slug] ?? [h.name.toLowerCase(), h.name.toLowerCase()])[n === 1 ? 0 : 1];
+const typeHubs = () => RACE_HUBS.filter((h) => h.kind === "type");
+const nationOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.nation;
+
+/**
+ * Plain answers for a race finder page, built only from the races listed on it: what is on, the first one,
+ * and when to start training. Each answer names real races and dates, so every hub says something of its own.
+ */
+function hubFaqs(hub: RaceHub, races: Race[]): { q: string; a: string }[] {
+  if (races.length < 2) return [];
+  const out: { q: string; a: string }[] = [];
+  const first = races.find((r) => r.date) ?? races[0];
+  const firstHalf = races.find((r) => r.date && hasHalf(r));
+  const where = (r: Race) => `${r.name}, on ${r.date ? longDate(r.date) : raceWhen(r)} (${r.place})`;
+  if (hub.kind === "month") {
+    const parts = typeHubs()
+      .map((t) => ({ t, k: races.filter(t.match).length }))
+      .filter((x) => x.k)
+      .map((x) => `${x.k} ${kindOf(x.t, x.k)}`);
+    out.push({ q: `What running races are there in ${hub.name}?`, a: `We list ${races.length} UK races in ${hub.name}${parts.length ? `, with ${join(parts)} (some races offer more than one distance)` : ""}. In date order: ${named(races, 8)}.` });
+    out.push({ q: `What is the first race in ${hub.name}?`, a: `${where(first)}.` });
+    if (firstHalf) {
+      const c = countdown(firstHalf);
+      if (c && c.days > 0) out.push({ q: `When should I start training for a half marathon in ${hub.name}?`, a: `For a 12-week plan, start on ${longDate(c.planStart)} for the ${firstHalf.name} on ${longDate(firstHalf.date!)}. Later races that month give you up to a few more weeks.` });
+    }
+  } else if (hub.kind === "type") {
+    const kind = kindOf(hub);
+    out.push({ q: `When is the next ${kindOf(hub, 1)} in the UK?`, a: `${where(first)}. After that: ${named(races.filter((r) => r !== first).slice(0, 3))}.` });
+    const months = new Map<string, number>();
+    for (const r of races) if (r.date) { const m = longDate(r.date).split(" ").slice(2).join(" "); months.set(m, (months.get(m) ?? 0) + 1); }
+    const busiest = [...months].sort((a, b) => b[1] - a[1]).slice(0, 3).filter((x) => x[1] > 1);
+    if (busiest.length) out.push({ q: `Which months have the most ${kind}?`, a: `${join(busiest.map(([m, n]) => `${m} (${n})`))}, going by the ${races.length} upcoming ${kind} we list.` });
+    const nations = ["England", "Scotland", "Wales", "Northern Ireland"].map((n) => ({ n, k: races.filter((r) => nationOf(r) === n).length })).filter((x) => x.k);
+    if (nations.length > 1) out.push({ q: `Where are the ${kind}?`, a: `${join(nations.map((x) => `${x.k} in ${x.n}`))}. Each race page shows running coaches and parkruns near the start.` });
+  } else {
+    out.push({ q: `When is the next running race in ${hub.name}?`, a: `${where(first)}.` });
+    const parts = typeHubs().map((t) => ({ t, k: races.filter(t.match).length })).filter((x) => x.k).map((x) => `${kindOf(x.t)} (${x.k})`);
+    if (parts.length) out.push({ q: `What distances can I race in ${hub.name}?`, a: `Coming up: ${join(parts)}. Some races offer more than one distance.` });
+    const places = [...new Set(races.map((r) => CITIES.find((c) => c.slug === r.town)?.name).filter(Boolean) as string[])].sort();
+    if (places.length > 1) out.push({ q: `Which towns in ${hub.name} have races coming up?`, a: `Races start in or near ${join(places.slice(0, 15))}${places.length > 15 ? ` and ${places.length - 15} other towns` : ""}.` });
+  }
+  return out;
+}
+
+/** One plain sentence about the race itself, for the event data: distances and start, nothing about this site. */
+function describeRace(r: Race) {
+  const d = r.distances.map((x) => (x === "Trail" ? "trail route" : /^\d/.test(x) ? x : x.toLowerCase()));
+  const list = d.length > 1 ? `${d.slice(0, -1).join(", ")} and ${d.at(-1)}` : d[0];
+  return `${r.name}: ${list}, starting in ${r.place}. Entry through the organiser’s official website.`;
+}
