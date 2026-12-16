@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JsonLd } from "./JsonLd";
 import { milesBetween } from "@/lib/geocode";
 import { PARKRUN_RADIUS, parkrunUrl, type NearbyParkruns } from "@/lib/parkrun";
+import { festiveFor, festiveOver } from "@/lib/festive-parkruns";
 import { RACE_RADIUS, racesNear } from "@/lib/races";
 import { RaceRows } from "./RaceList";
 import { liveTopics, type TownStats } from "@/lib/stats";
@@ -85,7 +86,16 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
 
   const races = racesNear(city).slice(0, 4);
 
-  const runs: Row[] = parkruns?.closest.map((x) => ({ label: x.event.name, value: miles(x.miles), href: parkrunUrl(x.event) })) ?? [];
+  // Until New Year's Day, say which nearby parkruns are on for Christmas Day and New Year's Day.
+  const festive = !festiveOver();
+  const festiveLabel = (slug: string) => {
+    const f = festive ? festiveFor(slug) : undefined;
+    if (!f) return null;
+    return <span className="text-xs font-semibold text-accent"> · on {f.christmas && f.newYear ? "25 Dec and 1 Jan" : f.christmas ? "25 Dec" : "1 Jan"}</span>;
+  };
+  const runs: Row[] =
+    parkruns?.closest.map((x) => ({ label: <>{x.event.name}{festiveLabel(x.event.slug)}</>, value: miles(x.miles), href: parkrunUrl(x.event) })) ?? [];
+  const festiveNear = festive && runs.length > 0 && parkruns!.closest.some((x) => festiveFor(x.event.slug));
 
   // Questions people search for, answered only from what is listed.
   const faqs: { q: string; a: React.ReactNode; text: string }[] = [];
@@ -238,6 +248,12 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
                 {parkruns.juniors > 0 && <>{plural(parkruns.juniors, "junior parkrun")} (2k, Sunday mornings, ages 4 to 14) {parkruns.juniors === 1 ? "is" : "are"} also within {PARKRUN_RADIUS} miles. </>}
                 Distances are straight-line from the centre of {town}. LocalPT isn’t connected to parkrun.
               </p>
+              {festive && (
+                <p className="mt-2 text-sm">
+                  {festiveNear ? "Marked runs are on for Christmas Day or New Year’s Day. " : null}
+                  <Link href="/christmas-parkruns" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Every parkrun on Christmas Day and New Year’s Day</Link>
+                </p>
+              )}
             </div>
           )}
         </div>

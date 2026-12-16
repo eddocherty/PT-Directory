@@ -445,6 +445,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/christmas-parkruns", label: "Which parkruns are on Christmas Day and New Year's Day" },
       { href: "/articles/how-parkrun-changed-saturday-mornings", label: "How parkrun changed Saturday mornings" },
       { href: "/articles/training-through-a-british-winter", label: "Training through a British winter" },
       { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a personal trainer in January" },
@@ -1736,6 +1737,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/christmas-parkruns", label: "Which parkruns are on Christmas Day and New Year's Day" },
       { href: "/specialisms/running", label: "Running coaches" },
       { href: "/online", label: "Online coaches" },
       { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a trainer in January" },
