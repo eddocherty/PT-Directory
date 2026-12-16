@@ -378,7 +378,7 @@ export default async function TrainerPage({ params }: Props) {
             Is this your listing?{" "}
             <Link href={`/remove?listing=${t.slug}`} className="underline hover:text-ink">Request removal or a correction</Link>.
           </p>}
-          <details className="mt-3 px-2 text-xs text-muted">
+          <details id="badge" className="mt-3 scroll-mt-24 px-2 text-xs text-muted">
             <summary className="cursor-pointer underline hover:text-ink">Add a “Find me on {SITE_NAME}” badge to your website</summary>
             <p className="mt-3">Paste this code into your site. It shows the badge below and links people straight to this page.</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -391,6 +391,8 @@ export default async function TrainerPage({ params }: Props) {
               defaultValue={`<a href="${abs(`/trainers/${t.slug}`)}"><img src="${abs("/badge.svg")}" alt="Find me on ${SITE_NAME}" height="44"></a>`}
             />
           </details>
+          {/* Outreach emails link to /trainers/<slug>#badge: open the badge code straight away. */}
+          <script dangerouslySetInnerHTML={{ __html: "if(location.hash==='#badge'){var b=document.getElementById('badge');if(b){b.open=true;b.scrollIntoView()}}" }} />
         </aside>
       </div>
 
