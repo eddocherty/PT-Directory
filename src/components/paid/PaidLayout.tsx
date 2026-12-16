@@ -15,6 +15,7 @@ import { videoEmbed } from "@/lib/paid";
 import type { City } from "@/lib/taxonomy";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
 import type { Trainer } from "@/lib/trainers";
+import { softBreaks } from "@/lib/soft-breaks";
 import { CountUp, Reveal, SectionIndex } from "./motion";
 
 const ukDate = (d: string | null, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) =>
@@ -158,7 +159,7 @@ function Hero({ t, paid, town, first, crumbs, nameClass }: Props) {
         <div className="flex flex-col gap-5 md:w-[42%]">
           <Breadcrumbs items={crumbs} />
           <div>
-            <h1 className={`display [overflow-wrap:anywhere] ${nameClass}`}>{t.name}</h1>
+            <h1 className={`display [overflow-wrap:anywhere] ${nameClass}`}>{softBreaks(t.name)}</h1>
             <p className="mt-3 text-lg text-muted">{where || "UK"}{t.online && " · Online coaching UK-wide"}</p>
             {taking && (
               <p className="mt-3 flex flex-wrap items-center gap-x-2.5 text-sm font-semibold">
