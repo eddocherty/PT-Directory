@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Arrow } from "./Arrow";
 import { formatPrice, getProduct } from "@/lib/products";
 
-function Options<T extends string>({ value, onChange, options, name }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; name: string }) {
+export function Options<T extends string>({ value, onChange, options, name }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; name: string }) {
   return (
     <div role="radiogroup" aria-label={name} className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-b border-line">
       {options.map((o) => (
@@ -216,7 +216,7 @@ function clock(sec: number) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
 
-function NumberBox({ id, label, value, onChange, max }: { id: string; label: string; value: string; onChange: (v: string) => void; max: number }) {
+export function NumberBox({ id, label, value, onChange, max }: { id: string; label: string; value: string; onChange: (v: string) => void; max: number }) {
   return (
     <label htmlFor={id} className="flex flex-col text-sm text-muted">
       {label}

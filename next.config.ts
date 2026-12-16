@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
   // Bundle the encrypted plan PDFs with the download function only. They are never in public/.
   outputFileTracingIncludes: {
     "/api/download": ["./private/plans/*.pdf.enc", "./private/fonts/*.ttf"],
+    "/charts/[image]": ["./private/fonts/*.ttf"],
   },
   async redirects() {
     // The old Guides section became Articles (27 Nov 2026). Permanent redirects keep old links and Google rankings.

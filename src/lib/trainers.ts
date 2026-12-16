@@ -297,7 +297,7 @@ export async function publishedTrainerSlugs(): Promise<{ slug: string; updated_a
 }
 
 /** Reads a PostGIS point as PostgREST returns it: GeoJSON, or hex EWKB text. */
-function pointOf(v: unknown): { lat: number; lng: number } | null {
+export function pointOf(v: unknown): { lat: number; lng: number } | null {
   if (v && typeof v === "object" && Array.isArray((v as { coordinates?: unknown }).coordinates)) {
     const [lng, lat] = (v as { coordinates: number[] }).coordinates;
     return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;

@@ -9,6 +9,8 @@ import { COUNTIES, allAreaStats, allTownStats, ukCounts, areaIndexable, areaKey,
 import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPICS } from "@/lib/topics";
 import { publishedTrainerSlugs } from "@/lib/trainers";
+import { chartsFor } from "@/lib/charts";
+import { FITNESS_DATA_PATH } from "@/lib/fitness-census";
 
 export const revalidate = 21600;
 
@@ -23,11 +25,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [];
     }),
   ]);
-  const page = (path: string, priority: number, lastModified?: string | null): MetadataRoute.Sitemap[number] => ({
+  const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: abs(path),
     priority,
     ...(lastModified ? { lastModified } : {}),
+    // Image sitemap entries, so Google Images finds our photos and charts under their own file names.
+    ...(images?.length ? { images: images.map((i) => abs(i)) } : {}),
   });
+  const charts = (p: string) => chartsFor(p).map((c) => `/charts/${c.file}`);
 
   return [
     page("/", 1),
@@ -47,23 +52,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...AREAS.filter((a) => areaIndexable(areaStats[areaKey(a)])).map((a) => page(`/locations/${a.city}/${a.slug}`, 0.7)),
     ...trainers.map((t) => page(`/trainers/${t.slug}`, 0.5, t.updated_at)),
     page("/articles", 0.6),
-    ...publishedArticles().map((g) => page(`/articles/${g.slug}`, 0.6, g.updated)),
+    ...publishedArticles().map((g) => page(`/articles/${g.slug}`, 0.6, g.updated, [`/articles/${g.slug}.jpg`])),
     page("/match", 0.6),
     page("/tools", 0.5),
-    page("/data/fitness-workers", 0.6),
+    page(FITNESS_DATA_PATH, 0.6, null, charts(FITNESS_DATA_PATH)),
+    page("/fitness-map", 0.7, null, charts("/fitness-map")),
     page("/tools/sessions-per-week", 0.5),
     page("/tools/half-marathon-countdown", 0.5),
     page("/tools/running-pace-calculator", 0.6),
     page("/tools/protein-calculator", 0.6),
-    page("/races", 0.7),
-    page("/christmas-parkruns", 0.7),
-    page("/boxing-day-races", 0.7),
-    page("/january-fitness", 0.7),
+    page("/tools/calorie-calculator", 0.7),
+    page("/tools/bmi-calculator", 0.7),
+    page("/tools/one-rep-max-calculator", 0.7),
+    page("/races", 0.7, null, ["/photos/race-crowd.jpg"]),
+    page("/christmas-parkruns", 0.7, null, ["/photos/parkrun-finish-sign.jpg"]),
+    page("/boxing-day-races", 0.7, null, ["/articles/christmas-gifts-for-people-who-train.jpg"]),
+    page("/january-fitness", 0.7, null, ["/articles/starting-with-a-personal-trainer-in-january.jpg"]),
     ...liveRaceHubs().map((h) => page(`/races/${h.slug}`, 0.6)),
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
     page("/shop", 0.6),
     page("/register", 0.5),
-    ...PRODUCTS.map((p) => page(`/shop/${p.slug}`, 0.5)),
+    ...PRODUCTS.map((p) => page(`/shop/${p.slug}`, 0.5, null, [`/shop/${p.slug}-cover.jpg`])),
     page("/privacy", 0.1),
     page("/shop/terms", 0.1),
     page("/profile-terms", 0.1),

@@ -10,7 +10,7 @@ export function ArticleTile({ a }: { a: Article }) {
   return (
     <Link href={`/articles/${a.slug}`} className="group flex h-full flex-col overflow-hidden border border-ink bg-ink text-paper transition hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-[4/5] overflow-hidden">
-        <Image src={`/articles/${a.slug}.jpg`} alt="" fill sizes="(min-width: 1280px) 300px, 50vw" className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
+        <Image src={`/articles/${a.slug}.jpg`} alt={a.photo.alt} fill sizes="(min-width: 1280px) 300px, 50vw" className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
         <span className="absolute left-0 top-0 bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-paper sm:text-xs">Read</span>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/70 to-transparent p-3 pt-20 sm:p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9db8f2] sm:text-xs">{sectionName(a.section)}</p>

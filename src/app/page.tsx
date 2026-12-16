@@ -295,7 +295,7 @@ export default async function Home() {
                 <li key={a.slug}>
                   <Link href={`/articles/${a.slug}`} className="group flex gap-4">
                     <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden bg-soft">
-                      <Image src={`/articles/${a.slug}.jpg`} alt="" fill sizes="112px" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
+                      <Image src={`/articles/${a.slug}.jpg`} alt={a.photo.alt} fill sizes="112px" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-accent">{sectionName(a.section)}</p>

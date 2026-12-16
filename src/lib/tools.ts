@@ -4,5 +4,8 @@ export const TOOLS = [
   { href: "/tools/sessions-per-week", title: "How many sessions do I need?", text: "See how many sessions a week with a trainer make sense for you, and how much to do on your own.", time: "30 seconds" },
   { href: "/tools/running-pace-calculator", title: "Running pace calculator", text: "Your pace per km and mile from a recent run, and a likely 10K, half marathon and marathon time.", time: "20 seconds" },
   { href: "/tools/protein-calculator", title: "Protein calculator", text: "How much protein a day for your weight and the way you train, in grams and per meal.", time: "15 seconds" },
+  { href: "/tools/calorie-calculator", title: "Calorie calculator", text: "How many calories you burn a day, and a gentle target to lose or gain weight. Kg or stones.", time: "30 seconds" },
+  { href: "/tools/bmi-calculator", title: "BMI calculator", text: "Your BMI, the NHS range it falls in, and a healthy weight range for your height.", time: "15 seconds" },
+  { href: "/tools/one-rep-max-calculator", title: "One-rep max calculator", text: "Estimate the most you could lift once from any set, with training weights from 60% to 95%.", time: "15 seconds" },
   { href: "/tools/half-marathon-countdown", title: "Half marathon countdown", text: "Enter your race date. Get the weeks left and the day to start training.", time: "10 seconds" },
 ];
