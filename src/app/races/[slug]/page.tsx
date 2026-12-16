@@ -8,7 +8,7 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, racesNear, raceWhen, raceYear, shortDate, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
+import { FESTIVE_DAYS, RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, racesNear, raceWhen, raceYear, shortDate, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
 import { RaceTable } from "@/components/RaceTable";
 import { AdRows } from "@/components/AdRows";
 import { SITE_NAME, abs } from "@/lib/site";
@@ -50,8 +50,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = r.date
     ? `${r.name} ${year} is on ${raceWhen(r)} in ${r.place}. See how many weeks you have, the Monday to start a 12-week plan, running coaches and parkruns nearby.`
     : `${r.name} usually runs in ${raceWhen(r).replace("Usually ", "")}. When to start training, running coaches and parkruns nearby.`;
+  const festiveDay = FESTIVE_DAYS.find((d) => d.date === r.date);
   return {
-    title: titleFor(r.name, year, hasHalf(r)),
+    title: festiveDay ? `${r.name} ${year}: ${festiveDay.name} race date, distances and entry` : titleFor(r.name, year, hasHalf(r)),
     description,
     alternates: { canonical: `/races/${r.slug}` },
     robots: past ? { index: false } : undefined,
@@ -124,6 +125,8 @@ export default async function RacePage({ params }: Props) {
   const c = countdown(r);
   const past = !!c && c.days < 0;
   const half = hasHalf(r);
+  // Boxing Day, New Year's Eve and New Year's Day races are short club races days away: a 12-week half marathon plan doesn't fit them.
+  const festiveDay = FESTIVE_DAYS.find((d) => d.date === r.date);
   const town = CITIES.find((t) => t.slug === r.town);
   const year = raceYear(r);
 
@@ -138,7 +141,7 @@ export default async function RacePage({ params }: Props) {
 
   const faqs = [
     r.date && { q: `When is the ${r.name} ${year}?`, a: `The ${r.name} ${year} is on ${longDate(r.date)}, starting in ${r.place}. ${past ? "That race has now been run." : `That is ${c!.days >= 14 ? `${c!.weeks} weeks` : `${c!.days} day${c!.days === 1 ? "" : "s"}`} from today.`}` },
-    c && { q: `When should I start training for the ${r.name}?`, a: `For a 12-week plan, start on ${shortDate(c.planStart, true)}. That makes week 12 your race week, ending with the race on ${raceWhen(r)}.` },
+    c && !festiveDay && { q: `When should I start training for the ${r.name}?`, a: `For a 12-week plan, start on ${shortDate(c.planStart, true)}. That makes week 12 your race week, ending with the race on ${raceWhen(r)}.` },
     { q: `What distances does the ${r.name} have?`, a: `${r.distances.join(", ")}, starting in ${r.place}. Check the official site for start times, entry and any age limits.` },
     half && { q: "Can a beginner run a half marathon in 12 weeks?", a: "Yes, if you can already run for about 30 minutes without stopping (roughly 5 km at an easy pace) and can train four times a week. If you can’t run 5 km yet, spend 4 to 8 weeks building up to it first." },
     { q: `How do I enter the ${r.name}?`, a: `Through the organiser’s official website. Big races often sell out, so check entry opening dates early. ${SITE_NAME} isn’t connected to the event.` },
@@ -192,10 +195,12 @@ export default async function RacePage({ params }: Props) {
                 <dt className="text-sm text-muted">Race day</dt>
                 <dd className="font-semibold">{raceWhen(r)}</dd>
               </div>
-              <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
-                <dt className="text-sm text-muted">12-week plan starts</dt>
-                <dd className="font-semibold">{shortDate(c.planStart, true)}</dd>
-              </div>
+              {!festiveDay && (
+                <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+                  <dt className="text-sm text-muted">12-week plan starts</dt>
+                  <dd className="font-semibold">{shortDate(c.planStart, true)}</dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
                 <dt className="text-sm text-muted">Entry and details</dt>
                 <dd><a href={r.url} rel="noopener" target="_blank" className="font-semibold text-accent underline-offset-2 hover:underline">Official site ↗</a></dd>
@@ -205,7 +210,23 @@ export default async function RacePage({ params }: Props) {
         </div>
       </div>
 
-      {c && !past && (
+      {festiveDay && (
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-7xl px-4 py-12">
+            <p className="eyebrow text-accent">{festiveDay.name} {r.date!.slice(0, 4)}</p>
+            <h2 className="display mt-3 text-3xl">More festive races</h2>
+            <p className="mt-2 max-w-2xl text-muted">
+              Every UK race we’ve checked for Boxing Day, New Year’s Eve and New Year’s Day, with the trainers we list near each one.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <Link href="/boxing-day-races" className="btn">Boxing Day and New Year’s Day races</Link>
+              <Link href="/january-fitness" className="btn-dark">January fitness near you</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {c && !past && !festiveDay && (
         <section className="border-t border-line">
           <div className="mx-auto max-w-7xl px-4 py-12">
             <h2 className="display text-3xl sm:text-4xl">Your 12 weeks to the {r.name}</h2>

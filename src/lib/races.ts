@@ -3,7 +3,7 @@ import { CITIES, type City } from "./taxonomy";
 
 /**
  * Real UK road and trail races, each linked to its organiser's own website. Every date was read from the organiser's
- * site or the race's official entry page (2 December 2026 for the first 27, 8 December 2026 for the rest). A race whose next date isn't published yet has
+ * site or the race's official entry page (2 December 2026 for the first 27, 8 December 2026 for the next batch, 16 December 2026 for the Boxing Day, New Year's Eve and New Year's Day races). A race whose next date isn't published yet has
  * no `date`, only the month it usually runs, and the page says "Usually <month>" rather than guessing a day.
  *
  * To add a race: check the date on the organiser's site, set `town` to the nearest town we cover (it decides
@@ -27,7 +27,36 @@ export type Race = {
 
 export const RACES: Race[] = [
   { slug: "aberdeen-santa-run", name: "Aberdeen Santa Run 5K", distances: ["5K"], place: "Beach promenade, Aberdeen", town: "aberdeen", date: "2026-12-13", month: 12, url: "https://www.entrycentral.com/aberdeensantarun" },
+  { slug: "brighton-boxing-day-races", name: "\"Chris Carter\" Boxing Day Races", distances: ["1 to 4 laps (about 1.2 to 4.5 miles)"], place: "Preston Park, Brighton", town: "brighton", date: "2026-12-26", month: 12, url: "https://brightonandhoveac.com/2026-boxing-day-races/" },
+  { slug: "aylesbury-boxing-day-5k", name: "Vale of Aylesbury Boxing Day Race", distances: ["5K"], place: "Market Square, Aylesbury", town: "aylesbury", date: "2026-12-26", month: 12, url: "https://www.voaac.org.uk/boxing-day-race-2/" },
+  { slug: "boxing-day-boomerang", name: "Boxing Day Boomerang 5K & 10K", distances: ["10K", "5K"], place: "Dundonald Castle, near Kilmarnock", town: "ayr", date: "2026-12-26", month: 12, url: "https://www.sientries.co.uk/event/boxing-day-boomerang-2026" },
+  { slug: "boxing-day-challenge-egham", name: "Boxing Day Challenge", distances: ["6-hour lapped run", "5K or 10K"], place: "Wraysbury, by the Thames near Egham", town: "slough", date: "2026-12-26", month: 12, url: "https://www.circuitrunning.co.uk/e/boxing-day-challenge-13193" },
+  { slug: "chester-round-the-walls", name: "Chester Round the Walls Race", distances: ["About 6K"], place: "Chester Racecourse (the Roodee)", town: "chester", date: "2026-12-26", month: 12, url: "https://wcac.niftyentries.com/Chester-Round-the-Walls-Race-2026" },
+  { slug: "clevedon-boxing-day-race", name: "Clevedon Boxing Day Race", distances: ["4 miles", "Junior 3K"], place: "Clevedon, North Somerset", town: "bristol", date: "2026-12-26", month: 12, url: "https://clevedonac.co.uk/our-races/boxing-day-race/" },
+  { slug: "groggy-doggy", name: "Groggy Doggy", distances: ["5.2 miles", "2.6 miles", "Trail"], place: "Outney Common, Bungay", town: "norwich", date: "2026-12-26", month: 12, url: "https://blackdogs.run/events/groggy-doggy/" },
+  { slug: "runners-v-riders", name: "Runners v Riders", distances: ["3.5 miles", "Trail"], place: "Friday Woods, Colchester", town: "colchester", date: "2026-12-26", month: 12, url: "https://www.entrycentral.com/event/130796" },
+  { slug: "stockport-boxing-day-5k", name: "Stockport Harriers Boxing Day 5K", distances: ["5K"], place: "Woodbank Stadium, Stockport", town: "stockport", date: "2026-12-26", month: 12, url: "https://stk10.co.uk/boxingday5km/" },
+  { slug: "totley-two-turtle-doves", name: "Two Turtle Doves fell race", distances: ["7.8km", "Trail"], place: "Totley, Sheffield", town: "sheffield", date: "2026-12-26", month: 12, url: "https://www.totleyac.org.uk/two-turtle-doves/" },
+  { slug: "whitley-bay-pudding-run", name: "Whitley Bay Boxing Day Pudding Run", distances: ["5K"], place: "The Links, Whitley Bay", town: "north-shields", date: "2026-12-26", month: 12, url: "https://racebest.com/races/gzkr6" },
+  { slug: "worden-park-boxing-day-10k", name: "Worden Park Boxing Day 10K", distances: ["10K"], place: "Worden Park, Leyland", town: "chorley", date: "2026-12-26", month: 12, url: "https://bookitzone.com/alan_taylor_3/RrjFFX" },
   { slug: "brewdog-christmas-run", name: "BrewDog Christmas Run (fun run)", distances: ["21 miles", "15 miles"], place: "Aberdeen to Ellon", town: "aberdeen", date: "2026-12-28", month: 12, url: "https://www.entrycentral.com/brewdog2026" },
+  { slug: "bell-challenge-nye", name: "Bell Challenge, New Year's Eve", distances: ["8-hour lapped run"], place: "Capel Lane, Exmouth", town: "exeter", date: "2026-12-31", month: 12, url: "https://www.evententry.co.uk/running-events-devon-2026-bell-challenge-day-4" },
+  { slug: "hogmanhoway-5k", name: "HogmanHoway 5K", distances: ["5K"], place: "Civic Centre, Newcastle (7.30pm)", town: "newcastle", date: "2026-12-31", month: 12, url: "https://eventsofthenorth.com/event/hogmanhoway-5k/" },
+  { slug: "marham-new-years-eve-10k", name: "Marham Flyers New Year's Eve 10K", distances: ["10K"], place: "Marham, Norfolk", town: "kings-lynn", date: "2026-12-31", month: 12, url: "https://www.totalracetiming.co.uk/race/710" },
+  { slug: "shrewsbury-nye-midnight-run", name: "New Year's Eve Midnight Run, Shrewsbury", distances: ["10K", "5K", "2.5K"], place: "The Quarry, Shrewsbury (11.45pm)", town: "shrewsbury", date: "2026-12-31", month: 12, url: "https://www.letsdothis.com/gb/e/the-uk-new-years-eve-midnight-run-256331" },
+  { slug: "st-albans-new-years-eve-10k", name: "St Albans New Year's Eve 10K", distances: ["10K"], place: "Highfield Park, St Albans", town: "st-albans", date: "2026-12-31", month: 12, url: "https://www.atwevents.co.uk/e/atw-st-albans-new-years-eve-10k-10337" },
+  { slug: "trails-and-ales-nye-fell-race", name: "Trails and Ales New Year's Eve Fell Race", distances: ["7 miles", "Trail"], place: "Rivington, near Bolton", town: "chorley", date: "2026-12-31", month: 12, url: "https://www.trailblazingevents.co.uk/e/trails-and-ales-new-years-eve-fell-race-14815" },
+  { slug: "winter-tolkien-trail", name: "Winter Tolkien Trail Race", distances: ["11.1km", "Trail"], place: "Stonyhurst College, Clitheroe", town: "blackburn", date: "2026-12-31", month: 12, url: "https://www.sientries.co.uk/event/the-winter-tolkien-trail-race-2026" },
+  { slug: "andy-osullivan-nyd-awakener", name: "Andy O'Sullivan's New Year's Day Awakener", distances: ["5K", "Junior 2K"], place: "Whitworth, Rochdale", town: "rochdale", date: "2027-01-01", month: 1, url: "https://bookitzone.com/lee_passco/DcEFFX" },
+  { slug: "bell-challenge-nyd", name: "Bell Challenge, New Year's Day", distances: ["8-hour lapped run"], place: "Capel Lane, Exmouth", town: "exeter", date: "2027-01-01", month: 1, url: "https://www.evententry.co.uk/running-events-devon-2026-bell-challenge-day-5" },
+  { slug: "broadstone-quarter-marathon", name: "Broadstone Quarter Marathon", distances: ["Quarter marathon"], place: "Broadstone, Poole", town: "poole", date: "2027-01-01", month: 1, url: "https://poolerunners.co.uk/broadstone-quarter/" },
+  { slug: "cleethorpes-new-years-day-10k", name: "Cleethorpes New Year's Day 10K", distances: ["10K"], place: "Kings Road, Cleethorpes", town: "hull", date: "2027-01-01", month: 1, url: "https://theentrypoint.co.uk/events/cleethorpes-new-years-day-10k-2027-kindly-sponsored-by-timber-specialists-X8NGMOLx0nO2lYr" },
+  { slug: "clowbridge-5k-nyd", name: "Clowbridge 5K New Year's Day", distances: ["5K", "Trail"], place: "Clowbridge Reservoir, Burnley", town: "burnley", date: "2027-01-01", month: 1, url: "https://www.sientries.co.uk/event/clowbridge-5k-nyd-2027" },
+  { slug: "knacker-cracker", name: "Knacker Cracker", distances: ["10K", "Trail"], place: "Box Hill, Surrey", town: "epsom", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/knacker-cracker-2027" },
+  { slug: "new-ash-green-10k", name: "New Ash Green 10K", distances: ["10K"], place: "New Ash Green, Kent", town: "maidstone", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/new-ash-green-10k-2027" },
+  { slug: "saturn-new-years-day-run", name: "New Year's Day Run, Staines", distances: ["7-hour lapped run", "5K to marathon"], place: "Thames path, Staines-upon-Thames", town: "slough", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/new-years-day-run-2027" },
+  { slug: "serpentine-new-years-day-10k", name: "Serpentine New Year's Day 10K", distances: ["10K", "3K fun run"], place: "Hyde Park, London", town: "london", date: "2027-01-01", month: 1, url: "https://www.serpentine.org.uk/nyd10k/" },
+  { slug: "wymondham-new-years-day-10k", name: "Wymondham New Year's Day 10K", distances: ["10K"], place: "Wymondham, Norfolk", town: "norwich", date: "2027-01-01", month: 1, url: "https://totalracetiming.co.uk/race/713" },
   { slug: "run-aintree", name: "Run Aintree Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Aintree Racecourse, Liverpool", town: "liverpool", date: "2027-01-03", month: 1, url: "https://www.runthrough.co.uk/event/run-aintree-half-marathon-10k-5k-january-2027" },
   { slug: "victoria-park-half", name: "Victoria Park Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Victoria Park, London", town: "london", date: "2027-01-10", month: 1, url: "https://www.runthrough.co.uk/event/victoria-park-half-marathon-10k-5k-january-2027" },
   { slug: "run-heaton-park", name: "Run Heaton Park Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Heaton Park, Manchester", town: "manchester", date: "2027-01-17", month: 1, url: "https://www.runthrough.co.uk/event/run-heaton-park-5k-10k-half-marathon-junior-race-january-2027" },
@@ -270,3 +299,18 @@ export const getRaceHub = (slug: string) => RACE_HUBS.find((h) => h.slug === slu
 export const hubRaces = (h: RaceHub, now = new Date()) => upcomingRaces(now).filter(h.match);
 export const hubLive = (h: RaceHub, now = new Date()) => hubRaces(h, now).length >= MIN_RACES_PER_HUB;
 export const liveRaceHubs = (kind?: RaceHub["kind"], now = new Date()) => RACE_HUBS.filter((h) => (!kind || h.kind === kind) && hubLive(h, now));
+
+/**
+ * The festive race days on /boxing-day-races. Races on these dates come from RACES, so they also show on town pages,
+ * the month hubs and their own countdown pages. Refresh with next year's dates around November.
+ */
+export const FESTIVE_DAYS = [
+  { date: "2026-12-26", name: "Boxing Day", short: "Sat 26 Dec" },
+  { date: "2026-12-31", name: "New Year’s Eve", short: "Thu 31 Dec" },
+  { date: "2027-01-01", name: "New Year’s Day", short: "Fri 1 Jan" },
+] as const;
+const FESTIVE_DATES = new Set<string>(FESTIVE_DAYS.map((d) => d.date));
+/** Every race on a festive day, by date then name. Kept after the day as a record; the page says so. */
+export const festiveRaces = () =>
+  RACES.filter((r) => r.date && FESTIVE_DATES.has(r.date)).sort((a, b) => a.date!.localeCompare(b.date!) || a.name.localeCompare(b.name));
+export const festiveRacesOver = (now = new Date()) => ukToday(now) > FESTIVE_DAYS[FESTIVE_DAYS.length - 1].date;
