@@ -20,6 +20,7 @@ import { CITIES } from "@/lib/taxonomy";
 import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
 import { isAdmin } from "@/lib/admin-auth";
 import { PaidLayout } from "@/components/paid/PaidLayout";
+import { softBreaks } from "@/lib/soft-breaks";
 
 /**
  * Heading size for a trainer's name, stepped down by its longest word, so one long word
@@ -29,7 +30,7 @@ import { PaidLayout } from "@/components/paid/PaidLayout";
  */
 function nameSize(name: string) {
   // m and w are about half as wide again as other letters, so they count for more.
-  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length + (w.match(/[mwMW]/g)?.length ?? 0) / 2));
+  const longest = Math.max(...name.split(/[\s\-/]+/).map((w) => w.length + (w.match(/[mwMW]/g)?.length ?? 0) / 2));
   if (longest >= 16) return "text-2xl min-[400px]:text-3xl sm:text-4xl md:text-2xl lg:text-4xl";
   if (longest >= 13) return "text-3xl min-[400px]:text-4xl sm:text-5xl md:text-3xl lg:text-4xl xl:text-5xl";
   if (longest >= 10) return "text-4xl min-[400px]:text-5xl md:text-4xl lg:text-5xl xl:text-6xl";
@@ -134,7 +135,7 @@ export default async function TrainerPage({ params }: Props) {
     town && (stats?.[town.slug]?.topics[slug] ?? 0) >= MIN_TRAINERS ? `/locations/${town.slug}/${slug}` : `/specialisms/${slug}`;
   // Sole traders read "Contact Nate"; studios and gyms keep their full name ("Contact Gym 72").
   const isPerson = !!t.business_name && t.business_name !== t.name && !/^the\s/i.test(t.name);
-  const first = isPerson ? t.name.split(" ")[0] : t.name;
+  const first = softBreaks(isPerson ? t.name.split(" ")[0] : t.name);
   // Real listings nobody has claimed yet: enquiries would have no one to read them, so send people to the trainer directly.
   const direct = !t.claimed && !t.is_paid;
   const wa = paid?.whatsapp ? (await import("@/lib/paid")).whatsappNumber(paid.whatsapp) : null;
@@ -193,7 +194,7 @@ export default async function TrainerPage({ params }: Props) {
         />
         <JsonLd data={businessData(t)} />
         <div className="sticky bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
-          {first !== t.name && <span className="min-w-0 truncate text-sm font-semibold">{t.name}</span>}
+          {first !== softBreaks(t.name) && <span className="min-w-0 truncate text-sm font-semibold">{t.name}</span>}
           <a href="#contact" data-track="contact_button" className="btn ml-auto">Contact {first}</a>
         </div>
       </>
@@ -227,7 +228,7 @@ export default async function TrainerPage({ params }: Props) {
               ]}
             />
             <div>
-              <h1 className={`display [overflow-wrap:anywhere] ${nameSize(t.name)}`}>{t.name}</h1>
+              <h1 className={`display [overflow-wrap:anywhere] ${nameSize(t.name)}`}>{softBreaks(t.name)}</h1>
               <p className="mt-3 text-lg text-muted">{where || "UK"}{t.online && " · Online coaching UK-wide"}</p>
             </div>
             {t.review_count > 0 && t.rating_avg != null && (
@@ -433,7 +434,7 @@ export default async function TrainerPage({ params }: Props) {
       {/* Mobile sticky contact bar */}
       <div className="sticky bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
         {/* A business's button already carries its full name, so only show the name beside a person's first name. */}
-        {first !== t.name && <span className="min-w-0 truncate text-sm font-semibold">{t.name}</span>}
+        {first !== softBreaks(t.name) && <span className="min-w-0 truncate text-sm font-semibold">{t.name}</span>}
         <a href="#contact" data-track="contact_button" className="btn ml-auto">Contact {first}</a>
       </div>
     </>
