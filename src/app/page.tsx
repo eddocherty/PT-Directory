@@ -11,7 +11,9 @@ import { featuredTrainers } from "@/lib/trainers";
 import { Arrow } from "@/components/Arrow";
 import { JsonLd } from "@/components/JsonLd";
 import { UkTownMap } from "@/components/UkTownMap";
-import { SITE_NAME, TAGLINE, abs } from "@/lib/site";
+import { SITE_NAME, TAGLINE, TAGLINE_LINES, abs } from "@/lib/site";
+import { BRAND } from "@/brand";
+import { LEGAL } from "@/lib/legal";
 import { allTownStats, ukCounts } from "@/lib/stats";
 import { topicBySlug } from "@/lib/topics";
 import type { Metadata } from "next";
@@ -59,7 +61,7 @@ export default async function Home() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": abs("/#org"), name: SITE_NAME, url: abs("/"), logo: abs("/apple-icon.png"), slogan: TAGLINE, description: "A UK directory of independent personal trainers, Pilates instructors and small studios.", areaServed: { "@type": "Country", name: "United Kingdom" } },
+            { "@type": "Organization", "@id": abs("/#org"), name: SITE_NAME, url: abs("/"), logo: abs("/brand/localpt-icon-1000.png"), slogan: TAGLINE, founder: { "@type": "Person", name: LEGAL.entity ?? undefined }, sameAs: BRAND.profiles, description: "A UK directory of independent personal trainers, Pilates instructors and small studios.", areaServed: { "@type": "Country", name: "United Kingdom" } },
             {
               "@type": "WebSite",
               "@id": abs("/#site"),
@@ -78,7 +80,7 @@ export default async function Home() {
         <div className="pointer-events-none relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-20 [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_form]:pointer-events-auto">
           <h1 className="display text-5xl sm:text-7xl lg:text-8xl">
             <span className="eyebrow mb-4 block font-sans text-muted">The UK personal trainer directory</span>
-            Your local PT,<br /><span className="text-accent">found in seconds.</span>
+            {TAGLINE_LINES[0]}<br /><span className="text-accent">{TAGLINE_LINES[1]}</span>
           </h1>
           <form action="/trainers" className="mt-10 flex max-w-3xl flex-col gap-4 text-ink sm:flex-row sm:items-end sm:gap-6">
             <label className="flex-1">

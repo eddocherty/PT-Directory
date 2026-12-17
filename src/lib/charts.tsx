@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { BRAND } from "@/brand";
+import { loadFonts } from "./og-fonts";
 import { countyCounts, MAP_VIEWS, FITNESS_MAP_PATH, type CountyCount, type MapView } from "./county-stats";
 import { CENSUS_AREAS, FITNESS_DATA_PATH, EW_PER10K, plainName } from "./fitness-census";
 import { ukCounts } from "./stats";
@@ -75,17 +74,6 @@ export async function chartData(): Promise<ChartData> {
   return { counties, topics, total: uk.total, updated };
 }
 
-let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700; style: "normal" }[]> | null = null;
-const loadFonts = () =>
-  (fonts ??= Promise.all(
-    (["Regular", "Bold"] as const).map(async (w) => ({
-      name: "Red Hat Display",
-      data: await readFile(join(process.cwd(), "private", "fonts", `RedHatDisplay-${w}.ttf`)),
-      weight: (w === "Bold" ? 700 : 400) as 400 | 700,
-      style: "normal" as const,
-    })),
-  ));
-
 function Frame({ eyebrow, title, sub, foot, children }: { eyebrow: string; title: string; sub: string; foot: string; children: React.ReactNode }) {
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#ffffff", color: INK, fontFamily: "Red Hat Display", padding: "56px 64px 44px" }}>
@@ -97,7 +85,7 @@ function Frame({ eyebrow, title, sub, foot, children }: { eyebrow: string; title
         <div style={{ display: "flex", maxWidth: 820 }}>{foot}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 30, fontWeight: 700, color: INK, letterSpacing: -1 }}>
           {BRAND.wordmark[0]}
-          <div style={{ display: "flex", background: ACCENT, color: "#fff", borderRadius: 6, padding: "0 8px", fontSize: 26 }}>{BRAND.wordmark[1]}</div>
+          <div style={{ display: "flex", background: ACCENT, color: "#fff", padding: "0 8px", fontSize: 26 }}>{BRAND.wordmark[1]}</div>
         </div>
       </div>
     </div>

@@ -76,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
     page("/shop", 0.6),
     page("/register", 0.5),
+    page("/about", 0.4),
     ...PRODUCTS.map((p) => page(`/shop/${p.slug}`, 0.5, null, [`/shop/${p.slug}-cover.jpg`])),
     page("/privacy", 0.1),
     page("/shop/terms", 0.1),
