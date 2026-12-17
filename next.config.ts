@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/download": ["./private/plans/*.pdf.enc", "./private/fonts/*.ttf"],
     "/charts/[image]": ["./private/fonts/*.ttf"],
+    "/badge.svg": ["./private/fonts/*.ttf"],
+    "/opengraph-image": ["./private/fonts/*.ttf"],
   },
   async redirects() {
     // The old Guides section became Articles (27 Nov 2026). Permanent redirects keep old links and Google rankings.

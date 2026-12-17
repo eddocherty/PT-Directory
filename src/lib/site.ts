@@ -2,6 +2,8 @@ import { BRAND } from "@/brand";
 
 export const SITE_NAME = BRAND.name;
 export const TAGLINE = BRAND.tagline;
+/** The signature line split at its first comma, for two-line headlines: ["Your local PT,", "found in seconds."]. */
+export const TAGLINE_LINES = ((i) => (i > 0 ? [TAGLINE.slice(0, i + 1), TAGLINE.slice(i + 2)] : [TAGLINE, ""]))(TAGLINE.indexOf(",")) as [string, string];
 
 /** The site's real home. Every canonical link, the sitemap and structured data point here once the domain is attached. */
 export const CANONICAL_HOST = BRAND.domain;

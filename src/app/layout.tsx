@@ -102,7 +102,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/data/fitness-workers" className="text-paper/70 hover:text-paper">Fitness data for press</Link>
             </div>
             <div className="flex flex-col gap-2 text-sm">
-              <p className="eyebrow text-paper/50">Your data</p>
+              <p className="eyebrow text-paper/50">Us and your data</p>
+              <Link href="/about" className="text-paper/70 hover:text-paper">About {SITE_NAME}</Link>
               <Link href="/remove" className="text-paper/70 hover:text-paper">Remove or correct a listing</Link>
               <Link href="/privacy" className="text-paper/70 hover:text-paper">Privacy</Link>
               <Link href="/shop/terms" className="text-paper/70 hover:text-paper">Shop terms</Link>

@@ -381,16 +381,24 @@ export default async function TrainerPage({ params }: Props) {
           </p>}
           <details id="badge" className="mt-3 scroll-mt-24 px-2 text-xs text-muted">
             <summary className="cursor-pointer underline hover:text-ink">Add a “Find me on {SITE_NAME}” badge to your website</summary>
-            <p className="mt-3">Paste this code into your site. It shows the badge below and links people straight to this page.</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/badge.svg" alt={`Find me on ${SITE_NAME}`} height={44} className="mt-3" />
-            <textarea
-              readOnly
-              rows={4}
-              aria-label="Badge code to copy"
-              className="mt-3 w-full border border-line bg-paper p-2 font-mono text-[11px] text-ink"
-              defaultValue={`<a href="${abs(`/trainers/${t.slug}`)}"><img src="${abs("/badge.svg")}" alt="Find me on ${SITE_NAME}" height="44"></a>`}
-            />
+            <p className="mt-3">Paste one of these into your site. The badge links people straight to this page.</p>
+            {(["light", "dark"] as const).map((theme) => {
+              const src = abs(theme === "dark" ? "/badge.svg?theme=dark" : "/badge.svg");
+              return (
+                <div key={theme} className="mt-3">
+                  <p className="eyebrow text-muted">{theme === "dark" ? "For dark websites" : "For light websites"}</p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={theme === "dark" ? "/badge.svg?theme=dark" : "/badge.svg"} alt={`Find me on ${SITE_NAME}`} height={44} className="mt-2" />
+                  <textarea
+                    readOnly
+                    rows={3}
+                    aria-label={`${theme === "dark" ? "Dark" : "Light"} badge code to copy`}
+                    className="mt-2 w-full border border-line bg-paper p-2 font-mono text-[11px] text-ink"
+                    defaultValue={`<a href="${abs(`/trainers/${t.slug}`)}"><img src="${src}" alt="Find me on ${SITE_NAME}" height="44"></a>`}
+                  />
+                </div>
+              );
+            })}
           </details>
           {/* Outreach emails link to /trainers/<slug>#badge: open the badge code straight away. */}
           <script dangerouslySetInnerHTML={{ __html: "if(location.hash==='#badge'){var b=document.getElementById('badge');if(b){b.open=true;var go=function(){setTimeout(function(){b.scrollIntoView({block:'center'})},150)};document.readyState==='complete'?go():addEventListener('load',go)}}" }} />
