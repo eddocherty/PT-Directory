@@ -16,7 +16,7 @@ export async function GET() {
   const body = [
     `# ${SITE_NAME}`,
     "",
-    `> ${SITE_NAME} is a free UK directory of independent personal trainers, Pilates instructors and small studios. It lists ${uk.total.toLocaleString("en-GB")} trainers across ${towns.length} towns and cities, plus ${uk.online.toLocaleString("en-GB")} who coach online. Visitors browse without signing up and contact trainers directly. Listings come from trainers' own public websites; prices are not shown because they change.`,
+    `> ${SITE_NAME} is a free UK directory of independent personal trainers, Pilates instructors and small studios. It lists ${uk.total.toLocaleString("en-GB")} trainers across ${towns.length} towns and cities, plus ${uk.online.toLocaleString("en-GB")} who coach online. Visitors browse without signing up and contact trainers directly. Listing details are checked against trainers' own public websites; prices are not shown because they change.`,
     "",
     "## Find a trainer",
     line("All UK locations", "/locations", "pick a county, then a town"),
@@ -25,7 +25,7 @@ export async function GET() {
     line("Trainer match quiz", "/match", "five questions, then a shortlist"),
     "",
     "## Towns and cities",
-    ...towns.map((c) => line(`Personal trainers in ${c.name}`, `/locations/${c.slug}`, `${stats[c.slug].total} listed within 10 miles`)),
+    ...towns.map((c) => line(`Personal trainers in ${c.name}`, `/locations/${c.slug}`, `${stats[c.slug].total} trainers listed`)),
     "",
     "## Specialisms (UK-wide)",
     ...topics.map((t) => line(t.people, `/specialisms/${t.slug}`, `${uk.topics[t.slug]} trainers`)),
