@@ -14,17 +14,20 @@ import { FITNESS_DATA_PATH } from "@/lib/fitness-census";
 
 export const revalidate = 21600;
 
-/** Every page worth indexing. Towns with no trainers and specialism pages under three trainers are left out. */
+/** See the note on sitemap(): off until the town pages are indexed. */
+const INCLUDE_TRAINERS = false;
+
+/**
+ * Every page worth indexing. Towns with no trainers and specialism pages under three trainers are left out.
+ *
+ * Trainer profiles are left out too, on purpose (Dec 2026). Google crawls a young site slowly, and with 6,600 profiles
+ * in here it spent its visits on them while the town pages that people actually search for waited. The profiles stay
+ * live, indexable and linked from every town page, so Google still finds them by following links. Put them back
+ * (the `trainers` lines below) once most town and specialism pages are indexed.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [stats, areaStats, uk, trainers] = await Promise.all([
-    allTownStats(),
-    allAreaStats(),
-    ukCounts(),
-    publishedTrainerSlugs().catch((e) => {
-      console.error("sitemap trainers", e);
-      return [];
-    }),
-  ]);
+  const [stats, areaStats, uk] = await Promise.all([allTownStats(), allAreaStats(), ukCounts()]);
+  const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = INCLUDE_TRAINERS ? await publishedTrainerSlugs().catch(() => []) : [];
   const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: abs(path),
     priority,
@@ -56,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/match", 0.6),
     page("/tools", 0.5),
     page(FITNESS_DATA_PATH, 0.6, null, charts(FITNESS_DATA_PATH)),
+    page("/data/pilates-hotspots", 0.6),
     page("/fitness-map", 0.7, null, charts("/fitness-map")),
     page("/tools/sessions-per-week", 0.5),
     page("/tools/half-marathon-countdown", 0.5),

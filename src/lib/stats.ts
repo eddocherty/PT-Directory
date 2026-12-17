@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { CITIES, type City } from "./taxonomy";
-import { TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
+import { FEMALE, TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
 import { searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
 import { milesBetween } from "./geocode";
 import { AREAS, AREA_RADIUS, type Area } from "./areas";
@@ -39,7 +39,7 @@ type Near = { id: string; distance: number; tags: string[]; online: boolean; hom
 const toNear = (t: TrainerSummary, fallback: number): Near => ({
   id: t.id,
   distance: t.distance_miles ?? fallback,
-  tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])],
+  tags: tagsOf(t),
   online: t.online,
   home: t.home_visits,
   district: t.postcode_district?.trim().toUpperCase() || null,
@@ -62,6 +62,11 @@ async function trainerHomes(): Promise<Record<string, { town: string; d: number 
 
 /** Pseudo-specialism for trainers who come to you, so home-visit pages share the specialism page logic. */
 export const HOME_VISITS = "home-visits";
+
+/** Everything a trainer counts towards on town pages: their specialisms, home visits, and the female trainer pages. */
+function tagsOf(t: TrainerSummary): string[] {
+  return [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : []), ...(t.gender === "female" ? [FEMALE] : [])];
+}
 
 const empty = (slug: string): TownStats => ({ slug, total: 0, near: 0, extras: [], own: 0, ownTopics: {}, online: 0, homeVisits: 0, topics: {}, districts: {}, sports: {}, places: {} });
 
@@ -147,7 +152,7 @@ export const allTownStats = unstable_cache(
     return out;
   },
   // The town count and radius are in the key so a deploy that changes either gets fresh stats straight away.
-  ["all-town-stats-v5", String(CITIES.length), String(TOWN_RADIUS)],
+  ["all-town-stats-v6", String(CITIES.length), String(TOWN_RADIUS)],
   { revalidate: DAY / 4 },
 );
 
@@ -161,6 +166,9 @@ export function liveTopics(s: TownStats): { topic: Topic; count: number }[] {
     .filter((x) => x.count >= MIN_TRAINERS)
     .sort((a, b) => b.count - a.count || a.topic.name.localeCompare(b.topic.name));
 }
+
+/** The same, without the female trainer pages, for copy that talks about specialisms ("most common specialisms are..."). */
+export const liveSpecialisms = (s: TownStats) => liveTopics(s).filter((x) => x.topic.kind !== "gender");
 
 /** A town page goes in the sitemap and is indexed only with enough trainers of its own. */
 export const townIndexable = (s: TownStats | undefined) => (s?.own ?? 0) >= MIN_TRAINERS;
@@ -207,7 +215,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** One or two plain sentences about a town, built only from what is listed. */
 export function describeTown(name: string, s: TownStats): string {
   if (!s.total) return `We don’t list any independent trainers within ${TOWN_RADIUS} miles of ${name} yet. Online coaches can work with you from anywhere in the UK.`;
-  const top = liveTopics(s).slice(0, 3).map((x) => `${topicLower(x.topic.name)} (${x.count})`);
+  const top = liveSpecialisms(s).slice(0, 3).map((x) => `${topicLower(x.topic.name)} (${x.count})`);
   const parts = s.near
     ? [`${plural(s.near, "independent personal trainer (PT) is", "independent personal trainers (PTs) are")} listed within ${TOWN_RADIUS} miles of ${name}${s.own && s.own < s.near ? `, ${s.own} of them closer to ${name} than to any other town we cover` : ""}.`]
     : [];
@@ -224,11 +232,11 @@ export const ukCounts = unstable_cache(
     const [total, online, ...each] = await Promise.all([
       count({}),
       count({ online: true }),
-      ...TOPICS.map((t) => count(t.kind === "style" ? { styles: [t.slug] } : t.kind === "goal" ? { goals: [t.slug] } : { homeVisits: true })),
+      ...TOPICS.map((t) => count(t.kind === "style" ? { styles: [t.slug] } : t.kind === "goal" ? { goals: [t.slug] } : t.kind === "gender" ? { gender: "female" } : { homeVisits: true })),
     ]);
     return { total, online, topics: Object.fromEntries(TOPICS.map((t, i) => [t.slug, each[i]])) };
   },
-  ["uk-counts-v3"],
+  ["uk-counts-v4"],
   { revalidate: DAY / 4 },
 );
 
@@ -242,7 +250,7 @@ export const allAreaStats = unstable_cache(
     for (let i = 0; i < AREAS.length; i += 8) {
       near.push(...(await Promise.all(AREAS.slice(i, i + 8).map((a) =>
         searchTrainers({ lat: a.lat, lng: a.lng, radius: AREA_RADIUS }, 2000)
-          .then((r) => r.trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: [...t.styles, ...t.goals, ...(t.home_visits ? [HOME_VISITS] : [])], online: t.online, home: t.home_visits, district: null, sports: [] })))
+          .then((r) => r.trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: tagsOf(t), online: t.online, home: t.home_visits, district: null, sports: [] })))
           .catch((e) => {
             console.error("area stats", a.slug, e);
             return [] as Near[];
@@ -265,7 +273,7 @@ export const allAreaStats = unstable_cache(
     });
     return out;
   },
-  ["all-area-stats-v2"],
+  ["all-area-stats-v3"],
   { revalidate: DAY / 4 },
 );
 

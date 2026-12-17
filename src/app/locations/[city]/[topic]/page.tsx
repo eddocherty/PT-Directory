@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return {};
   return {
     title: `${d.topic.people} in ${d.city.name}: compare ${d.count} near you`,
-    description: `${d.count} independent trainers in and around ${d.city.name} ${d.topic.kind === "home" ? "will come to your home to train you" : `list ${topicLower(d.topic.name)} as a specialism`}. Free to browse, no sign-up, contact them direct.`,
+    description: `${d.count} independent trainers in and around ${d.city.name} ${d.topic.kind === "home" ? "will come to your home to train you" : d.topic.kind === "gender" ? "are women or run women-only sessions" : `list ${topicLower(d.topic.name)} as a specialism`}. Free to browse, no sign-up, contact them direct.`,
     alternates: { canonical: `/locations/${d.city.slug}/${d.topic.slug}` },
     // Shown to visitors, but only indexed when enough of these trainers are based in this town rather than a neighbour.
     robots: townTopicIndexable(d.stats[d.city.slug], d.topic.slug) ? undefined : { index: false, follow: true },
@@ -89,7 +89,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
   const forced: RawParams = { ...sp, [key]: value };
   const f = { ...parseFilters(forced), radius: sp.radius ? parseFilters(forced).radius : TOWN_RADIUS };
   const extras = (stats[city.slug]?.extras ?? []).filter((t) =>
-    topic.kind === "home" ? t.home_visits : topic.kind === "style" ? t.styles.includes(topic.slug) : t.goals.includes(topic.slug),
+    topic.kind === "home" ? t.home_visits : topic.kind === "gender" ? t.gender === "female" : topic.kind === "style" ? t.styles.includes(topic.slug) : t.goals.includes(topic.slug),
   );
   const { trainers, total } = await cachedSearch({ ...f, lat: city.lat, lng: city.lng });
   const others = liveTopics(stats[city.slug]).filter((x) => x.topic.slug !== topic.slug);
@@ -105,7 +105,8 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
           { name: topic.name, href: `/locations/${city.slug}/${topic.slug}` },
         ]}
         title={`${topic.people} in ${city.name}`}
-        subtitle={`${count} independent trainers ${extras.length ? "around" : `within ${TOWN_RADIUS} miles of`} ${city.name} ${topic.kind === "home" ? "will come to your home, or train you in a local park" : `list ${topicLower(topic.name)} as a specialism`}${online ? `, and ${online} of those on this page also coach online` : ""}.`}
+        updated={new Date()}
+        subtitle={`${count} independent trainers ${extras.length ? "around" : `within ${TOWN_RADIUS} miles of`} ${city.name} ${topic.kind === "home" ? "will come to your home, or train you in a local park" : topic.kind === "gender" ? "are women or run women-only sessions, going by their own websites" : `list ${topicLower(topic.name)} as a specialism`}${online ? `, and ${online} of those on this page also coach online` : ""}.`}
         intro={!Object.keys(sp).length && <TownTopicIntro city={city} topic={topic} s={stats[city.slug]} count={count} />}
         aboutTitle={`About ${topicLower(topic.name)} in ${city.name}`}
         filters={f}
@@ -182,6 +183,7 @@ async function AreaPage({ city, area, s, stats, sp }: NonNullable<Awaited<Return
           { name: area.name, href: `/locations/${city.slug}/${area.slug}` },
         ]}
         title={`Personal trainers in ${area.name}`}
+        updated={new Date()}
         subtitle={describeArea(area, city, s)}
         filters={f}
         action={`/locations/${city.slug}/${area.slug}`}

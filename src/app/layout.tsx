@@ -20,7 +20,10 @@ export const metadata: Metadata = {
   description:
     "Find independent personal trainers, Pilates instructors and small studios near you, or online, across the UK. Compare specialisms, then contact them directly.",
   applicationName: SITE_NAME,
-  robots: INDEXABLE ? undefined : { index: false, follow: false },
+  // Lets Google show big photo previews (Discover, image results) and full-length snippets.
+  robots: INDEXABLE
+    ? { googleBot: { "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }
+    : { index: false, follow: false },
   openGraph: {
     siteName: SITE_NAME,
     title: `${SITE_NAME}: ${TAGLINE}`,

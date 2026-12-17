@@ -5,6 +5,8 @@
  * House rules for every piece: no free workout plans (the structured plans are sold in the shop, so point
  * there instead), no prices, no invented quotes, experts or statistics, NHS or UK guidance where health is
  * involved, and at least two links to other pages on the site.
+ * One agreed exception on prices (ed, Dec 2026): the cost piece quotes national ranges from named, dated published
+ * guides. It never shows what any listed trainer charges.
  *
  * To add a piece: copy one below, give it a new slug, set `status: "draft"` while it is being reviewed (drafts
  * only appear on preview links, never on the live site), then remove `status` to publish it.
@@ -57,6 +59,191 @@ export type Article = {
 };
 
 const ALL_ARTICLES: Article[] = [
+  {
+    slug: "how-much-does-a-personal-trainer-cost",
+    title: "How much does a personal trainer cost in the UK? What the published figures say",
+    summary: "Published UK guides put one-to-one sessions anywhere from about £20 to £90, with London higher still. What drives the price, how to pay less without getting less, and what to ask before you book.",
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    section: "choosing",
+    headline: "What does a personal trainer actually cost? The honest answer",
+    photo: { alt: "A coach in a Sweat Daily T-shirt talks a client through a set in a bright gym", credit: "Graham Mansfield", source: "https://unsplash.com/photos/a-man-and-a-woman-working-out-in-a-gym-9faBzIlnV14" },
+    quick: [
+      "Published UK guides put a one-to-one session at roughly £20 to £90, with London at the top end and beyond.",
+      "Location, experience, session length and where you train move the price more than anything else.",
+      "Blocks of sessions, small groups, shorter sessions and online coaching can all bring the cost down.",
+    ],
+    callout: { at: 0, big: "£20–£90", text: "the range one 2025 UK cost guide gives for a single one-to-one session" },
+    sections: [
+      {
+        heading: "The short answer",
+        body: [
+          "There is no single price for a personal trainer in the UK, because almost all of them are self-employed and set their own rates. What you can do is look at the ranges that published guides give, and then work out where a trainer near you is likely to sit.",
+          "Airtasker's 2025 cost guide puts a one-to-one session at between £20 and £90, and gives £40 to £90 for London against £20 to £40 outside it. Insure4Sport, an insurer for fitness professionals, said in May 2025 that the commonly quoted UK average is £30 to £50 an hour, while some London trainers charge up to £200 for a session.",
+          "Those are other people's figures, not ours. We don't show prices on LocalPT listings, because trainers change them and we would rather show nothing than show something out of date. Every trainer we list will tell you their rates if you ask.",
+        ],
+      },
+      {
+        heading: "What pushes the price up or down",
+        body: [
+          "Where you live is the biggest factor. City-centre rents, and the cost of living for the trainer, feed straight into what they charge, which is why London sits apart in every guide.",
+          "Experience and specialism come next. A trainer with years of pre and postnatal work, injury rehab or competition prep behind them will usually charge more than someone newly qualified, and for many people that is worth paying for.",
+          "Then there is where and how long you train. A trainer who drives to your house is paying for fuel and losing travel time, so home visits often cost more. A private studio costs more to run than a park. A 30-minute session is normally cheaper than a full hour, though rarely half the price.",
+        ],
+      },
+      {
+        heading: "Ways to pay less without getting less",
+        body: [
+          "Ask about blocks. Many trainers knock a little off when you book ten or more sessions up front. Check what happens if you can't use them all, and how much notice you need to give to move one.",
+          "Train in a small group. Two to six people sharing a trainer splits the cost, and bootcamps and small group sessions are often a fraction of the price of one-to-one. You get less individual attention, but for a lot of people that is a fair trade.",
+          "Mix it up. Some people book a session every two or three weeks to learn the moves and get a new plan, then train on their own in between. Online coaching, where a trainer writes your programme and checks in remotely, is another way to keep the expertise and cut the cost.",
+        ],
+      },
+      {
+        heading: "What you should get for your money",
+        body: [
+          "Whatever the price, a good trainer should be qualified to at least Level 3, insured, and ask about your health, injuries and goals before your first session. They should explain what they are asking you to do and why, and track how you are getting on.",
+          "Cheap is not a bargain if the sessions are generic, and expensive is not a guarantee either. Ask what is included: is there a plan to follow between sessions, any help with food, messages between visits? Two trainers charging the same can offer very different things.",
+        ],
+      },
+      {
+        heading: "Questions to ask before you book",
+        body: [
+          "How much is one session, and is it cheaper in a block or a small group? How long is a session? What is the cancellation policy? Is there a minimum commitment? Do you charge extra to come to me?",
+          "It is normal to ask all of this in your first message. Most trainers would much rather talk about money up front than have a new client drift away after the first invoice.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/locations", label: "Personal trainers by town" },
+      { href: "/specialisms/bootcamp", label: "Outdoor bootcamps and small groups" },
+      { href: "/online", label: "Online personal trainers" },
+      { href: "/articles/is-a-personal-trainer-worth-it", label: "Is a personal trainer worth it?" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a trainer is qualified" },
+    ],
+  },
+  {
+    slug: "how-to-become-a-personal-trainer",
+    title: "How to become a personal trainer in the UK: qualifications, routes and first clients",
+    summary: "The Level 2 and Level 3 qualifications you need, the college, apprenticeship and course routes in, the insurance and paperwork that come with going self-employed, and how new trainers find their first clients.",
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    section: "choosing",
+    headline: "So you want to be a personal trainer? The real route in",
+    photo: { alt: "A young trainer in a grey T-shirt stands with arms folded in a gym, racks behind him", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/man-with-arms-crossed-in-a-gym-V-gUIqzSXig" },
+    quick: [
+      "You need a Level 2 gym instructor qualification, then a Level 3 in personal training.",
+      "College, an apprenticeship or a private course provider all get you there.",
+      "Most PTs are self-employed, so insurance, first aid and HMRC come with the job.",
+    ],
+    sections: [
+      {
+        heading: "The qualifications you need",
+        body: [
+          "There is no legal licence to be a personal trainer in the UK, but in practice gyms, insurers and clients all expect the same two steps. First a Level 2 qualification in gym or fitness instructing, then a Level 3 qualification in personal training.",
+          "Many providers sell the two together as a single Level 3 diploma. CIMSPA, the professional body for sport and physical activity, recognises courses from its approved training partners, so check that any course you are looking at is on its list before you pay.",
+          "You will also want a first aid certificate that includes CPR. The National Careers Service lists it as usual for the job, and most gyms and insurers will ask to see one.",
+        ],
+      },
+      {
+        heading: "Three ways in",
+        body: [
+          "College. Many further education colleges run personal training diplomas, often over an academic year, sometimes alongside other sport and fitness qualifications.",
+          "Apprenticeship. There is a Level 3 personal trainer apprenticeship, approved by CIMSPA, where you work in a gym or leisure centre and study at the same time. You earn while you learn, and the employer covers the training.",
+          "Private course providers. Companies across the UK run Level 2 and Level 3 courses online, in person or a mix of both, at a range of speeds and prices. Compare what is included: practical assessment days, tutor support, how many resits you get, and whether there is any help finding work afterwards.",
+        ],
+      },
+      {
+        heading: "Going self-employed",
+        body: [
+          "Most personal trainers in the UK work for themselves, either renting space in a gym, running their own studio, training people outdoors or online, or visiting clients at home.",
+          "That brings some paperwork. You will need to register with HMRC for Self Assessment and keep records of what you earn and spend. You will need insurance, usually public liability and professional indemnity, and many gyms will ask to see it before you start. If you plan to train children or vulnerable adults, expect an enhanced background check.",
+          "Joining the CIMSPA directory is voluntary, but it lets clients check your qualifications in a few seconds, which helps when they are deciding who to trust.",
+        ],
+      },
+      {
+        heading: "What the job is really like",
+        body: [
+          "The National Careers Service describes typical hours as 32 to 34 a week and variable, often evenings, weekends and bank holidays, because that is when clients are free. Early mornings before work and lunchtimes are busy too.",
+          "The training itself is only part of it. You will spend time writing programmes, answering messages, chasing payments and finding new clients. Teaching, communication and patience matter as much as how much you know about squats.",
+        ],
+      },
+      {
+        heading: "Finding your first clients",
+        body: [
+          "Most new trainers start with people they know, then grow by word of mouth. A clear specialism helps people remember you: postnatal, older adults, running, strength for beginners, whatever you are genuinely good at and enjoy.",
+          "Make it easy for people to find you. A simple website that says where you train, what you specialise in and how to get in touch goes a long way, and so does being listed in directories people use to search for a trainer near them.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/register", label: "Are you a trainer? Get listed on LocalPT" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "Level 3, CIMSPA and insurance explained" },
+      { href: "/articles/what-happens-in-a-personal-training-session", label: "What happens in a PT session" },
+      { href: "/locations", label: "See trainers in your town" },
+    ],
+  },
+  {
+    slug: "your-first-pilates-class",
+    title: "Your first Pilates class: what to wear, what happens and how to survive it",
+    summary: "Nervous about your first Pilates class? What to wear, when to arrive, what the teacher will ask, the moves and words you'll hear, and why it feels slow but hard.",
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    section: "pilates-yoga",
+    headline: "Your first Pilates class: what nobody tells you before you go",
+    photo: { alt: "Three women lie on mats in a bright studio, each lifting one leg straight up from a bridge", credit: "Jan Suchánek", source: "https://unsplash.com/photos/three-women-doing-bridge-pose-yoga-Mlnt5avLxaY" },
+    quick: [
+      "Wear fitted, comfortable clothes and arrive ten minutes early to talk to the teacher.",
+      "Tell the instructor about any injury, back pain or pregnancy before the class starts.",
+      "It looks gentle and feels hard. Slow, small movements are the whole point.",
+    ],
+    sections: [
+      {
+        heading: "Before you go",
+        body: [
+          "Pick a class labelled beginners, foundations or all levels. If you are choosing between mat and reformer, a mat class is the gentler start and needs nothing but you. Reformer classes use a sliding machine with springs and are brilliant, but there is more to learn on your first visit.",
+          "Wear something fitted that you can move in: leggings or joggers that don't flap, and a top that won't ride up when you lie down or roll back. Pilates is usually done barefoot on a mat. Many reformer studios ask for grip socks, so check the booking page.",
+          "Most studios provide mats. Bring water and arrive about ten minutes early, so you can fill in any form, find a spot and say hello.",
+        ],
+      },
+      {
+        heading: "The quick chat with the teacher",
+        body: [
+          "A good instructor will ask if you are new and whether you have any injuries or health conditions. This is the moment to mention a bad back, a recent operation, pregnancy or a baby in the last few months. It is not a fuss. It lets them give you alternatives before you need them.",
+          "If you have a health condition, are pregnant or have recently given birth, it is worth checking with your GP or midwife before you start, and looking for an instructor with experience in that area.",
+        ],
+      },
+      {
+        heading: "What actually happens",
+        body: [
+          "Most classes start lying on your back, finding what teachers call a neutral spine: the natural curves of your back, not pressed flat into the mat and not arched up. You will hear a lot about breathing, usually in through the nose and out through the mouth, and about drawing in the deep muscles around your middle.",
+          "Then come the exercises. Expect bridges, where you lift your hips off the mat, leg slides and circles, gentle twists, work on your side and on all fours, and very possibly something called the hundred, where you pump your arms while holding your head and legs up. Everything is slow and controlled, with a few repetitions done well rather than lots done fast.",
+          "Classes usually finish with some stretching. Expect to be warm, a little wobbly in the middle, and surprised that something so quiet was that hard.",
+        ],
+      },
+      {
+        heading: "Common first-class worries",
+        body: [
+          "I'm not flexible. You don't need to be. Pilates will help with that, and every move has an easier version.",
+          "Everyone else knows what they're doing. They were all new once, and nobody is watching you. Watch the teacher and copy what you can.",
+          "I can't feel the muscles they keep talking about. That is normal at first. It usually clicks after a few weeks of regular classes.",
+        ],
+      },
+      {
+        heading: "After the class",
+        body: [
+          "A bit of stiffness around your stomach, back and bottom over the next day or two is normal. Sharp pain is not, so stop and get it checked if you feel any.",
+          "One or two classes a week is plenty to start with. If you like it, a one-to-one session or two with an instructor is a good way to get the basics right, especially before moving on to reformer classes.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/pilates", label: "Pilates instructors near you" },
+      { href: "/specialisms/reformer-pilates", label: "Reformer Pilates studios" },
+      { href: "/articles/pilates-for-beginners", label: "Pilates for beginners" },
+      { href: "/articles/reformer-vs-mat-pilates", label: "Reformer vs mat Pilates" },
+    ],
+  },
   {
     slug: "new-year-fitness-resolutions-that-last",
     title: "New Year fitness resolutions: how to make yours last past January",
@@ -1836,6 +2023,9 @@ export const dateLabel = (iso: string, short = false) =>
 
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
+  "how-much-does-a-personal-trainer-cost": ["confidence", "general-fitness", "bootcamp", "online", "home-visits"],
+  "how-to-become-a-personal-trainer": [],
+  "your-first-pilates-class": ["pilates", "reformer-pilates", "confidence"],
   "new-year-fitness-resolutions-that-last": ["confidence", "general-fitness", "weight-loss", "running"],
   "physio-or-personal-trainer-training-around-an-injury": ["rehab", "older-adults", "sports-performance"],
   "how-much-protein-do-you-need": ["muscle-gain", "strength", "bodybuilding", "weight-loss"],

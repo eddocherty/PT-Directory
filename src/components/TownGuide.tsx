@@ -128,7 +128,7 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     faqs.push({ q: `Which areas around ${town} do the trainers cover?`, a: text, text });
   }
   if (topics.length) {
-    const top = topics.filter((t) => t.topic.kind !== "home").slice(0, 5);
+    const top = topics.filter((t) => t.topic.kind !== "home" && t.topic.kind !== "gender").slice(0, 5);
     const text = `The most common specialisms among trainers near ${town} are ${list(top.map((t) => `${lowerFirst(t.topic.name)} (${t.count})`))}.`;
     faqs.push({
       q: `What do personal trainers in ${town} specialise in?`,

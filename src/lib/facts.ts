@@ -45,7 +45,7 @@ export function buildFacts(uk: Uk, stats: Record<string, TownStats>): Fact[] {
   if (home) facts.push({ big: String(home), text: "trainers will come to you, at home or in your local park.", href: "/specialisms/home-visits", cta: "Trainers who visit" });
 
   // Most common specialism UK-wide.
-  const top = TOPICS.filter((t) => t.kind !== "home").map((t) => ({ t, n: uk.topics[t.slug] ?? 0 })).sort((a, b) => b.n - a.n)[0];
+  const top = TOPICS.filter((t) => t.kind === "style" || t.kind === "goal").map((t) => ({ t, n: uk.topics[t.slug] ?? 0 })).sort((a, b) => b.n - a.n)[0];
   if (top?.n) facts.push({ big: String(top.n), text: `trainers list ${topicLower(top.t.name)}, the most common specialism on the site.`, href: `/specialisms/${top.t.slug}`, cta: `See ${topicLower(top.t.name)}` });
 
   // A few headline counts for specialisms people often look for, so the rotating strip has plenty to show.

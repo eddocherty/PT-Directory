@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { JsonLd, itemList } from "@/components/JsonLd";
+import { JsonLd, collectionPage, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { TownGuide } from "@/components/TownGuide";
@@ -9,7 +9,7 @@ import { parseFilters, type RawParams } from "@/lib/filters";
 import { abs } from "@/lib/site";
 import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveSpecialisms, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { januaryGroups, januaryYear } from "@/lib/january";
 import { TOWN_RADIUS, topicLower } from "@/lib/topics";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const n = s?.total ?? 0;
   // Only the kinds of training this town's trainers actually list.
   const kinds = ["1-2-1", ...(s?.topics.bootcamp ? ["small group"] : []), ...(s?.homeVisits ? ["at-home"] : [])];
-  const top = s ? liveTopics(s).slice(0, 3).map((x) => topicLower(x.topic.name)) : [];
+  const top = s ? liveSpecialisms(s).slice(0, 3).map((x) => topicLower(x.topic.name)) : [];
   const kindList = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}` : kinds[0];
   // Written for the "personal trainer near me" searches these pages show up for: the count, the town and what a
   // searcher gets (free to browse, no sign-up, contact trainers direct), all true for every town.
@@ -60,6 +60,8 @@ export default async function CityPage({ params, searchParams }: Props) {
   const cityAreas = areasIn(city.slug);
   const areaStats = cityAreas.length ? await allAreaStats() : {};
   const areas = cityAreas.filter((x) => (areaStats[areaKey(x)]?.total ?? 0) > 0);
+  // The list is read live from the directory, so the page really is current as of today.
+  const now = new Date();
 
   return (
     <>
@@ -69,6 +71,7 @@ export default async function CityPage({ params, searchParams }: Props) {
           { name: city.name, href: `/locations/${city.slug}` },
         ]}
         title={`Personal trainers in ${city.name}`}
+        updated={now}
         subtitle={s && !hasFilters(sp) ? describeTown(city.name, s) : `Independent trainers within ${f.radius} miles of ${city.name}, nearest first.`}
         filters={f}
         action={`/locations/${city.slug}`}
@@ -107,6 +110,7 @@ export default async function CityPage({ params, searchParams }: Props) {
         }
       />
       <JsonLd data={itemList(trainers.map((t) => ({ url: abs(`/trainers/${t.slug}`), name: t.name })))} />
+      <JsonLd data={collectionPage(`Personal trainers in ${city.name}`, abs(`/locations/${city.slug}`), now)} />
     </>
   );
 }

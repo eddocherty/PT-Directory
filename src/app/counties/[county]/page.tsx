@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LinkList } from "@/components/LinkList";
-import { COUNTIES, allTownStats, countyBySlug, liveTopics, townIndexable } from "@/lib/stats";
+import { COUNTIES, allTownStats, countyBySlug, liveSpecialisms, townIndexable } from "@/lib/stats";
 
 type Props = { params: Promise<{ county: string }> };
 
@@ -47,7 +47,7 @@ export default async function CountyPage({ params }: Props) {
       <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {towns.map((t) => {
           const s = stats[t.slug];
-          const top = s ? liveTopics(s).slice(0, 3) : [];
+          const top = s ? liveSpecialisms(s).slice(0, 3) : [];
           return (
             <div key={t.slug} className="flex flex-col border border-line p-5">
               <Link href={`/locations/${t.slug}`} className="group flex items-baseline justify-between gap-3">

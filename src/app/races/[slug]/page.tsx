@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TownLinks } from "@/components/TownLinks";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -111,6 +112,11 @@ function HubPage({ hub }: { hub: RaceHub }) {
             ))}
           </nav>
         )}
+      </section>
+      <section className="border-t border-line">
+        <div className="mx-auto max-w-7xl px-4 py-12">
+          <TownLinks title="Personal trainers and running coaches near you" />
+        </div>
       </section>
     </>
   );

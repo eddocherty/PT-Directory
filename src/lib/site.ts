@@ -23,3 +23,6 @@ export const INDEXABLE = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "pr
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@example.com";
 
 export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
+
+/** "17 December 2026", in UK time. */
+export const ukDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
