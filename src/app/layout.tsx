@@ -33,7 +33,12 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: `${SITE_NAME}: ${TAGLINE}` },
   // Proves to Pinterest that the LocalPT business account owns this site (gives pin attribution and analytics).
-  verification: { other: { "p:domain_verify": "4545e5b43acaa4ddf085dd8e65fe285a" } },
+  verification: {
+    other: {
+      "p:domain_verify": "4545e5b43acaa4ddf085dd8e65fe285a",
+      "trustpilot-one-time-domain-verification-id": "c5b2f5f6-b86f-48ec-98a2-5bee9e554179",
+    },
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
