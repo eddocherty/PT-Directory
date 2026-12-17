@@ -5,11 +5,12 @@ import { Results } from "./Results";
 import { RADII } from "@/lib/taxonomy";
 import type { RawParams } from "@/lib/filters";
 import type { SearchFilters, TrainerSummary } from "@/lib/trainers";
+import { ukDate } from "@/lib/site";
 
 const KEEP_OUT = new Set(["location", "radius", "page"]);
 
 export function SearchLayout({
-  eyebrow, crumbs, title, subtitle, intro, aboutTitle, after, footer, filters, action, hideLocation, trainers, total, params, origin,
+  eyebrow, crumbs, title, subtitle, intro, aboutTitle, after, footer, filters, action, hideLocation, trainers, total, params, origin, updated,
 }: {
   eyebrow?: string; crumbs?: Crumb[]; title: string;
   /**
@@ -28,6 +29,8 @@ export function SearchLayout({
   action: string; hideLocation?: boolean; trainers: TrainerSummary[]; total: number; params: RawParams;
   /** Place the results are measured from. When set, results are sorted nearest first. */
   origin?: string;
+  /** When the listing was last read from the directory, shown under the title ("Listings updated 17 December 2026"). */
+  updated?: Date;
 }) {
   const active = (filters.styles?.length ?? 0) + (filters.goals?.length ?? 0) + (filters.sports?.length ?? 0) +
     (filters.online ? 1 : 0) + (filters.homeVisits ? 1 : 0) + (filters.gender ? 1 : 0) + (filters.q ? 1 : 0);
@@ -39,6 +42,11 @@ export function SearchLayout({
           {crumbs && <Breadcrumbs items={crumbs} className="mb-4" />}
           {eyebrow && <p className="eyebrow text-accent">{eyebrow}</p>}
           <h1 className={`display text-3xl sm:text-5xl ${eyebrow ? "mt-3" : ""}`}>{title}</h1>
+          {updated && (
+            <p className="mt-2 text-sm text-muted">
+              Listings updated <time dateTime={updated.toISOString()}>{ukDate(updated)}</time>
+            </p>
+          )}
 
           {/* Quick where + how far bar, keeps any other filters already chosen */}
           <form action={action} className="mt-6 flex max-w-2xl flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">

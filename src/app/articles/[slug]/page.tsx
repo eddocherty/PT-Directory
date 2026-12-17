@@ -7,6 +7,7 @@ import { Fragment } from "react";
 import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
+import { TownLinks } from "@/components/TownLinks";
 import { ArticleNextUp } from "@/components/NextUp";
 import { AdNote, AdRows } from "@/components/AdRows";
 import { liveAds } from "@/lib/affiliates";
@@ -171,6 +172,9 @@ export default async function ArticlePage({ params }: Props) {
             </ul>
           </section>
         )}
+        <section className="mx-auto mt-16 max-w-5xl px-4">
+          <TownLinks title="Find a personal trainer near you" />
+        </section>
       </article>
       <div className="mt-16"><NewYearSignup /></div>
       <div className="mt-16"><ArticleNextUp g={g} /></div>

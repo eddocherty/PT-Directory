@@ -4,7 +4,7 @@ import { FITNESS_GOALS, TRAINING_STYLES } from "./taxonomy";
 export type Topic = {
   slug: string;
   name: string;
-  kind: "style" | "goal" | "home";
+  kind: "style" | "goal" | "home" | "gender";
   /** How people search for it, used in page titles and headings: "Pilates instructors in Leeds". */
   people: string;
 };
@@ -42,10 +42,16 @@ export const TOPICS: Topic[] = [
   ...TRAINING_STYLES.map((s) => ({ ...s, kind: "style" as const, people: PEOPLE[s.slug] ?? `${s.name} trainers` })),
   ...FITNESS_GOALS.map((g) => ({ ...g, kind: "goal" as const, people: PEOPLE[g.slug] ?? `Trainers for ${g.name.toLowerCase()}` })),
   { slug: "home-visits", name: "Home visits", kind: "home", people: "Mobile personal trainers" },
+  // Only trainers whose own website says they are a woman, or that run women-only sessions, carry this tag.
+  { slug: "female-personal-trainers", name: "Female trainers", kind: "gender", people: "Female personal trainers" },
 ];
 
+/** Tag used in town counts for trainers who appear on the female trainer pages. */
+export const FEMALE = "female-personal-trainers";
+
 /** The search parameter that selects a topic: ?style=, ?goal= or ?home=1. */
-export const topicParam = (t: Topic): [string, string] => (t.kind === "home" ? ["home", "1"] : [t.kind, t.slug]);
+export const topicParam = (t: Topic): [string, string] =>
+  t.kind === "home" ? ["home", "1"] : t.kind === "gender" ? ["gender", "female"] : [t.kind, t.slug];
 
 export const topicBySlug = (slug: string) => TOPICS.find((t) => t.slug === slug);
 
@@ -65,6 +71,8 @@ export const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^(CrossFit|
 /** Two or three plain sentences per specialism for its UK page: what it is, who it suits, what to ask a trainer.
  *  General guidance only. Nothing here promises results or describes any one trainer. */
 export const TOPIC_INTROS: Record<string, string> = {
+  "female-personal-trainers":
+    "Plenty of people, women especially, feel more at ease training with a woman, whether that is after having a baby, coming back from a long break or simply starting out. The trainers here are women, or run women-only sessions, going by what their own websites say. Ask about their experience with the things that matter to you, such as pregnancy, menopause or strength training.",
   strength:
     "Strength training means lifting progressively heavier weights in a few basic movements: squats, hinges, presses and pulls. It suits complete beginners as much as experienced lifters. A good coach will start lighter than you expect and write down what you lift each week.",
   bodybuilding:
