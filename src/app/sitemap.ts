@@ -59,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/match", 0.6),
     page("/tools", 0.5),
     page(FITNESS_DATA_PATH, 0.6, null, charts(FITNESS_DATA_PATH)),
+    page("/data/pilates-hotspots", 0.6),
     page("/fitness-map", 0.7, null, charts("/fitness-map")),
     page("/tools/sessions-per-week", 0.5),
     page("/tools/half-marathon-countdown", 0.5),

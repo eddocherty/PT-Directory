@@ -41,6 +41,7 @@ export async function GET() {
     line("Fitness tools", "/tools", "calorie, BMI, one-rep max, pace and protein calculators"),
     line("UK fitness workers by area", "/data/fitness-workers", "Census 2021 ranking"),
     line("UK fitness map", "/fitness-map"),
+    line("Britain's Pilates hotspots", "/data/pilates-hotspots", "share of Pilates and reformer teachers by town, from our listings"),
     "",
   ].join("\n");
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
