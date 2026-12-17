@@ -165,7 +165,8 @@ export default async function PilatesHotspots() {
         </p>
         <p>
           These are the trainers we list, not every trainer in the country, so please quote them as “of the independent trainers listed
-          on {SITE_NAME}”. The numbers update as listings are added, so the date above is the date of these figures. For official
+          on {SITE_NAME}”. We have added listings town by town from trainers’ websites and public directories, and in some towns more of
+          those sources were Pilates studios, so a high share partly reflects how complete our Pilates listings are there. The numbers update as listings are added, so the date above is the date of these figures. For official
           numbers of fitness workers by council area, see our <Link href={FITNESS_DATA_PATH} className="underline decoration-accent decoration-[3px] underline-offset-4">Census 2021 ranking</Link>.
         </p>
         <p>
