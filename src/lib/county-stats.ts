@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { shared } from "./shared";
 import { CITIES } from "./taxonomy";
 import { COUNTIES } from "./stats";
 import { trainerPoints } from "./trainers";
@@ -24,7 +25,7 @@ async function pilatesIds(): Promise<Set<string>> {
   return ids;
 }
 
-export const countyCounts = unstable_cache(
+export const countyCounts = shared(unstable_cache(
   async (): Promise<CountyCount[]> => {
     const [points, pilates] = await Promise.all([trainerPoints(), pilatesIds()]);
     const countyOf = new Map(CITIES.map((c) => [c.slug, c.county]));
@@ -51,7 +52,7 @@ export const countyCounts = unstable_cache(
   },
   ["county-counts-v1", String(CITIES.length)],
   { revalidate: 60 * 60 * 6 },
-);
+));
 
 export type MapView = "all" | "pilates" | "pt";
 export const MAP_VIEWS: Record<MapView, { label: string; title: string; file: string; count: (c: CountyCount) => number }> = {
