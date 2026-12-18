@@ -21,8 +21,8 @@ const checkedLabel = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString("en-GB"
 export async function generateMetadata(): Promise<Metadata> {
   const n = festiveCounts();
   return {
-    title: "Christmas Day and New Year's Day parkruns 2026: every UK event that's on",
-    description: `${n.christmas} UK parkruns are on for Christmas Day 2026 and ${n.newYear} for New Year's Day 2027. Search by town, sort by distance, and see which run on both days.`,
+    title: `Which parkruns are on Christmas Day 2026? All ${n.christmas} near you, plus New Year's Day`,
+    description: `Find the parkruns on near you this Christmas Day: ${n.christmas} UK events confirmed, and ${n.newYear} on New Year's Day 2027. Type your town, sort by distance, see which run both days. Checked ${checkedLabel}.`,
     alternates: { canonical: "/christmas-parkruns" },
     openGraph: { title: `Is your parkrun on for Christmas Day? | ${SITE_NAME}`, url: "/christmas-parkruns", images: [{ url: "/photos/parkrun-finish-sign.jpg", width: 1800, height: 1500 }] },
   };
