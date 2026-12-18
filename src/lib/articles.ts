@@ -67,7 +67,6 @@ const ALL_ARTICLES: Article[] = [
     published: "2026-12-18",
     updated: "2026-12-18",
     section: "training",
-    status: "draft",
     photo: { alt: "A woman lifts a barbell in a squat rack while a trainer watches", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/woman-lifting-barbell-with-trainer-watching-GaI_yknOq3g" },
     quick: [
       "In the big trials, roughly a quarter or more of the weight people lost on these medicines was lean mass, not fat.",
