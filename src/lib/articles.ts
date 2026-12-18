@@ -60,6 +60,95 @@ export type Article = {
 
 const ALL_ARTICLES: Article[] = [
   {
+    slug: "building-muscle-on-weight-loss-jabs",
+    title: "Building muscle on weight loss jabs: Mounjaro, Wegovy, Ozempic and strength training",
+    headline: "On Mounjaro or Wegovy? Why the weights matter more than ever",
+    summary: "Weight loss jabs and pills like Mounjaro, Wegovy and Ozempic take fat off fast, but some of what goes is muscle. What the trials found, the names explained, and how strength training and protein help you keep what you've got.",
+    published: "2026-12-18",
+    updated: "2026-12-18",
+    section: "training",
+    status: "draft",
+    photo: { alt: "A woman lifts a barbell in a squat rack while a trainer watches", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/woman-lifting-barbell-with-trainer-watching-GaI_yknOq3g" },
+    quick: [
+      "In the big trials, roughly a quarter or more of the weight people lost on these medicines was lean mass, not fat.",
+      "Strength training and enough protein are the two things most guidance points to for holding on to muscle.",
+      "Only get these medicines on prescription from a registered pharmacy, and tell your trainer you're taking one.",
+    ],
+    callout: { at: 1, big: "1 in 4", text: "roughly the share of weight lost that was lean mass, not fat, in body scans from the SURMOUNT-1 tirzepatide (Mounjaro) trial" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "The jabs everyone is talking about",
+        body: [
+          "Weight loss jabs have gone from a niche prescription to something everyone seems to know someone on. Mounjaro, Wegovy and Ozempic are household names, the Wegovy pill has arrived, and newer medicines keep making headlines. They work by copying gut hormones that tell your brain you're full, so you eat less without having to white-knuckle it.",
+          "That's the good news. The bit that gets talked about less is what kind of weight comes off. When you eat a lot less for months, your body doesn't only burn fat. It can lose muscle too, and muscle is the stuff that keeps you strong, steady on your feet and able to carry the shopping up the stairs. That's where training comes in.",
+        ],
+      },
+      {
+        heading: "What the trials actually found",
+        body: [
+          "In STEP 1, the big trial behind Wegovy (semaglutide), people on the medicine lost about 15% of their body weight over 68 weeks. A smaller group had body scans, and in them fat mass fell by about 19% while lean mass fell by about 10%.",
+          "In SURMOUNT-1, the trial behind Mounjaro (tirzepatide), body scans showed roughly three quarters of the weight lost was fat and about a quarter was lean mass. The British Nutrition Foundation, in its November 2026 guide, says studies suggest 24 to 30% of the weight lost on these medicines may come from fat-free mass.",
+          "Two things are worth knowing before anyone panics. Lean mass isn't only muscle: it also counts water, organs and bone. And in both trials, people ended up with a better ratio of muscle to fat than they started with. Losing some lean mass is normal with any big weight loss, jab or no jab. The aim is to keep as much of it as you can.",
+        ],
+      },
+      {
+        heading: "Every name, explained",
+        body: [
+          "Most of these medicines are known as GLP-1 medicines, and the same drug is often sold under different brand names for different jobs. The MHRA's guide on GOV.UK, updated in November 2026, sets out which are licensed for what in the UK.",
+          "Semaglutide is the drug in Wegovy, Ozempic and Rybelsus. Wegovy is licensed for weight management, as an injection and now also as a daily tablet (the Wegovy pill). Ozempic, the injection, and Rybelsus, a tablet, are licensed for type 2 diabetes, not weight loss.",
+          "Tirzepatide is the drug in Mounjaro, licensed in the UK for both type 2 diabetes and weight management. In the United States the same drug is sold for weight loss as Zepbound, which is why you'll see that name online.",
+          "Orforglipron, sold as Foundayo, is a daily tablet licensed for both diabetes and weight management. Liraglutide is an older daily injection sold as Saxenda for weight management and Victoza for diabetes. Dulaglutide (Trulicity) is for diabetes only.",
+          "You may also see retatrutide in the news. It is still an investigational medicine being tested in trials and isn't approved for anyone to use yet, so anything sold under that name online is not a licensed medicine. Nicknames like skinny jab or fat jab usually mean Mounjaro or Wegovy.",
+        ],
+      },
+      {
+        heading: "Why strength training matters so much",
+        body: [
+          "Muscle is use it or lose it. Give it a reason to stay, by asking it to work against resistance, and your body is much more likely to hang on to it while the fat comes off. The British Nutrition Foundation recommends activities that challenge your muscles, such as resistance or strength training and bodyweight exercises, alongside these medicines.",
+          "The NHS already advises all adults to do strengthening activities that work all the major muscle groups on at least two days a week, on top of around 150 minutes of moderate activity like brisk walking. That doesn't change because you're on a jab. If anything it matters more.",
+          "Strength training doesn't have to mean heavy barbells. Free weights, machines, resistance bands, bodyweight moves, Pilates and carrying heavy shopping all count. What matters is that the muscles are working hard by the last few reps, and that it gets a little harder over the weeks as you get stronger.",
+          "Cardio still earns its place for your heart, lungs and mood. But if your week only has time for one thing, most people on these medicines will get more out of keeping the weights in.",
+        ],
+      },
+      {
+        heading: "Eating enough when you're not hungry",
+        body: [
+          "The whole point of these medicines is that you eat less, and the British Nutrition Foundation says people on them typically eat 16 to 39% fewer calories than people on a placebo. That makes every meal count. Muscle needs protein to rebuild after training, so the advice is to eat enough protein and spread it across the day: think eggs, fish, beans, lentils, tofu, dairy, nuts and lean meat.",
+          "If your appetite is very low, put the protein on the plate first. Smaller meals, eaten slowly, can help with the nausea some people get, especially in the days after starting or going up a dose. We've written more about how much protein you need and where to get it.",
+          "These medicines can also blunt thirst, and sickness or diarrhoea can dry you out fast. Drink regularly, especially on training days. If you're struggling to eat or drink much at all, speak to your prescriber or a pharmacist rather than pushing through, and ask to be referred to a dietitian if you need detailed advice.",
+        ],
+      },
+      {
+        heading: "What a personal trainer can do for you",
+        body: [
+          "A good trainer can build a strength routine around how you actually feel that week, teach you to lift safely, and track the things the scales miss: how much you can lift, how far you can walk, how you feel getting up off the floor. They can also keep you training once the weight loss slows, which matters, because the habits are what you'll still have if you ever come off the medicine.",
+          "Tell your trainer you're on a weight loss medicine and which dose stage you're at, in the same way you'd mention any other prescription. Some days you may have less fuel in the tank than usual, and a trainer who knows can plan lighter sessions for those days. A trainer shouldn't give you advice about the medicine itself: that's a conversation for your prescriber.",
+          "Look for a trainer who lists strength training or weight loss, and who talks about habits and getting stronger rather than quick fixes. If a gym feels daunting, plenty of trainers come to your home or work with you online.",
+        ],
+      },
+      {
+        heading: "Coming off the jab",
+        body: [
+          "Many people put weight back on after stopping. The British Nutrition Foundation points to research suggesting people regained about 58% of the weight they'd lost within a year of stopping. Holding on to muscle, and building habits like regular strength training while you're on the medicine, gives you the best footing for whatever comes next. Talk to your prescriber before you stop or change your dose.",
+        ],
+      },
+      {
+        heading: "Staying safe",
+        body: [
+          "These are prescription-only medicines. The MHRA warns that fake pens can look very like the real thing, that powder vials you mix yourself are not authorised, and that you should never buy them from beauty salons or social media. The only way to be sure you're getting the genuine medicine is a prescription from a legitimate pharmacy, which you can check on the GPhC register (or the PSNI register in Northern Ireland).",
+          "The MHRA also advises using contraception while taking these medicines and not taking them in pregnancy, and to get urgent help for severe stomach pain that spreads to your back and won't go away. If you have questions about your own medicine, your dose or whether it's right for you, your GP, prescriber or pharmacist is the person to ask.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/strength", label: "Strength training trainers" },
+      { href: "/specialisms/weight-loss", label: "Weight loss trainers" },
+      { href: "/articles/how-much-protein-do-you-need", label: "How much protein do you need?" },
+      { href: "/articles/how-to-start-lifting-weights", label: "How to start lifting weights" },
+    ],
+  },
+  {
     slug: "how-much-does-a-personal-trainer-cost",
     title: "How much does a personal trainer cost in the UK? What the published figures say",
     summary: "Published UK guides put one-to-one sessions anywhere from about £20 to £90, with London higher still. What drives the price, how to pay less without getting less, and what to ask before you book.",
@@ -2023,6 +2112,7 @@ export const dateLabel = (iso: string, short = false) =>
 
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
+  "building-muscle-on-weight-loss-jabs": ["weight-loss", "strength", "muscle-gain"],
   "how-much-does-a-personal-trainer-cost": ["confidence", "general-fitness", "bootcamp", "online", "home-visits"],
   "how-to-become-a-personal-trainer": [],
   "your-first-pilates-class": ["pilates", "reformer-pilates", "confidence"],
