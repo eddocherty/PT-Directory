@@ -104,8 +104,8 @@ export const allTownStats = unstable_cache(
     const reach: Record<string, number> = {};
     for (const h of Object.values(home)) reach[h.town] = Math.max(reach[h.town] ?? 0, h.d);
     const found: Record<string, TrainerSummary[]> = {};
-    for (let i = 0; i < CITIES.length; i += 8) {
-      const batch = CITIES.slice(i, i + 8);
+    for (let i = 0; i < CITIES.length; i += 12) {
+      const batch = CITIES.slice(i, i + 12);
       await Promise.all(
         batch.map(async (c) => {
           // Far enough to reach this town's furthest trainer of its own.
