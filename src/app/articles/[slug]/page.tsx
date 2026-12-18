@@ -14,6 +14,10 @@ import { liveAds } from "@/lib/affiliates";
 import { articleBy, buildableArticles, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
 import { formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs } from "@/lib/site";
+import { LEGAL } from "@/lib/legal";
+
+// The person who reads and signs off every article before it goes live. Shown as "Ed Docherty".
+const EDITOR = { name: LEGAL.entity?.replace(/^Edward\b/, "Ed") ?? SITE_NAME };
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -61,7 +65,7 @@ export default async function ArticlePage({ params }: Props) {
           <h1 className="display mt-4 max-w-4xl text-4xl sm:text-6xl">{g.headline}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted sm:text-xl">{g.summary}</p>
           <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-y border-line py-3 text-sm text-muted tabular-nums">
-            <span className="font-semibold text-ink">By the {SITE_NAME} team</span>
+            <span className="font-semibold text-ink">By the {SITE_NAME} team, edited by <Link href="/about#ed" className="underline decoration-line underline-offset-2 hover:text-accent">{EDITOR.name}</Link></span>
             <span>{dateLabel(g.published)}</span>
             {g.updated !== g.published && <span>Updated {dateLabel(g.updated)}</span>}
             <span>{readingMinutes(g)} min read</span>
@@ -189,7 +193,8 @@ export default async function ArticlePage({ params }: Props) {
           dateModified: g.updated,
           articleSection: sectionName(g.section),
           mainEntityOfPage: abs(`/articles/${g.slug}`),
-          author: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
+          author: { "@type": "Organization", "@id": abs("/#org"), name: SITE_NAME, url: abs("/") },
+          editor: { "@type": "Person", name: LEGAL.entity ?? SITE_NAME, url: abs("/about#ed"), worksFor: { "@id": abs("/#org") } },
           publisher: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
         }}
       />

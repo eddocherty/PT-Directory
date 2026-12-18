@@ -3,7 +3,7 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { parseFilters, type RawParams } from "@/lib/filters";
-import { abs } from "@/lib/site";
+import { abs, titleYear } from "@/lib/site";
 import { TOPICS, topicParam } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
@@ -12,7 +12,7 @@ type Props = { searchParams: Promise<RawParams> };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams;
   return {
-    title: "Online personal trainers in the UK",
+    title: `Online personal trainers in the UK (${titleYear()})`,
     description: "Independent UK personal trainers and coaches who work with clients online, wherever you live. Compare their specialisms and contact them directly.",
     alternates: { canonical: "/online" },
     robots: Object.keys(sp).length ? { index: false, follow: true } : undefined,

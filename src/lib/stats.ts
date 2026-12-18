@@ -210,6 +210,16 @@ export function townFor(city: string | null | undefined): City | undefined {
   return CITIES.find((c) => c.name.toLowerCase() === q || c.slug === q || c.name.toLowerCase().startsWith(`${q} (`));
 }
 
+/** The covered town closest to a point, and how far its centre is. Used when a trainer's own town name isn't one we cover. */
+export function nearestTown(point: { lat: number; lng: number }): { city: City; miles: number } {
+  let best = { city: CITIES[0], miles: Infinity };
+  for (const c of CITIES) {
+    const d = milesBetween(point, c);
+    if (d < best.miles) best = { city: c, miles: d };
+  }
+  return best;
+}
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** One or two plain sentences about a town, built only from what is listed. */

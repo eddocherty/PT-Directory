@@ -13,9 +13,11 @@ import { ArticleCard } from "@/components/NextUp";
 import { articlesForTopics } from "@/lib/articles";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
 import { abs, SITE_NAME } from "@/lib/site";
-import { allTownStats, countySlug, townFor } from "@/lib/stats";
+import { allTownStats, countySlug, nearestTown, townFor } from "@/lib/stats";
+import { Rows, type Row } from "@/components/TownGuide";
+import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
-import { cachedSearch, getTrainer, isThin, type Trainer } from "@/lib/trainers";
+import { cachedSearch, getTrainer, isThin, pointOf, type Trainer } from "@/lib/trainers";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
 import { isAdmin } from "@/lib/admin-auth";
@@ -101,6 +103,54 @@ function businessData(t: Trainer) {
   };
 }
 
+const miles = (m: number) => (m < 1 ? "under a mile" : `${Math.round(m)} ${Math.round(m) === 1 ? "mile" : "miles"}`);
+const milesAway = (m: number) => (m < 1 ? "under a mile away" : `${m < 10 ? m.toFixed(1) : Math.round(m)} miles away`);
+
+/**
+ * "Training near ...": facts about where this trainer is, worked out from their map point, the other listings and
+ * parkrun's event list. Most profiles have a short bio, so this is what makes each page say something no other page
+ * does, and every sentence is true for this trainer.
+ */
+function localPicture(
+  t: Trainer,
+  home: { city: (typeof CITIES)[number]; miles: number },
+  close: number,
+  sameStyle: number,
+  parkruns: ReturnType<typeof parkrunsNear>,
+) {
+  const style = t.styles[0];
+  const styleName = style ? nameFor(TRAINING_STYLES, style).toLowerCase() : null;
+  const place = t.city?.trim() || home.city.name;
+  const district = t.postcode_district?.trim().toUpperCase();
+  const base = `${place}${district ? ` (${district})` : ""}`;
+  const inTown = place.toLowerCase() === home.city.name.toLowerCase();
+  const runs = parkruns?.closest.length ? parkruns.closest.slice(0, 2) : parkruns?.nearest ? [parkruns.nearest] : [];
+  const rows: (Row & { topic?: string })[] = [
+    { label: "Based in", value: base },
+    {
+      label: inTown ? `Distance from ${home.city.name} centre` : `Nearest town we cover: ${home.city.name}`,
+      value: miles(home.miles),
+      href: `/locations/${home.city.slug}`,
+    },
+    { label: "Other trainers listed within 3 miles", value: close, href: `/locations/${home.city.slug}` },
+    ...(style && styleName ? [{ label: `Others teaching ${styleName} within ${TOWN_RADIUS} miles`, value: sameStyle, topic: style }] : []),
+    ...runs.map((r) => ({ label: r.event.name, value: miles(r.miles), href: parkrunUrl(r.event) })),
+  ];
+  const teach = (n: number) => (n === 1 ? "teaches" : "teach");
+  const text = [
+    inTown
+      ? `${t.name} is based in ${base}, ${home.miles < 1 ? "close to the town centre" : `about ${miles(home.miles)} from the centre`}.`
+      : `${t.name} is based in ${base}, about ${miles(home.miles)} from ${home.city.name}, the nearest town we cover.`,
+    close
+      ? `We list ${close} other independent ${close === 1 ? "trainer" : "trainers"} within 3 miles${styleName && sameStyle ? `, and ${sameStyle} within ${TOWN_RADIUS} miles who also ${teach(sameStyle)} ${styleName}` : ""}.`
+      : `No other trainer we list is based within 3 miles${styleName && sameStyle ? `; ${sameStyle} within ${TOWN_RADIUS} miles also ${teach(sameStyle)} ${styleName}` : ""}.`,
+    runs[0] ? `The nearest parkrun is ${runs[0].event.name}, ${miles(runs[0].miles)} away.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return { place, rows, text };
+}
+
 function H2({ children }: { children: React.ReactNode }) {
   return <h2 className="display mb-4 text-3xl [overflow-wrap:anywhere]">{children}</h2>;
 }
@@ -115,13 +165,26 @@ export default async function TrainerPage({ params }: Props) {
     if (town) permanentRedirect(`/locations/${town.slug}`);
     notFound();
   }
-  const town = townFor(t.city);
+  // Where they are on the map, and the covered town nearest to it. A trainer whose own town name isn't a town we
+  // cover ("Bramhall") still belongs to their nearest town page, for breadcrumbs and "nearby" links.
+  const point = pointOf((t as Trainer & { location?: unknown }).location);
+  const home = point ? nearestTown(point) : undefined;
+  const town = townFor(t.city) ?? home?.city;
   // Paying trainers (£10 a month) get the extras ed has added. Free listings never change.
   const paid = t.is_paid ? await (admin ? getPaidProfile : cachedPaidProfile)(t.id) : null;
-  // A paying trainer's page doesn't list rival trainers nearby.
-  const [stats, near] = town
-    ? await Promise.all([allTownStats(), t.is_paid ? null : cachedSearch({ lat: town.lat, lng: town.lng, radius: TOWN_RADIUS })])
-    : [null, null];
+  // A paying trainer's page doesn't list rival trainers nearby. Distances are measured from the trainer when we know
+  // where they are, so the list really is the closest trainers to them.
+  const centre = point ?? town;
+  const local = point && !t.is_paid;
+  const style = t.styles[0];
+  const [stats, near, events, within3, sameStyle] = await Promise.all([
+    town ? allTownStats() : null,
+    centre && !t.is_paid ? cachedSearch({ lat: centre.lat, lng: centre.lng, radius: TOWN_RADIUS }) : null,
+    local ? ukParkruns() : [],
+    // Counts include this trainer, so one is taken off below.
+    local ? cachedSearch({ lat: point.lat, lng: point.lng, radius: 3 }).then((r) => r.total) : 0,
+    local && style ? cachedSearch({ lat: point.lat, lng: point.lng, radius: TOWN_RADIUS, styles: [style] }).then((r) => r.total) : 0,
+  ]);
   // Up to six other trainers near the same town, ones sharing a style first, for people comparing options.
   const shared = (o: { styles: string[] }) => o.styles.filter((s) => t.styles.includes(s)).length;
   const nearby = (near?.trainers ?? [])
@@ -130,6 +193,7 @@ export default async function TrainerPage({ params }: Props) {
     .sort((a, b) => shared(b.o) - shared(a.o) || a.i - b.i)
     .slice(0, 6)
     .map(({ o }) => o);
+  const picture = local ? localPicture(t, home!, Math.max(0, within3 - 1), Math.max(0, sameStyle - 1), parkrunsNear(point, events)) : null;
   // Specialism links go to this trainer's town page for it when that page exists, otherwise the UK-wide page.
   const topicHref = (slug: string) =>
     town && (stats?.[town.slug]?.topics[slug] ?? 0) >= MIN_TRAINERS ? `/locations/${town.slug}/${slug}` : `/specialisms/${slug}`;
@@ -307,6 +371,14 @@ export default async function TrainerPage({ params }: Props) {
             </dl>
           </section>
 
+          {picture && (
+            <section>
+              <H2>Training near {picture.place}</H2>
+              <p className="max-w-2xl text-base leading-relaxed">{picture.text}</p>
+              <Rows rows={picture.rows.map((r) => (r.topic ? { ...r, href: topicHref(r.topic) } : r))} />
+            </section>
+          )}
+
           {(t.qualifications.length > 0 || t.years_experience != null) && (
             <section>
               <H2>Qualifications</H2>
@@ -372,7 +444,8 @@ export default async function TrainerPage({ params }: Props) {
           {!t.is_paid && <ShopProfileCard goals={t.goals} styles={t.styles} />}
           {direct && sourceLabel && (
             <p className="mt-4 px-2 text-xs text-muted">
-              Details from {sourceLabel}{t.source === "osm" && " (© OpenStreetMap contributors, ODbL)"}{checked && `, checked ${checked}`}.
+              Details from {sourceLabel}{t.source === "osm" && " (© OpenStreetMap contributors, ODbL)"}{checked && `, checked ${checked}`}.{" "}
+              <Link href="/how-we-list" className="underline hover:text-ink">How we check listings</Link>.
             </p>
           )}
           {!t.is_paid && <p className="mt-4 px-2 text-xs text-muted">
@@ -419,7 +492,7 @@ export default async function TrainerPage({ params }: Props) {
                     <Link href={`/trainers/${o.slug}`} className="block border border-line p-4 hover:border-ink">
                       <span className="font-semibold">{o.name}</span>
                       <span className="mt-1 block text-sm text-muted">
-                        {[o.city, o.styles.slice(0, 2).map((s) => nameFor(TRAINING_STYLES, s)).join(", ")].filter(Boolean).join(" · ")}
+                        {[o.city, o.styles.slice(0, 2).map((s) => nameFor(TRAINING_STYLES, s)).join(", "), point && o.distance_miles != null && milesAway(o.distance_miles)].filter(Boolean).join(" · ")}
                       </span>
                     </Link>
                   </li>
