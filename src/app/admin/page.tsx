@@ -107,6 +107,8 @@ function Setup() {
 
 async function Body({ tab, days, view, href }: { tab: string; days: number; view: TrafficView; href: Href }) {
   if (tab === "paid") return <PaidTab />;
+  // Only the Traffic and Trainers tabs show visit numbers, so the other tabs skip that work and open straight away.
+  if (tab === "leads" || tab === "reviews" || tab === "inbox") return <OtherTab tab={tab} href={href} />;
   let dash: Dashboard;
   try {
     dash = await loadDashboard(days, view);
@@ -142,6 +144,48 @@ async function Body({ tab, days, view, href }: { tab: string; days: number; view
     );
   }
 
+  // Overview: only the trainers in the two top-10 lists are loaded, not all 8,000+.
+  const top = (k: "views" | "contacts", other: "views" | "contacts") =>
+    dash.trainer_stats.filter((x) => Number(x[k]) > 0).sort((a, b) => Number(b[k]) - Number(a[k]) || Number(b[other]) - Number(a[other])).slice(0, 10).map((x) => x.trainer_id);
+  const [trainers, mine] = await Promise.all([loadTrainers(dash.trainer_stats, [...new Set([...top("views", "contacts"), ...top("contacts", "views")])]), isMyDevice()]);
+  const byViews = [...trainers].filter((t) => t.views > 0).sort((a, b) => b.views - a.views || b.contacts - a.contacts).slice(0, 10);
+  const byContacts = [...trainers].filter((t) => t.contacts > 0).sort((a, b) => b.contacts - a.contacts || b.views - a.views).slice(0, 10);
+
+  return (
+    <section className="mt-6 flex flex-col gap-6">
+      {rangePicker}
+      <MineFlag mine={mine} />
+      <WhoCounted dash={dash} view={view} href={href} mine={mine} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label={view === "real" ? "Page views" : view === "excluded" ? "Page views (internal / bots)" : "Page views (everything)"} value={dash.pageviews} />
+        <Stat label="Visitors" value={dash.visitors} note="Counted once per day" />
+        <Stat label="Trainer profile views" value={dash.profile_views} />
+        <Stat label="Contact clicks" value={dash.contacts} note="Website, phone, Instagram, enquiries" />
+      </div>
+      <div className="rounded-3xl bg-paper p-6">
+        <h2 className="font-semibold">Page views per day</h2>
+        <DailyChart daily={dash.daily} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Ranking title="Most viewed trainers" rows={byViews} metric="views" />
+        <Ranking title="Most contacted trainers" rows={byContacts} metric="contacts" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Table title="Top pages" head={["Page", "Views", "Visitors"]} rows={dash.top_pages.map((p) => [p.path, fmt(p.views), fmt(p.visitors)])} />
+        <Table title="Where visitors came from" head={["Source", "Views"]} rows={dash.referrers.map((r) => [r.source, fmt(r.views)])} />
+        <Table title="Devices" head={["Device", "Views"]} rows={dash.devices.map((r) => [r.device, fmt(r.views)])} />
+        <Table title="Countries" head={["Country", "Views"]} rows={dash.countries.map((r) => [r.country, fmt(r.views)])} />
+      </div>
+      <p className="text-xs text-muted">
+        Counted by {BRAND.name} itself, with no cookies on visitors and no IP addresses stored. Unless you pick another view above,
+        these numbers are real visitors only. Vercel’s Analytics tab shows a second, independent count, which also leaves out
+        your marked devices and Claude’s browsers from now on.
+      </p>
+    </section>
+  );
+}
+
+async function OtherTab({ tab, href }: { tab: "leads" | "reviews" | "inbox"; href: Href }) {
   if (tab === "leads") {
     const leads = await loadLeads();
     return (
@@ -257,43 +301,7 @@ async function Body({ tab, days, view, href }: { tab: string; days: number; view
     );
   }
 
-  // Overview
-  const [trainers, mine] = await Promise.all([loadTrainers(dash.trainer_stats), isMyDevice()]);
-  const byViews = [...trainers].filter((t) => t.views > 0).sort((a, b) => b.views - a.views || b.contacts - a.contacts).slice(0, 10);
-  const byContacts = [...trainers].filter((t) => t.contacts > 0).sort((a, b) => b.contacts - a.contacts || b.views - a.views).slice(0, 10);
-
-  return (
-    <section className="mt-6 flex flex-col gap-6">
-      {rangePicker}
-      <MineFlag mine={mine} />
-      <WhoCounted dash={dash} view={view} href={href} mine={mine} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={view === "real" ? "Page views" : view === "excluded" ? "Page views (internal / bots)" : "Page views (everything)"} value={dash.pageviews} />
-        <Stat label="Visitors" value={dash.visitors} note="Counted once per day" />
-        <Stat label="Trainer profile views" value={dash.profile_views} />
-        <Stat label="Contact clicks" value={dash.contacts} note="Website, phone, Instagram, enquiries" />
-      </div>
-      <div className="rounded-3xl bg-paper p-6">
-        <h2 className="font-semibold">Page views per day</h2>
-        <DailyChart daily={dash.daily} />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Ranking title="Most viewed trainers" rows={byViews} metric="views" />
-        <Ranking title="Most contacted trainers" rows={byContacts} metric="contacts" />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Table title="Top pages" head={["Page", "Views", "Visitors"]} rows={dash.top_pages.map((p) => [p.path, fmt(p.views), fmt(p.visitors)])} />
-        <Table title="Where visitors came from" head={["Source", "Views"]} rows={dash.referrers.map((r) => [r.source, fmt(r.views)])} />
-        <Table title="Devices" head={["Device", "Views"]} rows={dash.devices.map((r) => [r.device, fmt(r.views)])} />
-        <Table title="Countries" head={["Country", "Views"]} rows={dash.countries.map((r) => [r.country, fmt(r.views)])} />
-      </div>
-      <p className="text-xs text-muted">
-        Counted by {BRAND.name} itself, with no cookies on visitors and no IP addresses stored. Unless you pick another view above,
-        these numbers are real visitors only. Vercel’s Analytics tab shows a second, independent count, which also leaves out
-        your marked devices and Claude’s browsers from now on.
-      </p>
-    </section>
-  );
+  return null;
 }
 
 function WhoCounted({ dash, view, href, mine }: { dash: Dashboard; view: TrafficView; href: Href; mine: boolean }) {

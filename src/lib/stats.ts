@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { shared } from "./shared";
 import { CITIES, type City } from "./taxonomy";
 import { FEMALE, TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
 import { searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
@@ -94,7 +95,7 @@ function placeName(city: string | null): string | null {
 }
 
 /** Stats for every town. Cached for six hours so the sitemap and hub pages don't hit the database each time. */
-export const allTownStats = unstable_cache(
+export const allTownStats = shared(unstable_cache(
   async (): Promise<Record<string, TownStats>> => {
     // Each trainer belongs to the one town they are nearest to, however far away it is.
     const home = await trainerHomes().catch((e) => {
@@ -104,8 +105,8 @@ export const allTownStats = unstable_cache(
     const reach: Record<string, number> = {};
     for (const h of Object.values(home)) reach[h.town] = Math.max(reach[h.town] ?? 0, h.d);
     const found: Record<string, TrainerSummary[]> = {};
-    for (let i = 0; i < CITIES.length; i += 8) {
-      const batch = CITIES.slice(i, i + 8);
+    for (let i = 0; i < CITIES.length; i += 12) {
+      const batch = CITIES.slice(i, i + 12);
       await Promise.all(
         batch.map(async (c) => {
           // Far enough to reach this town's furthest trainer of its own.
@@ -154,7 +155,7 @@ export const allTownStats = unstable_cache(
   // The town count and radius are in the key so a deploy that changes either gets fresh stats straight away.
   ["all-town-stats-v6", String(CITIES.length), String(TOWN_RADIUS)],
   { revalidate: DAY / 4 },
-);
+));
 
 export async function townStats(slug: string): Promise<TownStats> {
   return (await allTownStats())[slug] ?? empty(slug);
@@ -210,6 +211,16 @@ export function townFor(city: string | null | undefined): City | undefined {
   return CITIES.find((c) => c.name.toLowerCase() === q || c.slug === q || c.name.toLowerCase().startsWith(`${q} (`));
 }
 
+/** The covered town closest to a point, and how far its centre is. Used when a trainer's own town name isn't one we cover. */
+export function nearestTown(point: { lat: number; lng: number }): { city: City; miles: number } {
+  let best = { city: CITIES[0], miles: Infinity };
+  for (const c of CITIES) {
+    const d = milesBetween(point, c);
+    if (d < best.miles) best = { city: c, miles: d };
+  }
+  return best;
+}
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** One or two plain sentences about a town, built only from what is listed. */
@@ -226,7 +237,7 @@ export function describeTown(name: string, s: TownStats): string {
 }
 
 /** UK-wide trainer counts: overall, online, and per specialism. Cached for six hours. */
-export const ukCounts = unstable_cache(
+export const ukCounts = shared(unstable_cache(
   async (): Promise<{ total: number; online: number; topics: Record<string, number> }> => {
     const count = (f: Parameters<typeof searchTrainers>[0]) => searchTrainers(f, 1).then((r) => r.total).catch(() => 0);
     const [total, online, ...each] = await Promise.all([
@@ -238,13 +249,13 @@ export const ukCounts = unstable_cache(
   },
   ["uk-counts-v4"],
   { revalidate: DAY / 4 },
-);
+));
 
 export type AreaStats = { total: number; own: number; online: number; topics: Record<string, number> };
 
 /** Trainer counts for every city neighbourhood. Like towns, each trainer belongs to their nearest area, and only
  *  areas with enough trainers of their own are indexed, so Clapham and Battersea don't compete with the same list. */
-export const allAreaStats = unstable_cache(
+export const allAreaStats = shared(unstable_cache(
   async (): Promise<Record<string, AreaStats>> => {
     const near: Near[][] = [];
     for (let i = 0; i < AREAS.length; i += 8) {
@@ -275,7 +286,7 @@ export const allAreaStats = unstable_cache(
   },
   ["all-area-stats-v3"],
   { revalidate: DAY / 4 },
-);
+));
 
 export const areaKey = (a: Area) => `${a.city}/${a.slug}`;
 
