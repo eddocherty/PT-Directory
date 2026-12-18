@@ -14,8 +14,8 @@ import { FITNESS_DATA_PATH } from "@/lib/fitness-census";
 
 export const revalidate = 21600;
 
-/** See the note on sitemap(): off until the town pages are indexed. */
-const INCLUDE_TRAINERS = false;
+/** See the note on sitemap(): only the fullest profiles, by bio length. 0 would list every indexable profile. */
+const TRAINER_MIN_BIO = 200;
 
 /**
  * Every page worth indexing. Towns with no trainers and specialism pages under three trainers are left out.
@@ -24,10 +24,14 @@ const INCLUDE_TRAINERS = false;
  * in here it spent its visits on them while the town pages that people actually search for waited. The profiles stay
  * live, indexable and linked from every town page, so Google still finds them by following links. Put them back
  * (the `trainers` lines below) once most town and specialism pages are indexed.
+ *
+ * 18 Dec 2026: the ~740 profiles with the longest bios (200+ characters) are back in. Every profile now also carries
+ * its own "Training near" facts, and these are the ones with the most of their own words, so they're the likeliest
+ * to be indexed. Lower TRAINER_MIN_BIO to add more once Google takes them.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [stats, areaStats, uk] = await Promise.all([allTownStats(), allAreaStats(), ukCounts()]);
-  const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = INCLUDE_TRAINERS ? await publishedTrainerSlugs().catch(() => []) : [];
+  const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = await publishedTrainerSlugs(TRAINER_MIN_BIO).catch(() => []);
   const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: abs(path),
     priority,
@@ -68,6 +72,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/calorie-calculator", 0.7),
     page("/tools/bmi-calculator", 0.7),
     page("/tools/one-rep-max-calculator", 0.7),
+    page("/tools/macro-calculator", 0.7),
+    page("/tools/body-fat-calculator", 0.7),
+    page("/tools/heart-rate-zone-calculator", 0.7),
     page("/races", 0.7, null, ["/photos/race-crowd.jpg"]),
     page("/christmas-parkruns", 0.7, null, ["/photos/parkrun-finish-sign.jpg"]),
     page("/boxing-day-races", 0.7, null, ["/articles/christmas-gifts-for-people-who-train.jpg"]),
@@ -77,6 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/shop", 0.6),
     page("/register", 0.5),
     page("/about", 0.4),
+    page("/how-we-list", 0.4),
     ...PRODUCTS.map((p) => page(`/shop/${p.slug}`, 0.5, null, [`/shop/${p.slug}-cover.jpg`])),
     page("/privacy", 0.1),
     page("/shop/terms", 0.1),

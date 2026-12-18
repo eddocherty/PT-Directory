@@ -1,3 +1,4 @@
+import { titleYear } from "@/lib/site";
 import { TOWN_RADIUS } from "@/lib/topics";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const towns = county.towns.map((t) => t.name);
   const listed = county.towns.some((t) => townIndexable(stats[t.slug]));
   return {
-    title: `Personal trainers in ${county.name}`,
+    title: `Personal trainers in ${county.name} (${titleYear()})`,
     description: `Independent personal trainers across ${county.name}: ${towns.slice(0, 6).join(", ")}${towns.length > 6 ? " and more" : ""}. Pick a town to compare trainers near you.`,
     alternates: { canonical: `/counties/${county.slug}` },
     robots: listed ? undefined : { index: false, follow: true },

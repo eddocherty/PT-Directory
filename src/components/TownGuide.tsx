@@ -19,9 +19,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const miles = (m: number) => (m < 1 ? "under a mile" : `${Math.round(m)} ${Math.round(m) === 1 ? "mile" : "miles"}`);
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? ""));
 
-type Row = { label: React.ReactNode; value: React.ReactNode; href?: string };
+export type Row = { label: React.ReactNode; value: React.ReactNode; href?: string };
 
-function Rows({ rows }: { rows: Row[] }) {
+export function Rows({ rows }: { rows: Row[] }) {
   return (
     <ul className="mt-4 border-t border-line">
       {rows.map((r, i) => {

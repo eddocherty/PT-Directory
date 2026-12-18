@@ -5,7 +5,7 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { parseFilters, type RawParams } from "@/lib/filters";
-import { abs } from "@/lib/site";
+import { abs, titleYear } from "@/lib/site";
 import { allTownStats, ukCounts } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPICS, TOPIC_INTROS, lowerFirst, topicLower, topicBySlug, topicParam } from "@/lib/topics";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // A UK page with fewer than three trainers would be thin, so it stays out of Google until the specialism fills up.
   const thin = (uk.topics[topic.slug] ?? 0) < MIN_TRAINERS;
   return {
-    title: `${topic.people} near you: find one in your town`,
+    title: `${topic.people} near you (${titleYear()}): find one in your town`,
     description: TOPIC_INTROS[topic.slug]?.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".") ?? `Find independent ${lowerFirst(topic.people)} near you. Browse by town, compare specialisms, then contact trainers directly.`,
     alternates: { canonical: `/specialisms/${topic.slug}` },
     robots: Object.keys(sp).length || thin ? { index: false, follow: true } : undefined,

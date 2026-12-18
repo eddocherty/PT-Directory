@@ -19,6 +19,7 @@ const HOW: { title: string; body: React.ReactNode }[] = [
   { title: "No made-up reviews", body: "Reviews are read before they go live. Reviews a trainer sends us are labelled as supplied by the trainer." },
   { title: "Nothing that goes out of date", body: "We don’t guess at prices or offers. A trainer’s prices only appear when they give them to us, with the date." },
   { title: "Trainers stay in control", body: <>Any trainer can ask us to correct or remove their listing, and we do it. <Link href="/remove" className="font-semibold text-ink underline">Request a change</Link>.</> },
+  { title: "Checked by hand", body: <>Every listing is checked against the trainer’s own website before it goes live. <Link href="/how-we-list" className="font-semibold text-ink underline">How we find and check listings</Link>.</> },
 ];
 
 const PAYS: { title: string; body: React.ReactNode }[] = [
@@ -50,7 +51,7 @@ export default async function About() {
 
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
-          <h2 className="display text-3xl sm:text-4xl">Who runs it</h2>
+          <h2 id="ed" className="display scroll-mt-24 text-3xl sm:text-4xl">Who runs it</h2>
           <div className="border-t border-ink pt-4 text-muted">
             <p>
               {BRAND.name} is run by {LEGAL.entity}{firstName && firstName !== LEGAL.entity ? ` (${firstName})` : ""} from Salisbury, Wiltshire.

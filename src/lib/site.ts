@@ -28,3 +28,12 @@ export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 
 /** "17 December 2026", in UK time. */
 export const ukDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+
+/**
+ * The year that search titles carry ("Personal trainers in Leeds (2027)"). January is when the most people look for a
+ * trainer, so it rolls over on 26 December, as the New Year searches start, and shows the coming year from then.
+ */
+export function titleYear(now = new Date()) {
+  const [y, m, d] = now.toLocaleDateString("en-CA", { timeZone: "Europe/London" }).split("-").map(Number);
+  return m === 12 && d >= 26 ? y + 1 : y;
+}

@@ -105,8 +105,8 @@ export const allTownStats = shared(unstable_cache(
     const reach: Record<string, number> = {};
     for (const h of Object.values(home)) reach[h.town] = Math.max(reach[h.town] ?? 0, h.d);
     const found: Record<string, TrainerSummary[]> = {};
-    for (let i = 0; i < CITIES.length; i += 8) {
-      const batch = CITIES.slice(i, i + 8);
+    for (let i = 0; i < CITIES.length; i += 12) {
+      const batch = CITIES.slice(i, i + 12);
       await Promise.all(
         batch.map(async (c) => {
           // Far enough to reach this town's furthest trainer of its own.
@@ -209,6 +209,16 @@ export function townFor(city: string | null | undefined): City | undefined {
   if (!city) return undefined;
   const q = city.trim().toLowerCase();
   return CITIES.find((c) => c.name.toLowerCase() === q || c.slug === q || c.name.toLowerCase().startsWith(`${q} (`));
+}
+
+/** The covered town closest to a point, and how far its centre is. Used when a trainer's own town name isn't one we cover. */
+export function nearestTown(point: { lat: number; lng: number }): { city: City; miles: number } {
+  let best = { city: CITIES[0], miles: Infinity };
+  for (const c of CITIES) {
+    const d = milesBetween(point, c);
+    if (d < best.miles) best = { city: c, miles: d };
+  }
+  return best;
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

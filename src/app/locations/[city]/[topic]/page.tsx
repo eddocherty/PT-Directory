@@ -8,7 +8,7 @@ import { RaceSection } from "@/components/RaceList";
 import Link from "next/link";
 import { RACE_RADIUS, racesNear } from "@/lib/races";
 import { parseFilters, type RawParams } from "@/lib/filters";
-import { abs } from "@/lib/site";
+import { abs, titleYear } from "@/lib/site";
 import { AREA_RADIUS, areaBy, areasIn, type Area } from "@/lib/areas";
 import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, liveTopics, nearbyTowns, townTopicIndexable, type AreaStats, type TownStats } from "@/lib/stats";
 import type { City } from "@/lib/taxonomy";
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await loadArea(city, topic);
   if (a)
     return {
-      title: `Personal trainers in ${a.area.name}, ${a.city.name}: ${a.s.total} near you`,
+      title: `Personal trainers in ${a.area.name}, ${a.city.name} (${titleYear()}): ${a.s.total} near you`,
       description: `Compare ${a.s.total} independent personal trainers and coaches within ${AREA_RADIUS} miles of ${a.area.name}, ${a.city.name}. Free to browse, no sign-up, contact trainers direct.`,
       alternates: { canonical: `/locations/${a.city.slug}/${a.area.slug}` },
       robots: areaIndexable(a.s) ? undefined : { index: false, follow: true },
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load(city, topic);
   if (!d) return {};
   return {
-    title: `${d.topic.people} in ${d.city.name}: compare ${d.count} near you`,
+    title: `${d.topic.people} in ${d.city.name} (${titleYear()}): compare ${d.count} near you`,
     description: `${d.count} independent trainers in and around ${d.city.name} ${d.topic.kind === "home" ? "will come to your home to train you" : d.topic.kind === "gender" ? "are women or run women-only sessions" : `list ${topicLower(d.topic.name)} as a specialism`}. Free to browse, no sign-up, contact them direct.`,
     alternates: { canonical: `/locations/${d.city.slug}/${d.topic.slug}` },
     // Shown to visitors, but only indexed when enough of these trainers are based in this town rather than a neighbour.
