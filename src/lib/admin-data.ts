@@ -74,6 +74,28 @@ async function all<T>(build: (from: number, to: number) => PromiseLike<{ data: T
   }
 }
 
+/** Like all(), but asks for every page at once when we know roughly how many rows there are. Much faster for the
+ *  8,000+ trainers than fetching nine pages one after another. The query must have a stable order. */
+async function allAtOnce<T>(total: number, build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const pages = Math.max(1, Math.ceil(total / 1000));
+  const results = await Promise.all(Array.from({ length: pages }, (_, i) => build(i * 1000, i * 1000 + 999)));
+  const out: T[] = [];
+  for (const { data, error } of results) {
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? []));
+  }
+  // Rows added since the count: pick up anything past the last page the slow way.
+  if (results.at(-1)?.data?.length === 1000) {
+    for (let from = pages * 1000; ; from += 1000) {
+      const { data, error } = await build(from, from + 999);
+      if (error) throw new Error(error.message);
+      out.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+  }
+  return out;
+}
+
 export type TrafficView = "real" | "excluded" | "all";
 
 export async function loadDashboard(days: number, traffic: TrafficView = "real"): Promise<Dashboard> {
@@ -93,15 +115,26 @@ type TrainerRow = {
 };
 type OutreachRow = { trainer_id: string; status: string; notes: string | null; last_contacted: string | null };
 
-export async function loadTrainers(stats: Dashboard["trainer_stats"]): Promise<AdminTrainer[]> {
+/** The admin trainer list. Pass ids to load just those trainers (the Traffic tab only needs its top 10s). */
+export async function loadTrainers(stats: Dashboard["trainer_stats"], ids?: string[]): Promise<AdminTrainer[]> {
   const db = getAdminDb()!;
-  const [rows, outreach] = await Promise.all([
-    all<TrainerRow>((a, b) =>
-      db.from("trainers")
-        .select("id, slug, name, business_name, city, region, postcode_district, website, email, phone, instagram, status, online, is_sample, claimed_by, trainer_styles(style_slug)")
-        .order("name").range(a, b)),
-    all<OutreachRow>((a, b) => db.from("trainer_outreach").select("trainer_id, status, notes, last_contacted").range(a, b)),
-  ]);
+  const cols = "id, slug, name, business_name, city, region, postcode_district, website, email, phone, instagram, status, online, is_sample, claimed_by, trainer_styles(style_slug)";
+  if (ids && ids.length === 0) return [];
+  const [rows, outreach] = ids
+    ? await Promise.all([
+        all<TrainerRow>((a, b) => db.from("trainers").select(cols).in("id", ids).order("name").order("id").range(a, b)),
+        all<OutreachRow>((a, b) => db.from("trainer_outreach").select("trainer_id, status, notes, last_contacted").in("trainer_id", ids).range(a, b)),
+      ])
+    : await (async () => {
+        const [t, o] = await Promise.all([
+          db.from("trainers").select("id", { count: "exact", head: true }),
+          db.from("trainer_outreach").select("trainer_id", { count: "exact", head: true }),
+        ]);
+        return Promise.all([
+          allAtOnce<TrainerRow>(t.count ?? 0, (a, b) => db.from("trainers").select(cols).order("name").order("id").range(a, b)),
+          allAtOnce<OutreachRow>(o.count ?? 0, (a, b) => db.from("trainer_outreach").select("trainer_id, status, notes, last_contacted").order("trainer_id").range(a, b)),
+        ]);
+      })();
   const s = new Map(stats.map((x) => [x.trainer_id, x]));
   const o = new Map(outreach.map((x) => [x.trainer_id, x]));
   return rows.map((t) => ({
