@@ -36,8 +36,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (hub) {
     const n = hubRaces(hub).length;
     const y = hub.kind === "month" ? "" : hubYear(hub);
+    // Month hubs rank 7-11 for "10k races March 2027"-style searches, so their titles name the distances on offer.
+    const kinds = hub.kind === "month" ? monthKinds(hubRaces(hub)).slice(0, 3).map((x) => kindOf(x.t)) : [];
     return {
-      title: `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`,
+      title: kinds.length ? `Races in ${hub.name}: ${join(kinds)} across the UK (${n} races)` : `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`,
       description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up${hub.kind === "type" ? "" : ", from 5Ks to marathons"}, with the race date, a countdown for each and the date to start training.`,
       alternates: { canonical: `/races/${hub.slug}` },
       robots: hubLive(hub) ? undefined : { index: false },
@@ -85,6 +87,25 @@ function HubPage({ hub }: { hub: RaceHub }) {
       </section>
       <section className="mx-auto max-w-7xl px-4 py-12">
         {races.length ? <RaceTable races={races} /> : <p className="text-muted">No races listed here right now. <Link href="/races" className="underline">See every UK race</Link>.</p>}
+        {hub.kind === "month" && monthKinds(races).length > 1 && (
+          <div className="mt-12 grid gap-10 sm:grid-cols-2">
+            {monthKinds(races).map(({ t, races: rs }) => (
+              <div key={t.slug} id={t.slug}>
+                <h2 className="display text-2xl">{t.name} in {hub.name}</h2>
+                <ul className="mt-3 border-t border-line">
+                  {rs.map((r) => (
+                    <li key={r.slug}>
+                      <Link href={`/races/${r.slug}`} className="flex justify-between gap-4 border-b border-line py-2 hover:text-accent">
+                        <span className="font-semibold">{r.name}<span className="block text-sm font-normal text-muted">{r.place}</span></span>
+                        <span className="shrink-0 text-sm text-muted">{r.date ? shortDate(r.date) : raceWhen(r)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
         {faqs.length > 0 && (
           <div className="mt-12 max-w-3xl">
             <h2 className="display text-3xl">{hub.heading}{y ? ` ${y}` : ""}: quick answers</h2>
@@ -348,6 +369,8 @@ const KIND: Record<string, [string, string]> = {
 };
 const kindOf = (h: RaceHub, n = 2) => (KIND[h.slug] ?? [h.name.toLowerCase(), h.name.toLowerCase()])[n === 1 ? 0 : 1];
 const typeHubs = () => RACE_HUBS.filter((h) => h.kind === "type");
+/** The distances on offer in a month, biggest first, each with its races (a race with several distances counts in each). */
+const monthKinds = (races: Race[]) => typeHubs().map((t) => ({ t, races: races.filter(t.match) })).filter((x) => x.races.length).sort((a, b) => b.races.length - a.races.length);
 const nationOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.nation;
 
 /**

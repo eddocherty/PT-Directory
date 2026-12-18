@@ -1205,9 +1205,9 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "personal-trainer-pt-private-trainer-names",
-    title: "PT, personal trainer or private trainer? What each name really means in the UK",
-    summary: "PT, 1-2-1 training, private trainer, mobile PT, coach, instructor: what each name usually means in the UK, and which one fits what you want.",
-    updated: "2026-11-27",
+    title: "PT, personal trainer, private trainer or gym instructor? What each name means in the UK",
+    summary: "PT, 1-2-1 training, private trainer, gym instructor, mobile PT, coach: what each name usually means in the UK, how a personal trainer differs from a gym instructor, and which one fits what you want.",
+    updated: "2026-12-18",
     published: "2026-11-27",
     section: "choosing",
     headline: "PT, 1-2-1, private trainer, coach: the names decoded",
@@ -1217,7 +1217,7 @@ const ALL_ARTICLES: Article[] = [
       "What changes the price is where you train, who else is there and who the trainer works for.",
       "None of these titles is protected by law in the UK, so always ask about qualifications.",
     ],
-    callout: { at: 5, big: "0", text: "of these job titles are protected by law in the UK" },
+    callout: { at: 6, big: "0", text: "of these job titles are protected by law in the UK" },
     sections: [
       {
         heading: "Mostly, they mean the same thing",
@@ -1239,6 +1239,14 @@ const ALL_ARTICLES: Article[] = [
         body: [
           "A private trainer or private PT is usually self-employed. They might rent space in a gym, run their own small studio, train people outdoors or come to your home. You book and pay them directly.",
           "Many gyms also employ trainers, and you usually need a membership there to train with them. LocalPT is built for independent trainers and small studios, so the trainers you find here run their own diaries and set their own way of working.",
+        ],
+      },
+      {
+        heading: "Personal trainer vs gym instructor: what's the difference?",
+        body: [
+          "A gym instructor usually works for a gym. They show new members how the equipment works, run inductions, keep an eye on the gym floor and may write you a general starter programme. In the UK the usual qualification is a Level 2 Certificate in Gym Instructing.",
+          "A personal trainer works with you one to one, or in a small group, and builds sessions and a plan around your goals, history and any injuries, then adjusts it as you progress. The usual qualification is a Level 3 Diploma in Personal Training, which most people take after the Level 2. Many trainers also register with CIMSPA, the professional body for sport and physical activity.",
+          "So a gym instructor helps everyone in the building get started safely, while a personal trainer coaches you specifically. Help from a gym instructor is often included in a membership; a personal trainer is booked and paid for separately. If you want a plan built for you and someone to keep you on track, you want a personal trainer.",
         ],
       },
       {

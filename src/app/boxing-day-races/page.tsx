@@ -15,7 +15,7 @@ const townOf = (r: Race) => CITIES.find((c) => c.slug === r.town);
 export async function generateMetadata(): Promise<Metadata> {
   const n = festiveRaces().length;
   return {
-    title: "Boxing Day and New Year's Day races 2026: UK runs to enter",
+    title: `Boxing Day and New Year races 2026 near you: ${n} UK runs to enter`,
     description: `${n} UK races on Boxing Day, New Year's Eve and New Year's Day 2027, from Santa-hat 5Ks to fell races, each with the date checked on the organiser's own site and local trainers nearby.`,
     alternates: { canonical: "/boxing-day-races" },
     openGraph: { title: `Boxing Day and New Year's Day races | ${SITE_NAME}`, url: "/boxing-day-races", images: [{ url: "/articles/christmas-gifts-for-people-who-train.jpg", width: 1800, height: 1125 }] },
