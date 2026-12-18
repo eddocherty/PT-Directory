@@ -115,7 +115,7 @@ const ALL_ARTICLES: Article[] = [
         heading: "Eating enough when you're not hungry",
         body: [
           "The whole point of these medicines is that you eat less, and the British Nutrition Foundation says people on them typically eat 16 to 39% fewer calories than people on a placebo. That makes every meal count. Muscle needs protein to rebuild after training, so the advice is to eat enough protein and spread it across the day: think eggs, fish, beans, lentils, tofu, dairy, nuts and lean meat.",
-          "If your appetite is very low, put the protein on the plate first. Smaller meals, eaten slowly, can help with the nausea some people get, especially in the days after starting or going up a dose. We've written more about how much protein you need and where to get it.",
+          "If your appetite is very low, put the protein on the plate first. Smaller meals, eaten slowly, can help with the nausea some people get, especially in the days after starting or going up a dose.",
           "These medicines can also blunt thirst, and sickness or diarrhoea can dry you out fast. Drink regularly, especially on training days. If you're struggling to eat or drink much at all, speak to your prescriber or a pharmacist rather than pushing through, and ask to be referred to a dietitian if you need detailed advice.",
         ],
       },
@@ -144,7 +144,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/specialisms/strength", label: "Strength training trainers" },
       { href: "/specialisms/weight-loss", label: "Weight loss trainers" },
-      { href: "/articles/how-much-protein-do-you-need", label: "How much protein do you need?" },
+      { href: "/articles/personal-training-for-weight-loss", label: "Personal training for weight loss" },
       { href: "/articles/how-to-start-lifting-weights", label: "How to start lifting weights" },
     ],
   },
