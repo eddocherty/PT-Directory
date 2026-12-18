@@ -63,7 +63,7 @@ const ALL_ARTICLES: Article[] = [
     slug: "building-muscle-on-weight-loss-jabs",
     title: "Building muscle on weight loss jabs: Mounjaro, Wegovy, Ozempic and strength training",
     headline: "On Mounjaro or Wegovy? Why the weights matter more than ever",
-    summary: "Weight loss jabs and pills like Mounjaro, Wegovy and Ozempic take fat off fast, but some of what goes is muscle. What the trials found, the names explained, and how strength training and protein help you keep what you've got.",
+    summary: "GLP-1 weight loss jabs and pills like Mounjaro, Wegovy and Ozempic take fat off fast, but some of what goes is muscle. What the trials found, the names explained, and how strength training and protein help you keep what you've got.",
     published: "2026-12-18",
     updated: "2026-12-18",
     section: "training",
