@@ -26,7 +26,7 @@ export async function townCard({ eyebrow, place, count, noun, sub, lat, lng }: {
   lat: number;
   lng: number;
 }) {
-  const big = place.length > 20 ? 68 : place.length > 13 ? 84 : place.length > 10 ? 104 : 124;
+  const big = place.length > 22 ? 58 : place.length > 20 ? 68 : place.length > 13 ? 84 : place.length > 10 ? 104 : 124;
   const scale = 4.6;
   return new ImageResponse(
     (
