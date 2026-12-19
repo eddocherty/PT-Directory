@@ -26,8 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
       openGraph: { title: `Is your parkrun on for New Year's Day? | ${SITE_NAME}`, url: "/christmas-parkruns", images: [{ url: "/photos/parkrun-finish-sign.jpg", width: 1800, height: 1500 }] },
     };
   return {
-    title: `Which parkruns are on Christmas Day 2026? All ${n.christmas} near you, plus New Year's Day`,
-    description: `Find the parkruns on near you this Christmas Day: ${n.christmas} UK events confirmed, and ${n.newYear} on New Year's Day 2027. Type your town, sort by distance, see which run both days. Checked ${checkedLabel}.`,
+    // Search Console, Dec 2026: people search "christmas day parkruns 2026" and "christmas parkruns 2026 near me". The
+    // title now starts with those words and fits in Google's width; the old question-style title was cut off.
+    title: `Christmas Day parkruns 2026: all ${n.christmas} UK events, find yours near you`,
+    description: `Is your parkrun on for Christmas Day 2026? ${n.christmas} UK events are confirmed, and ${n.newYear} on New Year's Day 2027. Type your town or sort by distance. Checked ${checkedLabel}.`,
     alternates: { canonical: "/christmas-parkruns" },
     openGraph: { title: `Is your parkrun on for Christmas Day? | ${SITE_NAME}`, url: "/christmas-parkruns", images: [{ url: "/photos/parkrun-finish-sign.jpg", width: 1800, height: 1500 }] },
   };
