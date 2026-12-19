@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import localFont from "next/font/local";
 import { LEGAL } from "@/lib/legal";
-import { INDEXABLE, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
+import { ROSTRA_URL, INDEXABLE, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 import { Logo } from "@/components/Logo";
 import { FROM_PRICE } from "@/lib/products";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
@@ -96,6 +96,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/january-fitness" className="text-paper/70 hover:text-paper">January fitness near you</Link>
               <Link href="/articles" className="text-paper/70 hover:text-paper">Articles</Link>
               <Link href="/register" className="text-paper/70 hover:text-paper">Register as a trainer</Link>
+              <a href={ROSTRA_URL} className="text-paper/70 hover:text-paper">For personal trainers: run your business with Rostra</a>
               <Link href="/match" className="text-paper/70 hover:text-paper">Find your training match</Link>
               <Link href="/tools" className="text-paper/70 hover:text-paper">Free tools</Link>
               <Link href="/fitness-map" className="text-paper/70 hover:text-paper">UK fitness map</Link>

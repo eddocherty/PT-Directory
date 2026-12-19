@@ -22,6 +22,9 @@ export const SITE_URL = CUSTOM_DOMAIN_LIVE
 /** Only the production deployment is indexed. Preview builds tell search engines to stay away. */
 export const INDEXABLE = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : false;
 
+/** Rostra, our sister app for running a PT business (same owner). Linked from the footer, free listings and /register. */
+export const ROSTRA_URL = "https://rostra.coach";
+
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@example.com";
 
 export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;

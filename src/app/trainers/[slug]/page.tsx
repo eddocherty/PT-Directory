@@ -12,7 +12,7 @@ import { Avatar } from "@/components/Avatar";
 import { ArticleCard } from "@/components/NextUp";
 import { articlesForTopics } from "@/lib/articles";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
-import { abs, SITE_NAME } from "@/lib/site";
+import { ROSTRA_URL, abs, SITE_NAME } from "@/lib/site";
 import { allTownStats, countySlug, nearestTown, townFor } from "@/lib/stats";
 import { Rows, type Row } from "@/components/TownGuide";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
@@ -451,6 +451,7 @@ export default async function TrainerPage({ params }: Props) {
           {!t.is_paid && <p className="mt-4 px-2 text-xs text-muted">
             Is this your listing?{" "}
             <Link href={`/remove?listing=${t.slug}`} className="underline hover:text-ink">Request removal or a correction</Link>.
+            {" "}Run your own PT business? <a href={ROSTRA_URL} className="underline hover:text-ink">Rostra does your bookings, payments and client records</a>.
           </p>}
           <details id="badge" className="mt-3 scroll-mt-24 px-2 text-xs text-muted">
             <summary className="cursor-pointer underline hover:text-ink">Add a “Find me on {SITE_NAME}” badge to your website</summary>
