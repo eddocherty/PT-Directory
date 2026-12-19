@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     "/charts/[image]": ["./private/fonts/*.ttf"],
     "/badge.svg": ["./private/fonts/*.ttf"],
     "/opengraph-image": ["./private/fonts/*.ttf"],
+    // Town, specialism and neighbourhood share cards.
+    "/locations/**": ["./private/fonts/*.ttf"],
   },
   async redirects() {
     // The old Guides section became Articles (27 Nov 2026). Permanent redirects keep old links and Google rankings.

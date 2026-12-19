@@ -201,7 +201,7 @@ export default async function JanuaryTownPage({ params }: Props) {
                     ))}
                   </ul>
                   <p className="mt-3 text-sm">
-                    <Link href="/christmas-parkruns" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Every parkrun on Christmas Day and New Year’s Day</Link>
+                    <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Every parkrun on New Year’s Day</Link>
                   </p>
                 </>
               )}

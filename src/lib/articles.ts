@@ -60,6 +60,77 @@ export type Article = {
 
 const ALL_ARTICLES: Article[] = [
   {
+    slug: "quitters-day-how-not-to-give-up",
+    title: "Quitter's Day 2027: why people give up on 8 January, and how not to",
+    headline: "Quitter's Day is Friday 8 January. Here's how to still be going on the 9th",
+    summary: "Fitness app Strava found the second Friday in January is when the New Year rush starts to fade. What the data and the research say about why people stop, and the small changes that keep you going.",
+    published: "2027-01-04",
+    updated: "2027-01-04",
+    section: "body-mind",
+    photo: { alt: "A man running alone on an outdoor track at night, blurred with speed, in black and white", credit: "Nikita Pishchugin", source: "https://unsplash.com/photos/man-running-on-a-track-at-night-6XWZ30w-p28" },
+    quick: [
+      "Quitter's Day is the second Friday in January, Friday 8 January in 2027.",
+      "A big study found people who aimed to do something new did better than people trying to stop something.",
+      "Missing one day barely dents a new habit. Missing lots of them does.",
+    ],
+    callout: { at: 2, big: "66 days", text: "the average time it took people in a UCL study for a new daily habit to feel automatic. It ranged from 18 to 254" },
+    shop: "beginner-gym-plan",
+    sections: [
+      {
+        heading: "The day the January rush runs out",
+        body: [
+          "Back in January 2018, the fitness app Strava looked at 31.5 million activities its users had uploaded that month, including more than 4 million in the UK. The biggest drop came on the second Friday, when uploads fell 17.3% below what Strava would expect for a January weekday.",
+          "The name Quitter's Day stuck, and the second Friday in January is now the date most people give for it. In 2027 that's Friday 8 January. Strava has pinned it to other days in other years, so don't treat it as science. Treat it as a warning: the first week runs on excitement, and the second is where real life comes back.",
+        ],
+      },
+      {
+        heading: "Why the second week is the hard one",
+        body: [
+          "By the second week the novelty has gone, work is back to full speed, the evenings are still dark by four, and the first round of aching legs has arrived. Nothing has gone wrong. It's just the point where motivation stops doing the work and a routine has to take over.",
+          "That's why the people still going in February often aren't the ones who started hardest. They're the ones who started with something small enough to keep doing on a bad day.",
+        ],
+      },
+      {
+        heading: "What the research says works",
+        body: [
+          "In 2020, researchers at Stockholm University published one of the biggest studies of New Year resolutions, following 1,066 people for a year. The most common resolutions were about physical health (33%), weight loss (20%) and eating habits (13%). After a year, about 55% said they had kept theirs.",
+          "The clearest finding was about how the goal was worded. People who aimed to do something new, like “go for a run three mornings a week”, were more successful (58.9%) than people trying to stop or avoid something, like “stop eating sugar” (47.1%). So frame your goal as something to do, not something to give up.",
+          "A little support helped too. People who got some support, such as tips and follow-up from the researchers, did better than people who got none. Interestingly, the group given the most support did no better than the group given none, so you don't need a full programme. You need something, or someone, nudging you along.",
+        ],
+      },
+      {
+        heading: "One missed day won't undo it",
+        body: [
+          "A well-known study from University College London asked volunteers to repeat a new healthy habit every day, such as a run before dinner, and track how automatic it felt. On average it took 66 days to feel automatic, with a range from 18 days to a predicted 254. So if it still feels like hard work in week two, that's normal.",
+          "The same study found that missing a single day had little effect on building the habit. What hurt was missing lots of days. That's the most useful thing to remember on 8 January: one skipped session doesn't matter. The rule that works is never miss twice. Just turn up to the next one.",
+        ],
+      },
+      {
+        heading: "Five ways to get past 8 January",
+        body: [
+          "Book it, don't hope for it. Put your sessions in the diary for the next two weeks now, with days and times, like you would any appointment.",
+          "Shrink the bad-day version. Decide what you'll do on a day you really don't want to. Ten minutes, a walk instead of a run, one set instead of three. Doing a small version keeps the habit alive.",
+          "Get someone expecting you. A friend, a club, a class, a Saturday parkrun or a personal trainer. It's much harder to skip something when someone will notice.",
+          "Change the goal, not the habit. If you've found you hate the treadmill, switch to swimming, Pilates or a bootcamp. That's not quitting, it's finding the thing you'll keep doing.",
+          "Look at what you've done, not what's left. Count the sessions you've done since 1 January. Two weeks of turning up is worth more than any single workout.",
+        ],
+      },
+      {
+        heading: "Where a personal trainer fits",
+        body: [
+          "A trainer is the support-in-person version of all of the above: a booked time, someone expecting you, a plan pitched at where you are now rather than where you'd like to be, and someone to adjust it when life gets in the way. Even a short block of sessions can get you through the weeks when most people stop.",
+          "You can find independent personal trainers, running coaches and Pilates instructors near you by town on LocalPT, and contact them direct. Or, if you'd rather go it alone, our plans give you something structured to follow from day one.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/articles/new-year-fitness-resolutions-that-last", label: "New Year fitness resolutions that last past January" },
+      { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a personal trainer in January" },
+      { href: "/january-fitness", label: "January fitness near you" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
     slug: "building-muscle-on-weight-loss-jabs",
     title: "Building muscle on weight loss jabs: Mounjaro, Wegovy, Ozempic and strength training",
     headline: "On Mounjaro or Wegovy? Why the weights matter more than ever",
@@ -2119,6 +2190,7 @@ export const dateLabel = (iso: string, short = false) =>
 
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
+  "quitters-day-how-not-to-give-up": ["confidence", "general-fitness", "running", "bootcamp"],
   "building-muscle-on-weight-loss-jabs": ["weight-loss", "strength", "muscle-gain"],
   "how-much-does-a-personal-trainer-cost": ["confidence", "general-fitness", "bootcamp", "online", "home-visits"],
   "how-to-become-a-personal-trainer": [],

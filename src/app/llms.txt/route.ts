@@ -36,6 +36,7 @@ export async function GET() {
     "## Running and races",
     line("UK running races", "/races", "marathons, halves, 10Ks and 5Ks with countdowns"),
     line("Christmas and New Year parkruns", "/christmas-parkruns"),
+    line("New Year's Day parkruns", "/new-years-day-parkruns"),
     "",
     "## Tools and data",
     line("Fitness tools", "/tools", "calorie, BMI, one-rep max, pace and protein calculators"),
