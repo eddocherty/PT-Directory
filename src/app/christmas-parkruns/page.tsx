@@ -4,25 +4,32 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FestiveParkrunFinder, type FestiveRow } from "@/components/FestiveParkrunFinder";
 import { JsonLd } from "@/components/JsonLd";
-import { CHECKED, FESTIVE_PARKRUNS, REGIONS, SPECIAL_EVENTS_URL, festiveCounts, festiveOver } from "@/lib/festive-parkruns";
-import { milesBetween } from "@/lib/geocode";
-import { ukParkruns } from "@/lib/parkrun";
+import { CHECKED, CHRISTMAS, REGIONS, SPECIAL_EVENTS_URL, festiveCounts, festiveOver } from "@/lib/festive-parkruns";
+import { FESTIVE_TOWN_MILES as TOWN_MILES, festiveRows } from "@/lib/festive-rows";
 import { formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME } from "@/lib/site";
-import { CITIES } from "@/lib/taxonomy";
 
 export const revalidate = 21600;
 
-/** A parkrun counts as "near" a LocalPT town when it starts within this many miles of the town centre. */
-const TOWN_MILES = 12;
+/** From Boxing Day, people searching are after New Year's Day, so the title leads with it. */
+const pastChristmas = (now = new Date()) => now.toISOString().slice(0, 10) > CHRISTMAS;
 
 const checkedLabel = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const n = festiveCounts();
+  if (pastChristmas())
+    return {
+      title: `Which parkruns are on New Year's Day 2027? All ${n.newYear} near you`,
+      description: `${n.newYear} UK parkruns are on for New Year's Day 2027 (Friday 1 January). Type your town or sort by distance, then check the start time on the event's page. Checked ${checkedLabel}.`,
+      alternates: { canonical: "/christmas-parkruns" },
+      openGraph: { title: `Is your parkrun on for New Year's Day? | ${SITE_NAME}`, url: "/christmas-parkruns", images: [{ url: "/photos/parkrun-finish-sign.jpg", width: 1800, height: 1500 }] },
+    };
   return {
-    title: `Which parkruns are on Christmas Day 2026? All ${n.christmas} near you, plus New Year's Day`,
-    description: `Find the parkruns on near you this Christmas Day: ${n.christmas} UK events confirmed, and ${n.newYear} on New Year's Day 2027. Type your town, sort by distance, see which run both days. Checked ${checkedLabel}.`,
+    // Search Console, Dec 2026: people search "christmas day parkruns 2026" and "christmas parkruns 2026 near me". The
+    // title now starts with those words and fits in Google's width; the old question-style title was cut off.
+    title: `Christmas Day parkruns 2026: all ${n.christmas} UK events, find yours near you`,
+    description: `Is your parkrun on for Christmas Day 2026? ${n.christmas} UK events are confirmed, and ${n.newYear} on New Year's Day 2027. Type your town or sort by distance. Checked ${checkedLabel}.`,
     alternates: { canonical: "/christmas-parkruns" },
     openGraph: { title: `Is your parkrun on for Christmas Day? | ${SITE_NAME}`, url: "/christmas-parkruns", images: [{ url: "/photos/parkrun-finish-sign.jpg", width: 1800, height: 1500 }] },
   };
@@ -31,17 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ChristmasParkrunsPage() {
   const n = festiveCounts();
   const over = festiveOver();
-  const coords = new Map((await ukParkruns()).map((e) => [e.slug, e]));
-  const rows: FestiveRow[] = FESTIVE_PARKRUNS.map((p) => {
-    const at = coords.get(p.slug);
-    if (!at) return { ...p };
-    let best: { slug: string; name: string; d: number } | undefined;
-    for (const c of CITIES) {
-      const d = milesBetween(at, c);
-      if (d <= TOWN_MILES && (!best || d < best.d)) best = { slug: c.slug, name: c.name, d };
-    }
-    return { ...p, lat: at.lat, lng: at.lng, town: best && { slug: best.slug, name: best.name } };
-  });
+  const rows: FestiveRow[] = await festiveRows();
   const regionCounts = REGIONS.map((r) => ({ r, n: rows.filter((x) => x.region === r).length })).filter((x) => x.n);
   const bundle = getProduct("new-year-plan-bundle");
 
@@ -87,6 +84,9 @@ export default async function ChristmasParkrunsPage() {
               <p className="mt-5 max-w-2xl text-lg text-muted">
                 {n.christmas} UK parkruns are putting on a free 5k on Christmas morning, and {n.newYear} are on for New Year’s Day.
                 That still leaves most events off, so here is every one that has said yes, by region, with the nearest town and a way to find the closest to you.
+              </p>
+              <p className="mt-4 max-w-2xl text-sm">
+                Only after New Year’s Day? <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">See just the {n.newYear} New Year’s Day parkruns</Link>.
               </p>
               {over && (
                 <p className="mt-4 max-w-2xl border-l-4 border-accent pl-4 text-sm">

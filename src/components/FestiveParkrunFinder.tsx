@@ -37,9 +37,14 @@ function Mark({ on, day }: { on: boolean; day: string }) {
   );
 }
 
-function Row({ r, dist }: { r: FestiveRow; dist?: number }) {
+const COLS = {
+  both: "grid-cols-[minmax(0,1fr)_3.25rem_3.25rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_4.5rem_4.5rem]",
+  one: "grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]",
+};
+
+function Row({ r, dist, ticks }: { r: FestiveRow; dist?: number; ticks: boolean }) {
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem] items-baseline gap-x-3 border-b border-line py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_4.5rem_4.5rem]">
+    <li className={`grid items-baseline gap-x-3 border-b border-line py-2.5 text-sm ${ticks ? COLS.both : COLS.one}`}>
       <span className="min-w-0">
         <a href={`https://www.parkrun.org.uk/${r.slug}/`} rel="noopener" target="_blank" className="font-semibold hover:text-accent">{r.name}</a>
         {r.junior && <span className="text-muted"> (2k, ages 4 to 14)</span>}
@@ -59,30 +64,42 @@ function Row({ r, dist }: { r: FestiveRow; dist?: number }) {
           ""
         )}
       </span>
-      <span className="text-center"><Mark on={r.christmas} day="Christmas Day" /></span>
-      <span className="text-center"><Mark on={r.newYear} day="New Year's Day" /></span>
+      {ticks && (
+        <>
+          <span className="text-center"><Mark on={r.christmas} day="Christmas Day" /></span>
+          <span className="text-center"><Mark on={r.newYear} day="New Year's Day" /></span>
+        </>
+      )}
     </li>
   );
 }
 
-function Head({ label, count }: { label?: string; count?: number }) {
+function Head({ label, count, ticks }: { label?: string; count?: number; ticks: boolean }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem] items-baseline gap-x-3 border-b-2 border-ink pb-2 text-xs font-bold uppercase tracking-wider sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_4.5rem_4.5rem]">
+    <div className={`grid items-baseline gap-x-3 border-b-2 border-ink pb-2 text-xs font-bold uppercase tracking-wider ${ticks ? COLS.both : COLS.one}`}>
       <span className="min-w-0 normal-case tracking-normal">
         {label && <span className="display text-xl sm:text-2xl">{label}</span>}
         {count !== undefined && <span className="ml-2 text-sm font-semibold text-muted">{count}</span>}
       </span>
       <span className="hidden text-muted sm:block">Trainers near</span>
-      <span className="text-center">25 Dec</span>
-      <span className="text-center">1 Jan</span>
+      {ticks && (
+        <>
+          <span className="text-center">25 Dec</span>
+          <span className="text-center">1 Jan</span>
+        </>
+      )}
     </div>
   );
 }
 
-/** Search, day filter and "near me" over the festive parkrun list. Everything is in the HTML before any script runs. */
-export function FestiveParkrunFinder({ rows, regions }: { rows: FestiveRow[]; regions: readonly string[] }) {
+/**
+ * Search, day filter and "near me" over the festive parkrun list. Everything is in the HTML before any script runs.
+ * With `only`, the list is already one day's runs: the day filter and the tick columns are left out.
+ */
+export function FestiveParkrunFinder({ rows, regions, only }: { rows: FestiveRow[]; regions: readonly string[]; only?: "newYear" }) {
   const [q, setQ] = useState("");
-  const [day, setDay] = useState<Day>("either");
+  const [day, setDay] = useState<Day>(only ?? "either");
+  const ticks = !only;
   const [loc, setLoc] = useState<"idle" | "busy" | "denied" | { lat: number; lng: number }>("idle");
 
   const shown = useMemo(() => {
@@ -133,7 +150,7 @@ export function FestiveParkrunFinder({ rows, regions }: { rows: FestiveRow[]; re
           />
         </label>
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
-          <div role="group" aria-label="Which day" className="flex flex-wrap gap-x-5 gap-y-2">
+          {ticks && <div role="group" aria-label="Which day" className="flex flex-wrap gap-x-5 gap-y-2">
             {days.map((d) => (
               <button
                 key={d.key}
@@ -145,7 +162,7 @@ export function FestiveParkrunFinder({ rows, regions }: { rows: FestiveRow[]; re
                 {d.label}
               </button>
             ))}
-          </div>
+          </div>}
           {typeof loc === "object" ? (
             <button type="button" onClick={() => setLoc("idle")} className="border-b-4 border-ink pb-1 text-sm font-bold hover:text-accent">Show all by region</button>
           ) : (
@@ -164,8 +181,8 @@ export function FestiveParkrunFinder({ rows, regions }: { rows: FestiveRow[]; re
 
       {near ? (
         <div className="mt-6">
-          <Head />
-          <ul>{near.map(({ r, d }) => <Row key={r.slug} r={r} dist={d} />)}</ul>
+          <Head ticks={ticks} />
+          <ul>{near.map(({ r, d }) => <Row key={r.slug} r={r} dist={d} ticks={ticks} />)}</ul>
         </div>
       ) : (
         <div className="mt-4 space-y-12">
@@ -175,8 +192,8 @@ export function FestiveParkrunFinder({ rows, regions }: { rows: FestiveRow[]; re
             const id = region.toLowerCase().replace(/[^a-z]+/g, "-");
             return (
               <section key={region} id={id} className="scroll-mt-24">
-                <Head label={region} count={list.length} />
-                <ul>{list.map((r) => <Row key={r.slug} r={r} />)}</ul>
+                <Head label={region} count={list.length} ticks={ticks} />
+                <ul>{list.map((r) => <Row key={r.slug} r={r} ticks={ticks} />)}</ul>
               </section>
             );
           })}

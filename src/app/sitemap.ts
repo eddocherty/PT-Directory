@@ -77,6 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/heart-rate-zone-calculator", 0.7),
     page("/races", 0.7, null, ["/photos/race-crowd.jpg"]),
     page("/christmas-parkruns", 0.7, null, ["/photos/parkrun-finish-sign.jpg"]),
+    page("/new-years-day-parkruns", 0.7, null, ["/photos/winter-woodland-runners.jpg"]),
     page("/boxing-day-races", 0.7, null, ["/articles/christmas-gifts-for-people-who-train.jpg"]),
     page("/january-fitness", 0.7, null, ["/articles/starting-with-a-personal-trainer-in-january.jpg"]),
     ...liveRaceHubs().map((h) => page(`/races/${h.slug}`, 0.6)),
