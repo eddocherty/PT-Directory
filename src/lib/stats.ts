@@ -182,15 +182,8 @@ export const townIndexable = (s: TownStats | undefined) => (s?.own ?? 0) >= MIN_
  */
 export const LOW_DEMAND_TOWN_TOPICS = new Set(["general-fitness", "functional", "flexibility", "mobility"]);
 
-/**
- * A town's specialism page needs more of its own trainers than a town page before Google is asked to index it. With three
- * or four it mostly repeats the town page, and ~120 town specialism pages were "crawled, not indexed" in Search Console
- * (Dec 2026). They stay live for visitors, and come back into the index by themselves as listings grow.
- */
-export const MIN_TOWN_TOPIC_TRAINERS = 5;
-
 export const townTopicIndexable = (s: TownStats | undefined, topic: string) =>
-  !LOW_DEMAND_TOWN_TOPICS.has(topic) && (s?.ownTopics[topic] ?? 0) >= MIN_TOWN_TOPIC_TRAINERS;
+  !LOW_DEMAND_TOWN_TOPICS.has(topic) && (s?.ownTopics[topic] ?? 0) >= MIN_TRAINERS;
 
 /** Other towns closest to this one that have trainers listed. */
 export function nearbyTowns(city: City, stats: Record<string, TownStats>, n = 6, topic?: string): City[] {
