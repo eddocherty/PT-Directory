@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/brand";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { CONTACT_EMAIL, ROSTRA_URL } from "@/lib/site";
 import { ONLINE_PRICE_LABEL } from "@/lib/stripe";
 import { CITIES } from "@/lib/taxonomy";
 import { ukCounts } from "@/lib/stats";
@@ -37,6 +37,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   { q: "I’m not listed yet. Can I still join?", a: "Yes. We’ll create your listing and your profile together." },
   { q: "Is there a contract?", a: <>No minimum term. Email <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to cancel and you won’t be charged again.</> },
   { q: "What if I don’t want to pay?", a: "That’s fine. Free listings stay free, for good." },
+  { q: "Can you help with bookings and payments too?", a: <>For that there’s <a className="font-semibold underline" href={ROSTRA_URL}>Rostra, our sister app for personal trainers</a>. It runs your diary, client payments, programmes and invoices from your phone.</> },
 ];
 
 export default async function Register() {
