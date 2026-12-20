@@ -240,14 +240,16 @@ export default async function TrainerPage({ params }: Props) {
   const topicHref = (slug: string) =>
     town && (stats?.[town.slug]?.topics[slug] ?? 0) >= MIN_TRAINERS ? `/locations/${town.slug}/${slug}` : `/specialisms/${slug}`;
   // Sole traders read "Contact Nate"; studios and gyms keep their full name ("Contact Gym 72").
-  const isPerson = !!t.business_name && t.business_name !== t.name && !/^the\s/i.test(t.name);
+  const isPerson = t.source === "puregym" || (!!t.business_name && t.business_name !== t.name && !/^the\s/i.test(t.name));
+  // PTs listed from their PureGym trainer page (no site of their own): the button goes to that page.
+  const gymProfile = t.source === "puregym" && !!t.website && /(^|\.)puregym\.com\//.test(t.website.replace(/^https?:\/\//, ""));
   const first = softBreaks(isPerson ? t.name.split(" ")[0] : t.name);
   // Real listings nobody has claimed yet: enquiries would have no one to read them, so send people to the trainer directly.
   const direct = !t.claimed && !t.is_paid;
   const wa = paid?.whatsapp ? (await import("@/lib/paid")).whatsappNumber(paid.whatsapp) : null;
   const about = paid?.about?.trim() || t.bio;
   const checked = t.last_verified_at ? new Date(t.last_verified_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : null;
-  const sourceLabel = t.source === "osm" ? "OpenStreetMap and their own website" : t.source === "website" ? "their own website" : null;
+  const sourceLabel = t.source === "osm" ? "OpenStreetMap and their own website" : t.source === "website" ? "their own website" : t.source === "puregym" ? "their PureGym trainer profile" : null;
   const where = [t.city, t.region && t.region !== t.city ? t.region : null].filter(Boolean).join(", ");
   const links = [
     t.website && !direct && { label: "Website", href: t.website, track: "website" },
@@ -470,8 +472,8 @@ export default async function TrainerPage({ params }: Props) {
             </p>
             {direct ? (
               <>
-                <p className="mb-4 text-sm">Get in touch with {first} directly through their website.</p>
-                {t.website && <a href={t.website} target="_blank" rel="nofollow noopener" data-track="website" className="btn">Visit {first}’s website</a>}
+                <p className="mb-4 text-sm">Get in touch with {first} directly through {gymProfile ? "their PureGym trainer profile" : "their website"}.</p>
+                {t.website && <a href={t.website} target="_blank" rel="nofollow noopener" data-track="website" className="btn">{gymProfile ? `View ${first}’s gym profile` : `Visit ${first}’s website`}</a>}
               </>
             ) : (
               <EnquiryForm slug={t.slug} firstName={first} />
