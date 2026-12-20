@@ -6,7 +6,21 @@ import { BRAND } from "./src/brand";
 const prodHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const customDomainLive = process.env.VERCEL_ENV === "production" && !!prodHost && !prodHost.endsWith(".vercel.app");
 
+// Security headers on every page (20 Dec 2026 audit). Nothing on the site is meant to be shown inside another
+// site's frame (the fitness map embed is a plain image), so framing is refused, which blocks clickjacking on /admin.
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // "Near me" search uses the visitor's location on our own pages only.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
 const nextConfig: NextConfig = {
+  // Don't advertise the framework in every response.
+  poweredByHeader: false,
   // The whole stylesheet is about 9 KB, so it goes straight into the page instead of a separate request
   // that holds up the first paint on mobile.
   experimental: { inlineCss: true },
@@ -43,6 +57,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/:path*", headers: securityHeaders },
       // Plan covers rarely change, so phones can keep them for a week.
       { source: "/shop/:file*.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },

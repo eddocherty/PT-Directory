@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { sendEnquiry, submitListingRequest, submitReview } from "@/lib/trainers";
 import { recordEvent } from "@/lib/analytics";
+import { SLOW_DOWN, tooMany } from "@/lib/rate-limit";
 
 export type RequestState = { ok?: boolean; error?: string };
 
@@ -12,6 +13,7 @@ export async function sendListingRequest(_prev: RequestState, form: FormData): P
   if (!["removal", "correction"].includes(kind)) return { error: "Unknown request type." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Please enter a valid email address." };
   if (form.get("website")) return { ok: true }; // honeypot: silently drop bots
+  if (await tooMany("request", 5, 60)) return { error: SLOW_DOWN };
   return submitListingRequest({
     kind: kind as "removal" | "correction",
     trainer_slug: String(form.get("listing") ?? "").trim() || undefined,
@@ -30,6 +32,7 @@ export async function sendEnquiryAction(_prev: RequestState, form: FormData): Pr
   const email = str(form, "email", 200);
   if (!name) return { error: "Please tell the trainer your name." };
   if (!EMAIL.test(email)) return { error: "Please enter a valid email address." };
+  if (await tooMany("enquiry", 5, 60)) return { error: SLOW_DOWN };
   const slug = str(form, "slug", 200);
   const result = await sendEnquiry({
     slug, name, email, phone: str(form, "phone", 40), goal: str(form, "goal", 80), message: str(form, "message"),
@@ -48,6 +51,7 @@ export async function submitReviewAction(_prev: RequestState, form: FormData): P
   if (!(rating >= 1 && rating <= 5)) return { error: "Pick a star rating." };
   if (!author_name) return { error: "Please add your name." };
   if (!EMAIL.test(author_email)) return { error: "Please enter a valid email address. We won’t show it." };
+  if (await tooMany("review", 3, 60)) return { error: SLOW_DOWN };
   const review = { slug: str(form, "slug", 200), author_name, author_email, rating, body: str(form, "body") };
   const r = await submitReview(review);
   if (r.ok) {
