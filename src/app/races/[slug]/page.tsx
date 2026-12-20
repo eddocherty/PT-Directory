@@ -25,8 +25,15 @@ export function generateStaticParams() {
   return [...RACES.map((r) => ({ slug: r.slug })), ...RACE_HUBS.map((h) => ({ slug: h.slug }))];
 }
 
-const titleFor = (name: string, year?: string, half = true) =>
-  half ? `${name}${year ? ` ${year}` : ""} training plan: when to start, and a race-day countdown` : `${name}${year ? ` ${year}` : ""}: date, countdown and when to start training`;
+/** "Sun 14 March": the race day, for titles. People search "when is <race> 2027", so the answer goes in the title. */
+const dayLabel = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", timeZone: "Europe/London" }).replace(",", "");
+
+const titleFor = (name: string, year?: string, half = true, date?: string) => {
+  const y = year ? ` ${year}` : "";
+  if (date) return half ? `${name}${y} (${dayLabel(date)}): training plan start and countdown` : `${name}${y}: ${dayLabel(date)}, countdown and when to start training`;
+  return half ? `${name}${y} training plan: when to start, and a race-day countdown` : `${name}${y}: date, countdown and when to start training`;
+};
 
 const hubYear = (h: RaceHub) => hubRaces(h).find((r) => r.date)?.date?.slice(0, 4) ?? "";
 
@@ -55,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${r.name} usually runs in ${raceWhen(r).replace("Usually ", "")}. When to start training, running coaches and parkruns nearby.`;
   const festiveDay = FESTIVE_DAYS.find((d) => d.date === r.date);
   return {
-    title: festiveDay ? `${r.name} ${year}: ${festiveDay.name} race date, distances and entry` : titleFor(r.name, year, hasHalf(r)),
+    title: festiveDay ? `${r.name} ${year}: ${festiveDay.name} race date, distances and entry` : titleFor(r.name, year, hasHalf(r), past ? undefined : r.date),
     description,
     alternates: { canonical: `/races/${r.slug}` },
     robots: past ? { index: false } : undefined,

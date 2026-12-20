@@ -18,6 +18,7 @@ import { allTownStats, ukCounts } from "@/lib/stats";
 import { topicBySlug } from "@/lib/topics";
 import type { Metadata } from "next";
 import { FactStrip } from "@/components/Facts";
+import { SeasonalStrip } from "@/components/SeasonalStrip";
 import { buildFacts } from "@/lib/facts";
 import { TOOLS } from "@/lib/tools";
 import { upcomingRaces } from "@/lib/races";
@@ -113,6 +114,8 @@ export default async function Home() {
           <AllFilters />
         </div>
       </section>
+
+      <SeasonalStrip />
 
       <FactStrip facts={facts} />
 
