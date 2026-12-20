@@ -16,7 +16,7 @@ export function milesAway(d: number) {
 export function TrainerCard({ t }: { t: TrainerSummary }) {
   const specialisms = [...t.styles.map((s) => nameFor(TRAINING_STYLES, s)), ...t.goals.map((g) => nameFor(FITNESS_GOALS, g))];
   return (
-    <Link href={`/trainers/${t.slug}`} className="group flex h-full flex-col overflow-hidden border border-line bg-paper transition hover:-translate-y-1 hover:shadow-lg">
+    <Link href={`/trainers/${t.slug}`} data-shuffle className="card-lift group flex h-full flex-col overflow-hidden border border-line bg-paper">
       <div className="relative aspect-[4/5] overflow-hidden">
         <Avatar t={t} className="h-full w-full transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-x-0 top-0 flex flex-wrap gap-1.5 p-2 sm:p-3">
