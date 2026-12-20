@@ -20,6 +20,7 @@ import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch, getTrainer, isThin, pointOf, type Trainer } from "@/lib/trainers";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
+import { cachedRostraLink } from "@/lib/rostra-link";
 import { isAdmin } from "@/lib/admin-auth";
 import { PaidLayout } from "@/components/paid/PaidLayout";
 import { softBreaks } from "@/lib/soft-breaks";
@@ -214,6 +215,8 @@ export default async function TrainerPage({ params }: Props) {
   const town = townFor(t.city) ?? home?.city;
   // Paying trainers (£10 a month) get the extras ed has added. Free listings never change.
   const paid = t.is_paid ? await (admin ? getPaidProfile : cachedPaidProfile)(t.id) : null;
+  // Rostra subscribers: a "Book a session" link to their Rostra page, where clients can see times and request one.
+  const rostra = paid ? await cachedRostraLink(t.id) : null;
   // A paying trainer's page doesn't list rival trainers nearby. Distances are measured from the trainer when we know
   // where they are, so the list really is the closest trainers to them.
   const centre = point ?? town;
@@ -252,6 +255,7 @@ export default async function TrainerPage({ params }: Props) {
   const sourceLabel = t.source === "osm" ? "OpenStreetMap and their own website" : t.source === "website" ? "their own website" : t.source === "puregym" ? "their PureGym trainer profile" : null;
   const where = [t.city, t.region && t.region !== t.city ? t.region : null].filter(Boolean).join(", ");
   const links = [
+    rostra?.active && rostra.booking_url && { label: "Book a session", href: rostra.booking_url, track: "rostra" },
     t.website && !direct && { label: "Website", href: t.website, track: "website" },
     t.instagram && { label: "Instagram", href: `https://instagram.com/${t.instagram.replace(/^@/, "")}`, track: "instagram" },
     t.phone && { label: "Call", href: `tel:${t.phone}`, track: "phone" },
