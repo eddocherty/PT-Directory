@@ -9,7 +9,7 @@
  * Names drop the word "parkrun". Then update CHECKED.
  */
 
-export const CHECKED = "2026-12-19";
+export const CHECKED = "2026-12-20";
 export const CHRISTMAS = "2026-12-25";
 export const NEW_YEAR = "2027-01-01";
 export const SPECIAL_EVENTS_URL = "https://www.parkrun.org.uk/special-events/";

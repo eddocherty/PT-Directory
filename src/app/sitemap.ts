@@ -28,10 +28,14 @@ const TRAINER_MIN_BIO = 200;
  * 18 Dec 2026: the ~740 profiles with the longest bios (200+ characters) are back in. Every profile now also carries
  * its own "Training near" facts, and these are the ones with the most of their own words, so they're the likeliest
  * to be indexed. Lower TRAINER_MIN_BIO to add more once Google takes them.
+ *
+ * 20 Dec 2026: the 3,070 PureGym listings all share one template bio, and 254 of them passed the 200-character bar,
+ * so near-identical pages were taking sitemap places meant for trainers with their own words. They stay live,
+ * indexable and linked from town pages; they're just not pushed at Google.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [stats, areaStats, uk] = await Promise.all([allTownStats(), allAreaStats(), ukCounts()]);
-  const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = await publishedTrainerSlugs(TRAINER_MIN_BIO).catch(() => []);
+  const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = await publishedTrainerSlugs(TRAINER_MIN_BIO, { skipTemplated: true }).catch(() => []);
   const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: abs(path),
     priority,
