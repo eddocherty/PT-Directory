@@ -8,6 +8,7 @@ import { Logo } from "@/components/Logo";
 import { FROM_PRICE } from "@/lib/products";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { Tracker } from "@/components/Tracker";
+import { SiteMotion } from "@/components/SiteMotion";
 import "./globals.css";
 
 // Fonts are bundled with the site (src/fonts) rather than fetched from Google at build time.
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Link href="/" aria-label="Home"><Logo /></Link>
             {/* Fits a 320px-wide phone: tighter gaps, a short "Search" button label on phones, and Articles from
                 350px up. Links get extra invisible padding (py-3 -my-3) so they're comfortable to tap. */}
-            <div className="flex items-center gap-2 text-sm font-medium min-[385px]:gap-3.5 sm:gap-6">
+            <div data-glide className="relative flex items-center gap-2 text-sm font-medium min-[385px]:gap-3.5 sm:gap-6">
               <Link href="/online" className="-my-3 py-3 text-muted hover:text-ink">Online</Link>
               <Link href="/locations" className="-my-3 hidden py-3 text-muted hover:text-ink sm:inline">Locations</Link>
               <Link href="/specialisms" className="-my-3 hidden py-3 text-muted hover:text-ink md:inline">Specialisms</Link>
@@ -118,6 +119,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </p>
         </footer>
         <Tracker />
+        <SiteMotion />
         <SiteAnalytics />
       </body>
     </html>

@@ -8,6 +8,19 @@ const GAP_MS = 1400; // pause between automatic labels
 const RESUME_MS = 1500; // wait after the pointer leaves before going back to automatic
 const TOUCH_RESUME_MS = 5000; // after a tap, keep the label up this long before going back to automatic
 
+// A ring pings out of the town whose label is showing.
+function ping(dot: Element) {
+  const svg = (dot as SVGElement).ownerSVGElement;
+  if (!svg || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  ring.setAttribute("cx", dot.getAttribute("cx") ?? "0");
+  ring.setAttribute("cy", dot.getAttribute("cy") ?? "0");
+  ring.setAttribute("r", "1");
+  ring.setAttribute("class", "map-ping go");
+  svg.appendChild(ring);
+  setTimeout(() => ring.remove(), 1200);
+}
+
 /**
  * Wraps the UK map and shows a small floating label for a town dot.
  * On its own it drifts slowly between random towns, fading each label in and out. As soon as the
@@ -35,7 +48,24 @@ export function MapHover({ className = "", children, tourMinWidth = 0 }: { class
     const d = (el as HTMLElement).dataset;
     setTip({ name: d.town ?? "", count: d.count ?? "", x: r.left + r.width / 2 - b.left, y: r.top - b.top, tapAgain });
     setVisible(true);
+    ping(dot);
   }, []);
+
+  // Dots near the mouse swell, like a magnifying glass passing over the map.
+  const swell = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !box.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const svg = box.current.querySelector("svg");
+    const m = svg?.getScreenCTM();
+    if (!svg || !m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    svg.querySelectorAll<SVGCircleElement>("circle.map-dot").forEach((c) => {
+      const base = Number(c.dataset.r);
+      const k = Math.max(0, 1 - Math.hypot(Number(c.getAttribute("cx")) - p.x, Number(c.getAttribute("cy")) - p.y) / 9);
+      c.setAttribute("r", (base + k * 1.1).toFixed(2));
+    });
+  };
+  const unswell = () => box.current?.querySelectorAll<SVGCircleElement>("circle.map-dot").forEach((c) => c.setAttribute("r", c.dataset.r ?? "1"));
 
   const fromEvent = (target: EventTarget | null) => {
     setManual(true);
@@ -107,7 +137,8 @@ export function MapHover({ className = "", children, tourMinWidth = 0 }: { class
       className={className}
       onPointerEnter={(e) => e.pointerType === "mouse" && enter()}
       onPointerOver={(e) => e.pointerType === "mouse" && fromEvent(e.target)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && leave()}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") { leave(); unswell(); } }}
+      onPointerMove={swell}
       onPointerDown={onPointerDown}
       onClickCapture={onClickCapture}
       onFocus={(e) => !touching.current && fromEvent(e.target)}

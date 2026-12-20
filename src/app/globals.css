@@ -169,3 +169,123 @@ a.chip:hover, a.chip-ink:hover { @apply text-accent; }
   from { transform: scale(1.06) translateX(1.5%); }
   to { transform: scale(1.06) translateX(-1.5%); }
 }
+
+/* ============================================================
+ * Site motion (ed's picks from the 20 Dec motion demos, A to L).
+ * The behaviour lives in components/SiteMotion.tsx. Everything here is switched off by the
+ * reduced-motion rule near the top, and the mouse-only effects only run on devices with a mouse.
+ * ============================================================ */
+
+/* A: a blue bar glides under the top menu link you're pointing at */
+.nav-glider { position: absolute; left: 0; top: 0; height: 3px; background: var(--accent); pointer-events: none; opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15), width 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15), opacity 0.25s; }
+
+/* B: headline letters rise in, then a blue line draws under the second line */
+.ch { display: inline-block; white-space: pre; animation: ch-rise 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) both; animation-delay: calc(var(--i) * 22ms); }
+.wd { display: inline-block; white-space: nowrap; }
+@keyframes ch-rise { from { opacity: 0; transform: translateY(0.55em) rotate(6deg); } to { opacity: 1; transform: none; } }
+.draw-line { position: relative; }
+.draw-line::after { content: ""; position: absolute; left: 0; bottom: -0.04em; height: 0.07em; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); animation: line-draw 0.9s 0.9s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+@keyframes line-draw { to { transform: scaleX(1); } }
+/* B: soft cobalt glow that follows the mouse around the hero */
+.hero-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(36, 87, 197, 0.13), transparent 60%); }
+.spot-host:hover > .hero-spot { opacity: 1; }
+@media (pointer: coarse) { .hero-spot { display: none; } }
+
+/* C: the button bar fills up behind the words on hover; buttons lean toward the mouse */
+@layer components {
+  .btn, .btn-dark, .btn-ghost { position: relative; isolation: isolate;
+    transition: color 0.3s, padding 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), margin 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), border-color 0.3s, translate 0.25s ease-out; }
+  .btn::before, .btn-dark::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: -4px; height: 0; background: var(--accent);
+    transition: height 0.35s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled), .btn-dark:hover:not(:disabled) { color: var(--paper); border-color: var(--accent); padding-left: 0.6rem; padding-right: 0.6rem; margin-left: -0.6rem; margin-right: -0.6rem; }
+    .btn:hover:not(:disabled)::before, .btn-dark:hover:not(:disabled)::before { height: calc(100% + 4px); }
+  }
+}
+.spark { position: fixed; left: 0; top: 0; width: 6px; height: 6px; background: var(--accent); pointer-events: none; z-index: 80; }
+/* C: the search box makes it obvious you're typing in it */
+.hero-input { caret-color: var(--accent); transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s, padding 0.25s; }
+.hero-input:focus { box-shadow: 0 2px 0 var(--accent); background-color: rgba(36, 87, 197, 0.06); padding-left: 0.6rem; }
+.hero-field .eyebrow { transition: color 0.2s; }
+.hero-field:focus-within .eyebrow { color: var(--accent); }
+/* "Popular" tags: the slash spins on hover */
+a.chip::before { display: inline-block; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+a.chip:hover::before { transform: rotate(180deg) scale(1.3); }
+
+/* D: map dots swell near the mouse, a ring pings out of the nearest town */
+.map-dot { transition: r 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), fill 0.2s; }
+.map-ping { fill: none; stroke: var(--accent); stroke-width: 0.25; opacity: 0; pointer-events: none; }
+.map-ping.go { animation: map-ping 1.1s ease-out forwards; }
+@keyframes map-ping { 0% { opacity: 0.9; r: 1; } 100% { opacity: 0; r: 7; } }
+
+/* E: the town rail only moves when you drag, swipe or press its arrows */
+.rail { scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  --pad: max(1rem, calc((100vw - 80rem) / 2 + 1rem)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+.rail::-webkit-scrollbar { display: none; }
+.rail.dragging { cursor: grabbing; scroll-snap-type: none; }
+.rail-name { display: inline-block; transform: skewX(var(--sk, 0deg)); transition: transform 0.25s ease-out; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+.nudge { animation: nudge 1.6s ease-in-out infinite; }
+
+/* F: numbers roll up like a fruit machine as they come into view */
+.roll-d { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; }
+.roll-d > span { display: flex; flex-direction: column; transition: transform 1.8s cubic-bezier(0.2, 0.8, 0.15, 1); }
+.roll-d > span > i { font-style: normal; height: 1em; line-height: 1; }
+
+/* G: style tiles lean toward the mouse with a light glare and soft layered shadows */
+.tilt-grid { perspective: 900px; }
+.tilt { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.5s; }
+.tilt .glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(300px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.5), transparent 55%); }
+@media (hover: hover) {
+  .tilt:hover { box-shadow: 0 1px 2px rgba(17, 18, 20, 0.05), 0 4px 8px rgba(17, 18, 20, 0.05), 0 10px 20px rgba(17, 18, 20, 0.06), 0 22px 44px rgba(36, 87, 197, 0.12); }
+  .tilt:hover .glare { opacity: 1; }
+}
+.tile-icon { transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.4s; }
+.tilt:hover .tile-icon { transform: translate(-10px, -12px) rotate(-10deg) scale(1.08); opacity: 0.24; }
+
+/* I: trainer cards lift off a shadow, initials shuffle (see SiteMotion) */
+@media (hover: hover) {
+  .card-lift { transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.4s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .card-lift:hover { transform: translate(-5px, -5px); box-shadow: 7px 7px 0 var(--ink); }
+}
+
+/* J: ruled rows draw in left to right; hover wipes the row blue; headings slide up out of a mask */
+.rows-armed > li { position: relative; }
+.rows-armed > li > a { opacity: 0; transform: translateY(10px); }
+.rows-armed > li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.rows-armed.rv-in > li > a { opacity: 1; transform: none; transition: opacity 0.6s, transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); transition-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.rows-armed.rv-in > li::after { animation: rule-sweep 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes rule-sweep { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.row-wipe { position: relative; isolation: isolate; overflow: hidden; }
+.row-wipe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
+.row-wipe .wipe-a, .row-wipe .wipe-b { transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), color 0.3s; }
+@media (hover: hover) {
+  .row-wipe:hover::before { transform: scaleX(1); }
+  .row-wipe:hover .wipe-a { transform: translateX(0.85rem); color: var(--paper); }
+  .row-wipe:hover .wipe-b { transform: translateX(-0.85rem); color: rgba(255, 255, 255, 0.8); }
+}
+.mask-armed { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.mask-armed > span { display: inline-block; transform: translateY(105%); }
+.mask-armed.rv-in > span { transform: none; transition: transform 1s cubic-bezier(0.2, 0.9, 0.2, 1); }
+
+/* K: article photo drifts against the mouse; the headline underline sweeps in */
+.para-img { transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.sweep { background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 3px no-repeat; transition: background-size 0.6s cubic-bezier(0.7, 0, 0.2, 1); }
+.group:hover .sweep { background-size: 100% 3px; }
+
+/* L: a thin blue line across the very top shows how far down the page you are */
+.scroll-prog { position: fixed; left: 0; top: 0; z-index: 60; height: 3px; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); pointer-events: none; }
+/* L: tool rows: a light bar sweeps under the row and the little runner jogs */
+.tool-bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: #9db8f2; transition: width 0.6s cubic-bezier(0.7, 0, 0.2, 1); }
+.group:hover .tool-bar { width: 100%; }
+@keyframes jog { from { transform: translate(0, 0); } 50% { transform: translate(2px, -1.5px); } to { transform: translate(4px, 0); } }
+.group:hover .jog { animation: jog 0.3s infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rows-armed > li > a, .mask-armed > span { opacity: 1 !important; transform: none !important; }
+  .rows-armed > li::after { display: none; }
+  .nudge, .ch { animation: none !important; }
+}

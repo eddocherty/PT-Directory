@@ -80,7 +80,7 @@ export function Avatar({
         <StyleIcon kind={iconFor(t.styles)} />
       </div>
       <div className={`absolute inset-0 flex items-center justify-center ${size === "card" ? "pb-[22%]" : ""}`}>
-        <span className={`display leading-none ${size === "hero" ? "text-8xl sm:text-9xl" : "text-5xl sm:text-6xl"}`}>
+        <span data-ini={initials(t.name)} className={`display leading-none ${size === "hero" ? "text-8xl sm:text-9xl" : "text-5xl sm:text-6xl"}`}>
           {initials(t.name)}
         </span>
       </div>

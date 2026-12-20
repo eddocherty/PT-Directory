@@ -23,6 +23,9 @@ import { buildFacts } from "@/lib/facts";
 import { TOOLS } from "@/lib/tools";
 import { upcomingRaces } from "@/lib/races";
 import { RaceRows } from "@/components/RaceList";
+import { SplitLetters } from "@/components/SplitLetters";
+import { HeroWhere } from "@/components/HeroWhere";
+import { TownRail } from "@/components/TownRail";
 
 /** The home page is the site's hub for "personal trainer directory UK" and the plain "personal trainer" searches,
  *  so its title and description say exactly that, with the real live counts. */
@@ -76,19 +79,20 @@ export default async function Home() {
           ],
         }}
       />
-      <section className="relative overflow-hidden bg-soft text-ink">
+      <section data-spot className="spot-host relative overflow-hidden bg-soft text-ink">
+        <div className="hero-spot" aria-hidden />
         <UkTownMap stats={stats} className="absolute top-8 hidden h-[calc(100%-4rem)] lg:right-[3%] lg:block xl:right-[7%]" />
-        <div className="pointer-events-none relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-20 [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_form]:pointer-events-auto">
-          <h1 className="display text-5xl sm:text-7xl lg:text-8xl">
+        <div className="pointer-events-none relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-20 lg:pr-[23rem] xl:pr-4 [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_form]:pointer-events-auto">
+          <h1 className="display text-5xl sm:text-7xl xl:text-8xl">
             <span className="eyebrow mb-4 block font-sans text-muted">The UK personal trainer directory</span>
-            {TAGLINE_LINES[0]}<br /><span className="text-accent">{TAGLINE_LINES[1]}</span>
+            <SplitLetters text={TAGLINE_LINES[0]} /><br /><SplitLetters text={TAGLINE_LINES[1]} start={TAGLINE_LINES[0].length + 1} className="draw-line text-accent" />
           </h1>
           <form action="/trainers" className="mt-10 flex max-w-3xl flex-col gap-4 text-ink sm:flex-row sm:items-end sm:gap-6">
-            <label className="flex-1">
+            <label className="hero-field flex-1">
               <span className="eyebrow text-muted">Where</span>
-              <input name="location" placeholder="Postcode or town" className="mt-1 block w-full border-b-2 border-ink bg-transparent py-2 text-xl outline-none placeholder:text-muted/70 focus:border-accent" />
+              <HeroWhere />
             </label>
-            <label className="sm:w-56">
+            <label className="hero-field sm:w-56">
               <span className="eyebrow text-muted">Goal</span>
               <select name="goal" defaultValue="" className="mt-1 block w-full border-b-2 border-ink bg-transparent py-2 text-xl outline-none focus:border-accent">
                 <option value="">Any goal</option>
@@ -117,15 +121,16 @@ export default async function Home() {
 
       <SeasonalStrip />
 
+
       <FactStrip facts={facts} />
 
       {/* Styles */}
       <section className="mx-auto max-w-7xl px-4 py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-4xl sm:text-5xl">How do you like to train?</h2>
+          <h2 data-reveal="mask" className="display text-4xl sm:text-5xl"><span>How do you like to train?</span></h2>
           <Link href="/specialisms" className="btn-ghost">All specialisms</Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="tilt-grid grid grid-cols-2 gap-3 md:grid-cols-3">
           {STYLE_TILES.map((slug, i) => {
             const topic = topicBySlug(slug)!;
             const n = uk.topics[slug] ?? 0;
@@ -133,7 +138,8 @@ export default async function Home() {
               <Link
                 key={slug}
                 href={`/specialisms/${slug}`}
-                className={`group flex min-h-[8.5rem] flex-col justify-between gap-4 p-4 transition hover:-translate-y-1 min-[400px]:p-5 sm:aspect-[4/3] md:aspect-[16/9] ${
+                data-tilt
+                className={`tilt group relative flex min-h-[8.5rem] flex-col justify-between gap-4 overflow-hidden p-4 min-[400px]:p-5 sm:aspect-[4/3] md:aspect-[16/9] ${
                   i === 0 ? "bg-accent text-paper" : i % 2 ? "bg-soft" : "bg-zap"
                 }`}
               >
@@ -143,7 +149,9 @@ export default async function Home() {
                   <span className="opacity-90">{n > 0 ? `${n} trainer${n === 1 ? "" : "s"}` : ""}</span>
                   <Arrow className="h-5 w-5 shrink-0 transition group-hover:translate-x-1" />
                 </span>
-                <span className="display tile-title">{TRAINING_STYLES.find((x) => x.slug === slug)?.name ?? topic.name}</span>
+                <span className="display tile-title relative">{TRAINING_STYLES.find((x) => x.slug === slug)?.name ?? topic.name}</span>
+                <TileIcon slug={slug} />
+                <span className="glare" aria-hidden />
               </Link>
             );
           })}
@@ -190,17 +198,17 @@ export default async function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
           <div>
-            <h2 className="display text-4xl sm:text-5xl">What do you want to work on?</h2>
+            <h2 data-reveal="mask" className="display text-4xl sm:text-5xl"><span>What do you want to work on?</span></h2>
             <p className="mt-4 max-w-sm text-muted">Every trainer lists the goals they help with. Pick yours to see who specialises in it.</p>
           </div>
-          <ul className="grid gap-x-8 sm:grid-cols-2">
+          <ul data-reveal="rows" className="grid gap-x-8 sm:grid-cols-2">
             {GOAL_LIST.map((slug) => {
               const topic = topicBySlug(slug)!;
               return (
                 <li key={slug}>
-                  <Link href={`/specialisms/${slug}`} className="group flex items-baseline justify-between gap-4 border-b border-line py-4 hover:border-accent">
-                    <span className="text-lg font-semibold group-hover:text-accent">{topic.name}</span>
-                    <span className="text-sm tabular-nums text-muted">{uk.topics[slug] || ""}</span>
+                  <Link href={`/specialisms/${slug}`} className="row-wipe group flex items-baseline justify-between gap-4 border-b border-line py-4 hover:border-accent">
+                    <span className="wipe-a text-lg font-semibold group-hover:text-accent">{topic.name}</span>
+                    <span className="wipe-b text-sm tabular-nums text-muted">{uk.topics[slug] || ""}</span>
                   </Link>
                 </li>
               );
@@ -215,7 +223,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
             <div>
               <p className="eyebrow text-accent">Find a race</p>
-              <h2 className="display mt-3 text-4xl sm:text-5xl">Got a race in mind?</h2>
+              <h2 data-reveal="mask" className="display mt-3 text-4xl sm:text-5xl"><span>Got a race in mind?</span></h2>
               <p className="mt-4 max-w-sm text-muted">
                 {races.length} big UK road races coming up, from 5Ks to marathons, each with a countdown and the Monday to start a 12-week plan. Pick one, then find a running coach near you to get you to the start line.
               </p>
@@ -242,18 +250,19 @@ export default async function Home() {
       <section className="bg-ink text-paper">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center">
           <div>
-            <h2 className="display text-4xl sm:text-5xl">Not sure where to start?</h2>
+            <h2 data-reveal="mask" className="display text-4xl sm:text-5xl"><span>Not sure where to start?</span></h2>
             <p className="mt-4 max-w-sm text-paper/70">Free tools that give you a straight answer in under a minute. No sign-up.</p>
           </div>
           <ul className="divide-y divide-paper/15 border-y border-paper/15">
             {TOOLS.map((t) => (
               <li key={t.href}>
-                <Link href={t.href} className="group flex items-center justify-between gap-4 py-5">
+                <Link href={t.href} className="group relative flex items-center justify-between gap-4 py-5">
                   <span>
                     <span className="display block text-2xl group-hover:text-[#9db8f2]">{t.title}</span>
                     <span className="mt-1 block text-sm text-paper/65">{t.text}</span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-paper/70 group-hover:text-paper">{t.time} <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
+                  <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-paper/70 group-hover:text-paper">{t.time} <Runner /></span>
+                  <span className="tool-bar" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -267,7 +276,7 @@ export default async function Home() {
         <div className="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-4 py-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
           <div>
             <p className="eyebrow text-accent">Articles</p>
-            <h2 className="display mt-3 text-4xl sm:text-5xl">Worth a read</h2>
+            <h2 data-reveal="mask" className="display mt-3 text-4xl sm:text-5xl"><span>Worth a read</span></h2>
             <p className="mt-4 max-w-sm text-muted">
               Straight-talking pieces on training, running and Pilates, plus what a PT, 1-2-1 coach, private, mobile or online trainer actually does for you.
             </p>
@@ -287,12 +296,12 @@ export default async function Home() {
           </div>
           <div>
             <p className="eyebrow border-b border-ink pb-3">Latest</p>
-            <Link href={`/articles/${lead.slug}`} className="group mt-5 block">
+            <Link href={`/articles/${lead.slug}`} data-para className="group mt-5 block">
               <div className="relative aspect-[16/9] overflow-hidden bg-soft">
-                <Image src={`/articles/${lead.slug}.jpg`} alt={lead.photo.alt} fill sizes="(min-width: 1024px) 760px, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.02]" />
+                <Image src={`/articles/${lead.slug}.jpg`} alt={lead.photo.alt} fill sizes="(min-width: 1024px) 760px, 100vw" data-para-img className="para-img scale-[1.06] object-cover" />
               </div>
               <p className="chip mt-4">{sectionName(lead.section)}</p>
-              <p className="display mt-2 text-2xl group-hover:text-accent sm:text-3xl">{lead.headline}</p>
+              <p className="display mt-2 text-2xl group-hover:text-accent sm:text-3xl"><span className="sweep">{lead.headline}</span></p>
               <p className="mt-2 max-w-2xl text-muted">{lead.summary}</p>
             </Link>
             <ul className="mt-6 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
@@ -314,26 +323,58 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Cities */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="display mb-6 text-3xl sm:text-4xl">Trainers near you</h2>
-        <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-          {CITIES.filter((c) => c.popular).map((c) => (
-            <li key={c.slug}>
-              <Link href={`/locations/${c.slug}`} className="group flex items-baseline justify-between gap-3 border-b border-line py-3 font-semibold hover:border-accent hover:text-accent">
-                {c.name}
-                {stats[c.slug]?.total ? <span className="text-sm font-medium tabular-nums text-muted">{stats[c.slug].total} trainers</span> : null}
+      {/* F: the headline numbers, rolling up as they come into view. Real live counts. */}
+      {uk.total > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-6">
+          <div className="grid grid-cols-1 border-t border-ink sm:grid-cols-3">
+            {[
+              { n: uk.total, label: "independent trainers listed", href: "/trainers" },
+              { n: CITIES.length, label: "UK towns and cities covered", href: "/locations" },
+              { n: uk.online, label: "coach online too", href: "/online" },
+            ].map((x) => (
+              <Link key={x.label} href={x.href} className="group border-b border-line py-6 pr-6 hover:border-accent">
+                <span data-roll className="display block text-6xl tabular-nums text-accent sm:text-7xl">{x.n.toLocaleString("en-GB")}</span>
+                <span className="mt-3 flex items-center gap-2 text-muted group-hover:text-ink">{x.label} <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></span>
               </Link>
-            </li>
-          ))}
-          <li>
-            <Link href="/locations" className="group flex items-center justify-between gap-3 border-b-2 border-accent py-3 font-semibold text-accent hover:text-ink">
-              All {CITIES.length} towns by county <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-            </Link>
-          </li>
-        </ul>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Cities: a strip of towns that only moves when you drag, swipe or press its arrows */}
+      <TownRail towns={CITIES.filter((c) => c.popular).map((c) => ({ slug: c.slug, name: c.name, total: stats[c.slug]?.total ?? 0 }))} allCount={CITIES.length} />
 
     </>
+  );
+}
+
+/** G: a big faint line drawing for each style tile, which jumps when you point at the tile. */
+const TILE_ICONS: Record<string, React.ReactNode> = {
+  strength: <path d="M10 50h80M18 36v28M28 30v40M72 30v40M82 36v28" />,
+  pilates: <><circle cx="50" cy="22" r="9" /><path d="M50 34v26M50 44l-22 14M50 44l22 14M50 60l-16 26M50 60l16 26" /></>,
+  boxing: <path d="M28 30h34a14 14 0 0 1 14 14v16a14 14 0 0 1-14 14H38a10 10 0 0 1-10-10zM28 50h20" />,
+  yoga: <><circle cx="50" cy="20" r="9" /><path d="M50 32v30M20 50h60M50 62l-22 22h44z" /></>,
+  running: <><circle cx="60" cy="18" r="9" /><path d="M56 32l-12 22 16 10-6 24M44 54l-18 6M58 36l18 10" /></>,
+  bootcamp: <path d="M14 80l20-40 16 24 14-18 22 34z" />,
+};
+function TileIcon({ slug }: { slug: string }) {
+  const icon = TILE_ICONS[slug];
+  if (!icon) return null;
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden className="tile-icon pointer-events-none absolute -bottom-3 -right-2 w-[34%] max-w-[8rem] opacity-[0.11]" fill="none" stroke="currentColor" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">
+      {icon}
+    </svg>
+  );
+}
+
+/** L: the little runner on the tool rows, who jogs while you point at the row. */
+function Runner() {
+  return (
+    <svg viewBox="0 0 22 16" aria-hidden className="h-4 w-5">
+      <g className="jog">
+        <circle cx="13" cy="3" r="2" fill="currentColor" />
+        <path d="M12 6l-3 4 3 2-1 4M9 10l-4 1M12 7l4 2" stroke="currentColor" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+      </g>
+    </svg>
   );
 }
