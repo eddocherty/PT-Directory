@@ -50,12 +50,54 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!t) return {};
   if (t.status !== "published") return { title: `${t.name} (hidden)`, robots: { index: false, follow: false } };
   return {
-    title: `${t.name}, personal trainer${t.city ? ` in ${t.city}` : ""}`,
+    title: profileTitle(t),
     description: describe(t),
     alternates: { canonical: `/trainers/${t.slug}` },
     // Profiles with too little detail stay out of Google; town pages cover them.
     robots: isThin(t) ? { index: false, follow: true } : undefined,
   };
+}
+
+const GYM_STYLES = ["strength", "bodybuilding", "powerlifting", "hiit", "crossfit", "kettlebells", "calisthenics"];
+/** Shorter, search-style words for a title than the filter labels ("Pre & post natal", "CrossFit style"). */
+const FOCUS_WORDS: Record<string, string> = {
+  strength: "strength", crossfit: "CrossFit", boxing: "boxing", running: "running", bootcamp: "bootcamps", hiit: "HIIT",
+  pilates: "Pilates", "reformer-pilates": "reformer Pilates", "pre-post-natal": "pre and postnatal", "older-adults": "over 50s",
+  rehab: "injury rehab", "sports-performance": "sports performance", "competition-prep": "competition prep",
+};
+/** Specialisms too broad to say anything in a title. */
+const VAGUE = new Set(["general-fitness", "functional", "mobility", "flexibility", "confidence"]);
+
+/**
+ * "Name: reformer Pilates classes in Leeds", "Name: personal trainer in Leeds for strength and weight loss".
+ * What the trainer actually does, from their own listed styles, so the result matches the search and stands out from
+ * a page of identical "personal trainer" titles.
+ */
+function profileTitle(t: Trainer) {
+  const has = (x: string) => t.styles.includes(x);
+  const gym = GYM_STYLES.some(has);
+  const only = (x: string) => t.styles.length > 0 && t.styles.every((s) => s === x || VAGUE.has(s));
+  const role =
+    // "Classes" fits both a solo instructor and a studio, and is what people type ("pilates classes coventry").
+    has("reformer-pilates") && !gym ? "reformer Pilates classes"
+    : has("pilates") && !gym ? "Pilates classes"
+    : only("yoga") ? "yoga classes"
+    : only("bootcamp") ? "outdoor bootcamp"
+    : only("running") ? "running coach"
+    : only("boxing") ? "boxing coach"
+    : "personal trainer";
+  const where = t.city ? ` in ${t.city}` : t.online ? " (online)" : "";
+  let title = `${t.name}: ${role}${where}`;
+  if (role === "personal trainer") {
+    const focus = [...t.styles, ...t.goals]
+      .filter((x) => !VAGUE.has(x))
+      .slice(0, 2)
+      .map((x) => FOCUS_WORDS[x] ?? [...TRAINING_STYLES, ...FITNESS_GOALS].find((o) => o.slug === x)?.name.toLowerCase())
+      .filter((x): x is string => !!x);
+    const withFocus = `${title}${focus.length ? ` for ${focus.join(" and ")}` : ""}`;
+    if (focus.length && withFocus.length <= 62) title = withFocus;
+  }
+  return title;
 }
 
 /** Meta description from facts on the page: the headline, then how and where they train, kept near 155 characters. */
