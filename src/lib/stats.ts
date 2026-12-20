@@ -284,7 +284,7 @@ export const allAreaStats = shared(unstable_cache(
     });
     return out;
   },
-  ["all-area-stats-v3"],
+  ["all-area-stats-v4"],
   { revalidate: DAY / 4 },
 ));
 
