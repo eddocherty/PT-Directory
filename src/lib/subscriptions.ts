@@ -49,19 +49,21 @@ export async function syncSubscription(sub: Stripe.Subscription): Promise<{ trai
 }
 
 /**
- * A trainer is paid while any of their subscriptions is live, or while ed has switched them on by hand
- * (paid_manual, e.g. paid by bank transfer). Their main photo shows on cards only while paid.
+ * A trainer is paid while any of their subscriptions is live, while ed has switched them on by hand
+ * (paid_manual, e.g. paid by bank transfer), or while their Rostra plan includes it (rostra_links.active).
+ * Their main photo shows on cards only while paid.
  */
 export async function refreshPaidFlag(trainerId: string, manual?: boolean): Promise<boolean> {
   const db = getAdminDb()!;
-  const [{ data: subs }, { data: t }, { data: p }] = await Promise.all([
+  const [{ data: subs }, { data: t }, { data: p }, { data: rostra }] = await Promise.all([
     db.from("subscriptions").select("status").eq("trainer_id", trainerId),
     db.from("trainers").select("is_paid, paid_since, paid_manual").eq("id", trainerId).maybeSingle(),
     db.from("paid_profiles").select("gallery").eq("trainer_id", trainerId).maybeSingle(),
+    db.from("rostra_links").select("active").eq("trainer_id", trainerId).maybeSingle(),
   ]);
   if (!t) return false;
   const isManual = manual ?? (t.paid_manual === true);
-  const paid = isManual || (subs ?? []).some((s) => PAID_STATUSES.has(s.status as string));
+  const paid = isManual || rostra?.active === true || (subs ?? []).some((s) => PAID_STATUSES.has(s.status as string));
   const photo = paid ? ((p?.gallery as string[] | undefined)?.[0] ?? null) : null;
   await db.from("trainers").update({
     is_paid: paid,

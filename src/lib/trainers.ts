@@ -227,6 +227,13 @@ async function forwardEnquiry(enquiryId: string, trainerIdValue: string, e: { na
     admin.from("paid_profiles").select("enquiry_email").eq("trainer_id", trainerIdValue).maybeSingle(),
   ]);
   if (!t?.is_paid) return;
+  // Rostra subscribers get enquiries in their Rostra inbox (with a phone alert). Email is the fallback.
+  const { getRostraLink, sendToRostra } = await import("./rostra-link");
+  const link = await getRostraLink(trainerIdValue);
+  if (link?.active && (await sendToRostra(link.rostra_trainer_id, e))) {
+    await admin.from("enquiries").update({ forwarded_at: new Date().toISOString(), forward_error: null }).eq("id", enquiryId);
+    return;
+  }
   const to = (p?.enquiry_email as string | null) || (t.email as string | null);
   if (!to) {
     await admin.from("enquiries").update({ forward_error: "No enquiry email saved for this trainer" }).eq("id", enquiryId);

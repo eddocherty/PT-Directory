@@ -477,7 +477,7 @@ async function PaidTab() {
                   <tr key={p.id} className="border-b border-line">
                     <td className="py-2"><Link href={`/admin/paid/${p.slug}`} className="font-semibold underline">{p.name}</Link> <span className="text-muted">{p.city}</span></td>
                     <td>{ukDay(p.paid_since)}</td>
-                    <td>{p.paid_manual ? "Switched on by hand" : p.status ? `${STATUS[p.status] ?? p.status}${p.cancel_at_period_end ? `, ends ${ukDay(p.current_period_end)}` : ""}` : "?"}</td>
+                    <td>{p.paid_manual ? "Switched on by hand" : p.rostra ? "Included with Rostra" : p.status ? `${STATUS[p.status] ?? p.status}${p.cancel_at_period_end ? `, ends ${ukDay(p.current_period_end)}` : ""}` : "?"}</td>
                     <td>{p.filled === 0 ? <span className="font-semibold text-red-700">Nothing added yet</span> : `${p.filled} of 7 sections`}</td>
                     <td className="text-right text-muted">{ukDay(p.updated_at)}</td>
                   </tr>

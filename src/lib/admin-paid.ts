@@ -3,7 +3,7 @@ import { getAdminDb } from "./admin-db";
 
 export type PaidRow = {
   id: string; slug: string; name: string; city: string | null; paid_since: string | null; paid_manual: boolean;
-  status: string | null; current_period_end: string | null; cancel_at_period_end: boolean; updated_at: string | null; filled: number;
+  rostra: boolean; status: string | null; current_period_end: string | null; cancel_at_period_end: boolean; updated_at: string | null; filled: number;
 };
 export type LooseSub = { id: string; email: string | null; name: string | null; status: string; created_at: string };
 export type PickTrainer = { slug: string; name: string; city: string | null };
@@ -11,11 +11,13 @@ export type PickTrainer = { slug: string; name: string; city: string | null };
 /** Everything the "Paid profiles" tab in /admin shows. */
 export async function loadPaid(): Promise<{ paid: PaidRow[]; unlinked: LooseSub[]; ended: PaidRow[]; trainers: PickTrainer[] }> {
   const db = getAdminDb()!;
-  const [subs, paidTrainers, profiles] = await Promise.all([
+  const [subs, paidTrainers, profiles, rostraLinks] = await Promise.all([
     db.from("subscriptions").select("id, trainer_id, email, name, status, current_period_end, cancel_at_period_end, created_at").order("created_at", { ascending: false }).limit(2000),
     db.from("trainers").select("id, slug, name, city, paid_since, paid_manual, is_paid").or("is_paid.eq.true,paid_manual.eq.true").limit(5000),
     db.from("paid_profiles").select("trainer_id, updated_at, about, gallery, videos, prices, workouts, sections, reviews").limit(5000),
+    db.from("rostra_links").select("trainer_id").eq("active", true).limit(5000),
   ]);
+  const viaRostra = new Set((rostraLinks.data ?? []).map((r) => r.trainer_id as string));
   if (subs.error) throw new Error(subs.error.message);
   const prof = new Map((profiles.data ?? []).map((p) => [p.trainer_id as string, p]));
   const filled = (id: string) => {
@@ -28,7 +30,7 @@ export async function loadPaid(): Promise<{ paid: PaidRow[]; unlinked: LooseSub[
 
   const paid: PaidRow[] = (paidTrainers.data ?? []).filter((t) => t.is_paid).map((t) => {
     const s = latest.get(t.id);
-    return { id: t.id, slug: t.slug, name: t.name, city: t.city, paid_since: t.paid_since, paid_manual: t.paid_manual,
+    return { id: t.id, slug: t.slug, name: t.name, city: t.city, paid_since: t.paid_since, paid_manual: t.paid_manual, rostra: viaRostra.has(t.id),
       status: s?.status ?? null, current_period_end: s?.current_period_end ?? null, cancel_at_period_end: s?.cancel_at_period_end ?? false,
       updated_at: (prof.get(t.id)?.updated_at as string | undefined) ?? null, filled: filled(t.id) };
   }).sort((a, b) => (b.paid_since ?? "").localeCompare(a.paid_since ?? ""));
@@ -41,7 +43,7 @@ export async function loadPaid(): Promise<{ paid: PaidRow[]; unlinked: LooseSub[
     : { data: [] };
   const ended: PaidRow[] = (endedT ?? []).map((t) => {
     const s = latest.get(t.id)!;
-    return { id: t.id, slug: t.slug, name: t.name, city: t.city, paid_since: null, paid_manual: false, status: s.status,
+    return { id: t.id, slug: t.slug, name: t.name, city: t.city, paid_since: null, paid_manual: false, rostra: false, status: s.status,
       current_period_end: s.current_period_end, cancel_at_period_end: s.cancel_at_period_end, updated_at: null, filled: filled(t.id) };
   });
 

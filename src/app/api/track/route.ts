@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { recordEvent } from "@/lib/analytics";
 import { ADMIN_COOKIE, MINE_COOKIE, isMineValue, isValidSession, makeMineValue, mineCookieOptions } from "@/lib/admin-auth";
 
-const DETAILS = new Set(["website", "instagram", "phone", "email", "contact_button"]);
+const DETAILS = new Set(["website", "instagram", "phone", "email", "contact_button", "whatsapp", "rostra"]);
 
 export async function POST(req: NextRequest) {
   const res = new NextResponse(null, { status: 204 });
