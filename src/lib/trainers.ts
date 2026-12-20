@@ -281,15 +281,15 @@ export const isThin = (t: { bio: string | null }) => (t.bio?.trim().length ?? 0)
  * Every published, real trainer's slug, for the sitemap. Thin profiles are left out.
  * Supabase returns at most 1,000 rows per request, so this reads the table in pages of 1,000.
  */
-export async function publishedTrainerSlugs(minBio = 0): Promise<{ slug: string; updated_at: string | null }[]> {
+export async function publishedTrainerSlugs(minBio = 0, opts: { skipTemplated?: boolean } = {}): Promise<{ slug: string; updated_at: string | null }[]> {
   const db = getSupabase();
   if (!db) return [];
-  type Row = { slug: string; updated_at: string | null; bio: string | null };
+  type Row = { slug: string; updated_at: string | null; bio: string | null; source: string | null };
   const rows: Row[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
       .from("trainers")
-      .select("slug, updated_at, bio")
+      .select("slug, updated_at, bio, source")
       .eq("status", "published")
       .eq("is_sample", false)
       .order("slug")
@@ -300,6 +300,8 @@ export async function publishedTrainerSlugs(minBio = 0): Promise<{ slug: string;
   }
   return rows
     .filter((t) => !isThin(t) && (t.bio?.trim().length ?? 0) >= minBio)
+    // PureGym listings (batch 43) share one template bio, so their text is near-identical from profile to profile.
+    .filter((t) => !opts.skipTemplated || t.source !== "puregym")
     .map(({ slug, updated_at }) => ({ slug, updated_at }));
 }
 

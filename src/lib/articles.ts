@@ -60,6 +60,77 @@ export type Article = {
 
 const ALL_ARTICLES: Article[] = [
   {
+    slug: "do-you-really-gain-weight-at-christmas",
+    title: "Do you really gain weight at Christmas? What the studies actually found",
+    headline: "The Christmas weight gain is real. It's just much smaller than you think",
+    summary: "Studies that weighed people before and after the festive season found most gain well under a kilo, far less than they guess. The catch is that some of it stays. What the research found, and the small habits that made a difference.",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    section: "nutrition",
+    photo: { alt: "A runner dressed as Father Christmas, mid-stride in a city road race", credit: "Jim Luo", source: "https://unsplash.com/photos/man-in-santa-costume-running-a-race-27To-SUJKGY" },
+    quick: [
+      "In the best-known study, people gained about 0.37kg over the holidays, not the several kilos they guessed.",
+      "The catch: most people didn't lose it again, so small gains can add up over the years.",
+      "Weighing yourself a couple of times a week and staying active both made a difference in trials.",
+    ],
+    callout: { at: 0, big: "0.37kg", text: "the average weight gained over the holiday season by 195 adults in a US study, under a pound" },
+    shop: "new-year-plan-bundle",
+    sections: [
+      {
+        heading: "Less than a pound, on average",
+        body: [
+          "The study most people quote was run by the US National Institutes of Health and published in the New England Journal of Medicine in 2000. Researchers weighed 195 adults every six weeks from autumn to spring, so they could see exactly what the holidays did.",
+          "Between Thanksgiving and New Year's Day, the average gain was 0.8lb, about 0.37kg. Fewer than 1 in 10 people put on more than 5lb. And the volunteers thought they had gained far more: on average they overestimated it by a little over 3lb.",
+          "So if you've been told everyone piles on half a stone at Christmas, the evidence says otherwise. For most people it's a few hundred grams.",
+        ],
+      },
+      {
+        heading: "It happens in other countries too",
+        body: [
+          "That first study was American, so in 2016 a team writing in the same journal looked at 2,924 people in the United States, Germany and Japan who weighed themselves on smart scales. In all three countries, weight was about 0.5% higher ten days after Christmas than ten days before. For someone weighing 80kg, that's roughly 400g.",
+          "The researchers looked at other national holidays too, and those showed smaller bumps, around 0.2% to 0.3%. The festive season stood out in every country.",
+        ],
+      },
+      {
+        heading: "The catch: it tends to stay",
+        body: [
+          "The interesting part isn't the size of the gain. It's what happened afterwards. In the 2000 study, the people who came back to be weighed the following autumn had not lost their holiday weight. Over the whole year they ended up 1.4lb heavier, and much of that came from the festive season.",
+          "The 2016 study found much the same: about half the Christmas gain was still there months later. A few hundred grams a year is nothing to worry about over one Christmas. Over twenty Christmases it's part of why many people slowly gain weight through adult life.",
+        ],
+      },
+      {
+        heading: "What helped in a British trial",
+        body: [
+          "In 2018 the BMJ published a trial from the Universities of Birmingham and Loughborough, called Winter Weight Watch. It followed 272 adults over Christmas 2016 and 2017. Half got a short healthy living leaflet. The other half were asked to weigh themselves at least twice a week, given ten tips for managing weight, and shown how much exercise it takes to burn off festive food and drink.",
+          "Some of those examples stick in the mind. A mince pie took about 21 minutes of running to burn off, and a small glass of mulled wine about 33 minutes of walking. By the end of the trial, the group weighing themselves and getting the tips were 0.49kg lighter on average than the leaflet group, who had gained a little weight while the others hadn't.",
+          "The researchers also estimated that someone could eat around 6,000 calories on Christmas Day alone. That's roughly three times the 2,000 calories NHS guidance gives as a typical daily figure for women, and more than double the 2,500 for men.",
+        ],
+      },
+      {
+        heading: "What this means for your Christmas",
+        body: [
+          "Enjoy the day. One big dinner won't make a meaningful difference on its own, and the evidence says the gain most people worry about is much smaller than they think. Christmas is a time for food and people, not for guilt, and nobody at the table needs a lecture.",
+          "What the research does suggest is that the weeks around it matter more than the day itself. In the 2000 study, the people who were more active gained the least, and some lost weight. Keeping up a daily walk, going to a Christmas Day or New Year's Day parkrun, or booking a couple of short sessions keeps you moving while the routine is off.",
+          "Checking in with the scales a couple of times a week was enough to make a difference in the Winter Weight Watch trial. If weighing yourself isn't for you, noticing how your usual clothes fit does a similar job.",
+        ],
+      },
+      {
+        heading: "Then pick it back up in January",
+        body: [
+          "The real lesson from the studies is to get back to normal soon after the holidays, so a few hundred grams doesn't become a permanent part of the year. That doesn't mean a crash diet in January. It means your usual routine, back in the diary.",
+          "If you'd like help with that, you can find independent personal trainers, running coaches and Pilates instructors near you by town on LocalPT, and contact them direct. Or try our calorie calculator for a rough idea of what you need day to day.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/articles/staying-active-over-christmas", label: "How to stay active over Christmas" },
+      { href: "/christmas-parkruns", label: "Which parkruns are on Christmas Day and New Year's Day" },
+      { href: "/tools/calorie-calculator", label: "Calorie calculator" },
+      { href: "/articles/new-year-fitness-resolutions-that-last", label: "New Year fitness resolutions that last past January" },
+      { href: "/locations", label: "Personal trainers by town" },
+    ],
+  },
+  {
     slug: "quitters-day-how-not-to-give-up",
     title: "Quitter's Day 2027: why people give up on 8 January, and how not to",
     headline: "Quitter's Day is Friday 8 January. Here's how to still be going on the 9th",
