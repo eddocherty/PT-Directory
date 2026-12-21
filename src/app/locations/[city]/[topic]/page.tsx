@@ -68,7 +68,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load(city, topic);
   if (!d) return {};
   return {
-    title: `${d.topic.people} in ${d.city.name} (${titleYear()}): compare ${d.count} near you`,
+    // "pilates near me" is the site's best clicking search (Search Console, Dec 2026), and people look for Pilates
+    // "classes" rather than "instructors", so the two Pilates specialisms are titled in those words.
+    title:
+      d.topic.slug === "pilates"
+        ? `Pilates classes in ${d.city.name} (${titleYear()}): ${d.count} instructors and studios near you`
+        : d.topic.slug === "reformer-pilates"
+          ? `Reformer Pilates in ${d.city.name} (${titleYear()}): ${d.count} studios and classes near you`
+          : `${d.topic.people} in ${d.city.name} (${titleYear()}): compare ${d.count} near you`,
     description: `${d.count} independent trainers in and around ${d.city.name} ${d.topic.kind === "home" ? "will come to your home to train you" : d.topic.kind === "gender" ? "are women or run women-only sessions" : `list ${topicLower(d.topic.name)} as a specialism`}. Free to browse, no sign-up, contact them direct.`,
     alternates: { canonical: `/locations/${d.city.slug}/${d.topic.slug}` },
     // Shown to visitors, but only indexed when enough of these trainers are based in this town rather than a neighbour.

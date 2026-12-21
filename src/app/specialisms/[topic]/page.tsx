@@ -13,6 +13,16 @@ import { cachedSearch } from "@/lib/trainers";
 import { articles } from "@/lib/articles";
 import { RaceSection } from "@/components/RaceList";
 import { upcomingRaces } from "@/lib/races";
+import { ONLINE_PAGES } from "@/lib/online";
+
+/**
+ * Search Console, 13-19 Dec 2026: "pilates near me" is the site's best clicking search (position 21), and people search
+ * for Pilates "classes", not "instructors". These two pages get titles in those words; the rest keep the default.
+ */
+const TITLES: Record<string, (n: number) => string> = {
+  pilates: (n) => `Pilates classes near me (${titleYear()}): ${n.toLocaleString("en-GB")} instructors by town`,
+  "reformer-pilates": (n) => `Reformer Pilates near me (${titleYear()}): ${n.toLocaleString("en-GB")} studios by town`,
+};
 
 type Props = { params: Promise<{ topic: string }>; searchParams: Promise<RawParams> };
 
@@ -23,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // A UK page with fewer than three trainers would be thin, so it stays out of Google until the specialism fills up.
   const thin = (uk.topics[topic.slug] ?? 0) < MIN_TRAINERS;
   return {
-    title: `${topic.people} near you (${titleYear()}): find one in your town`,
+    title: TITLES[topic.slug]?.(uk.topics[topic.slug] ?? 0) ?? `${topic.people} near you (${titleYear()}): find one in your town`,
     description: TOPIC_INTROS[topic.slug]?.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".") ?? `Find independent ${lowerFirst(topic.people)} near you. Browse by town, compare specialisms, then contact trainers directly.`,
     alternates: { canonical: `/specialisms/${topic.slug}` },
     robots: Object.keys(sp).length || thin ? { index: false, follow: true } : undefined,
@@ -76,6 +86,9 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
               title={`${topic.name} by town`}
               items={towns.map((x) => ({ href: `/locations/${x.c.slug}/${topic.slug}`, label: x.c.name, count: x.n }))}
             />
+            {ONLINE_PAGES[topic.slug] && (
+              <LinkList title="Prefer to train at home?" items={[{ href: `/online/${topic.slug}`, label: ONLINE_PAGES[topic.slug].people }]} />
+            )}
             <LinkList
               title="Before you book"
               items={articles().filter((g) => g.related.some((r) => r.href === `/specialisms/${topic.slug}`) || g.slug.startsWith("how-to-check") || g.slug.startsWith("questions"))

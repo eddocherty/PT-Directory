@@ -11,11 +11,12 @@ import { MIN_TRAINERS, TOPICS } from "@/lib/topics";
 import { publishedTrainerSlugs } from "@/lib/trainers";
 import { chartsFor } from "@/lib/charts";
 import { FITNESS_DATA_PATH } from "@/lib/fitness-census";
+import { ONLINE_MIN, onlineCounts, onlineTopics } from "@/lib/online";
 
 export const revalidate = 21600;
 
 /** See the note on sitemap(): only the fullest profiles, by bio length. 0 would list every indexable profile. */
-const TRAINER_MIN_BIO = 200;
+const TRAINER_MIN_BIO = 150;
 
 /**
  * Every page worth indexing. Towns with no trainers and specialism pages under three trainers are left out.
@@ -32,9 +33,12 @@ const TRAINER_MIN_BIO = 200;
  * 20 Dec 2026: the 3,070 PureGym listings all share one template bio, and 254 of them passed the 200-character bar,
  * so near-identical pages were taking sitemap places meant for trainers with their own words. They stay live,
  * indexable and linked from town pages; they're just not pushed at Google.
+ *
+ * 21 Dec 2026: Google had 1,800 pages indexed (up from 102 on 18 Dec) and the 505 profiles it showed averaged
+ * position 40, so the bar drops to 150 characters: about 2,180 profiles instead of 740.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [stats, areaStats, uk] = await Promise.all([allTownStats(), allAreaStats(), ukCounts()]);
+  const [stats, areaStats, uk, online] = await Promise.all([allTownStats(), allAreaStats(), ukCounts(), onlineCounts()]);
   const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = await publishedTrainerSlugs(TRAINER_MIN_BIO, { skipTemplated: true }).catch(() => []);
   const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: abs(path),
@@ -49,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/", 1),
     page("/trainers", 0.8),
     page("/online", 0.8),
+    ...onlineTopics().filter((t) => (online[t.slug] ?? 0) >= ONLINE_MIN).map((t) => page(`/online/${t.slug}`, 0.7)),
     page("/locations", 0.8),
     page("/specialisms", 0.7),
     ...TOPICS.filter((t) => (uk.topics[t.slug] ?? 0) >= MIN_TRAINERS).map((t) => page(`/specialisms/${t.slug}`, 0.7)),

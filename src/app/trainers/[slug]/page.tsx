@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Arrow } from "@/components/Arrow";
 import Link from "next/link";
+import { ONLINE_MIN, ONLINE_PAGES, onlineCounts } from "@/lib/online";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EnquiryForm } from "@/components/EnquiryForm";
@@ -262,6 +263,14 @@ export default async function TrainerPage({ params }: Props) {
     wa && { label: "WhatsApp", href: `https://wa.me/${wa}`, track: "whatsapp" },
   ].filter(Boolean) as { label: string; href: string; track: string }[];
 
+  // Online trainers link to the online pages for their own specialisms, so those pages are reached from profiles too.
+  const onlineCount = t.online ? await onlineCounts() : {};
+  const onlineLinks = t.online
+    ? [...t.styles, ...t.goals]
+        .filter((x) => ONLINE_PAGES[x] && (onlineCount[x] ?? 0) >= ONLINE_MIN)
+        .slice(0, 3)
+        .map((x) => ({ href: `/online/${x}`, label: ONLINE_PAGES[x].people }))
+    : [];
   const reading = articlesForTopics([...t.styles, ...t.goals, ...(t.home_visits ? ["home-visits"] : []), ...(t.online ? ["online"] : [])], 2);
 
   const crumbs = [
@@ -417,6 +426,18 @@ export default async function TrainerPage({ params }: Props) {
                 </div>
               ))}
             </dl>
+            {onlineLinks.length > 0 && (
+              <p className="mt-4 text-sm text-muted">
+                More online coaching:{" "}
+                {onlineLinks.map((l, i) => (
+                  <span key={l.href}>
+                    {i > 0 && ", "}
+                    <Link href={l.href} className="underline decoration-line underline-offset-2 hover:text-accent">{l.label}</Link>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
           </section>
 
           {picture && (

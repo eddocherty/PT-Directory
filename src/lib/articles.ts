@@ -60,6 +60,69 @@ export type Article = {
 
 const ALL_ARTICLES: Article[] = [
   {
+    slug: "pilates-instructor-qualifications",
+    title: "Pilates instructor qualifications in the UK: what to look for before you book",
+    headline: "Is your Pilates instructor qualified? What the letters actually mean",
+    summary: "Anyone can call themselves a Pilates instructor. What the Level 3 matwork qualification covers, why reformer teaching needs extra training, the big teacher-training schools, and five questions to ask before you book.",
+    published: "2027-01-29",
+    updated: "2027-01-29",
+    section: "pilates-yoga",
+    photo: { alt: "Three women lie on mats in a bright studio, each lifting one leg straight up from a bridge", credit: "Jan Suchánek", source: "https://unsplash.com/photos/three-women-doing-bridge-pose-yoga-Mlnt5avLxaY" },
+    quick: [
+      "Pilates instructor isn't a protected title, so ask what they trained in.",
+      "The usual starting point is a Level 3 qualification in teaching mat Pilates.",
+      "Reformer and other equipment need further training on top. Ask about it.",
+    ],
+    sections: [
+      {
+        heading: "Nobody checks the title",
+        body: [
+          "There is no legal licence to teach Pilates in the UK. Anyone can rent a hall, put up a poster and call themselves an instructor. Most instructors are properly trained, and plenty are superb, but the only way to know is to ask.",
+          "That matters more in Pilates than in many classes, because so many people come to it with a sore back, after an injury, during or after pregnancy, or later in life. A good instructor knows when to adapt a move, and when to send you to a physio or GP first.",
+        ],
+      },
+      {
+        heading: "The baseline: a Level 3 in mat Pilates",
+        body: [
+          "CIMSPA, the professional body for the UK sport and physical activity sector, says that to become a Pilates instructor you need a Level 3 qualification in teaching matwork Pilates. Its examples are a Level 3 Diploma in Instructing Pilates Matwork or a Level 3 Diploma in Teaching Pilates.",
+          "These are regulated qualifications from awarding bodies such as Active IQ. The Active IQ diploma, for example, is on the Ofqual register and is assessed by an exam, coursework, a portfolio and a practical where the trainee teaches. Some instructors go on to a Level 4, which CIMSPA describes as a step up from Level 3.",
+          "Many instructors first qualified as gym instructors or personal trainers, so you may also see a Level 2 or a Level 3 in personal training on their website. Those are useful, but on their own they don't mean someone has trained to teach Pilates.",
+        ],
+      },
+      {
+        heading: "Reformer is extra",
+        body: [
+          "The Level 3 matwork qualification covers mat classes. According to CIMSPA, teaching on the equipment comes after it, through further courses: the reformer, the chair, the Cadillac or trapeze table, the ladder barrel and the spine corrector.",
+          "So if you are booking reformer classes, it is fair to ask whether your instructor has trained on the reformer specifically. The machine runs on springs and a moving carriage, and good teaching is what keeps it safe and makes it work.",
+        ],
+      },
+      {
+        heading: "The big teacher-training schools",
+        body: [
+          "Alongside the college and online course providers, there are long-standing Pilates teacher-training schools whose names you will often see on instructors' websites. In the UK these include Body Control Pilates, BASI Pilates and Balanced Body, and you may also see STOTT Pilates, a school that started in Canada.",
+          "These schools run their own teacher training, often with their own route through mat work and then each piece of equipment, and many expect their teachers to keep training once they qualify. Body Control Pilates, for example, runs short courses for qualified teachers on the reformer, Cadillac, chair and ladder barrel.",
+          "You don't need to know the differences between them. What matters is that the instructor can tell you where they trained, what it covered, and what they have done since.",
+        ],
+      },
+      {
+        heading: "Five questions to ask",
+        body: [
+          "Where did you train, and is your qualification for mat, reformer or both? A clear answer is a good sign.",
+          "Are you insured to teach? A self-employed instructor should have insurance that covers the classes they run. It is fine to ask.",
+          "What do you do if someone has back pain, an injury or is pregnant? Listen for questions about you, not a promise that Pilates will fix it.",
+          "Do you keep training? Good instructors go on courses and add to what they know.",
+          "What are your classes like? Size, level and how much hands-on correction you get all vary. Pick what suits you.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/pilates", label: "Pilates classes near you" },
+      { href: "/specialisms/reformer-pilates", label: "Reformer Pilates studios by town" },
+      { href: "/articles/reformer-vs-mat-pilates", label: "Reformer or mat Pilates?" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a personal trainer is qualified" },
+    ],
+  },
+  {
     slug: "do-you-really-gain-weight-at-christmas",
     title: "Do you really gain weight at Christmas? What the studies actually found",
     headline: "The Christmas weight gain is real. It's just much smaller than you think",
