@@ -18,8 +18,10 @@ const PHOTO = "/photos/winter-woodland-runners.jpg";
 export async function generateMetadata(): Promise<Metadata> {
   const n = festiveCounts();
   return {
-    title: `New Year's Day parkrun 2027: all ${n.newYear} UK events on 1 January, near you`,
-    description: `${n.newYear} UK parkruns are on for New Year's Day 2027 (Friday 1 January). Find the nearest, see which junior events run, and what the one-result rule means for a parkrun double. Checked ${checkedLabel}.`,
+    // Search Console, Dec 2026: this page ranks 8-10 for "new year's day parkrun near me"-style searches. The title leads
+    // with those words and the description answers the question straight away.
+    title: `New Year's Day parkruns 2027 near me: all ${n.newYear} UK events on Fri 1 Jan`,
+    description: `Is your parkrun on for New Year's Day? ${n.newYear} UK events run on Friday 1 January 2027. Type your town to find the nearest, see which junior events run, and what the one-result rule means for a parkrun double. Checked ${checkedLabel}.`,
     alternates: { canonical: "/new-years-day-parkruns" },
     openGraph: { title: `Which parkruns are on New Year's Day 2027? | ${SITE_NAME}`, url: "/new-years-day-parkruns", images: [{ url: PHOTO, width: 1800, height: 1125 }] },
   };
