@@ -92,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...liveRaceHubs().map((h) => page(`/races/${h.slug}`, 0.6)),
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
     page("/shop", 0.6),
-    page("/register", 0.5),
+    page("/register", 0.7),
     page("/about", 0.4),
     page("/how-we-list", 0.4),
     ...PRODUCTS.map((p) => page(`/shop/${p.slug}`, 0.5, null, [`/shop/${p.slug}-cover.jpg`])),

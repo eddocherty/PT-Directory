@@ -6,12 +6,16 @@ import { ONLINE_PRICE_LABEL } from "@/lib/stripe";
 import { CITIES } from "@/lib/taxonomy";
 import { ukCounts } from "@/lib/stats";
 import { getAdminDb } from "@/lib/admin-db";
+import { articlesIn } from "@/lib/articles";
+import { JsonLd } from "@/components/JsonLd";
+import { abs } from "@/lib/site";
 
 const PRICE = ONLINE_PRICE_LABEL;
 
 export const metadata: Metadata = {
-  title: "Register as a trainer",
-  description: `Upgrade your ${BRAND.name} listing to a full profile for ${PRICE} a month: photos, video, reviews, your prices and an enquiry form. We build it for you. No contract, cancel any time.`,
+  // Written for what trainers type into Google: listing, advertising and getting clients for a PT business.
+  title: { absolute: `Advertise your personal training business: get listed on ${BRAND.name}` },
+  description: `List and advertise your personal training business on ${BRAND.name}, the UK personal trainer directory. A full profile with photos, video, reviews, prices and an enquiry form is ${PRICE} a month. We build it. No contract.`,
   alternates: { canonical: "/register" },
 };
 
@@ -32,13 +36,17 @@ const STEPS: { title: string; body: string }[] = [
   { title: "We build it", body: "Usually live within 5 working days, and we keep it up to date whenever you send changes." },
 ];
 
-const FAQS: { q: string; a: React.ReactNode }[] = [
+// `text` is the plain answer used in the FAQ markup for Google. Keep it saying the same as `a`.
+const FAQS: { q: string; a: React.ReactNode; text?: string }[] = [
+  { q: "Who can be listed?", a: "Self-employed personal trainers, Pilates and yoga instructors, small studios, bootcamps, pre and postnatal specialists and online coaches anywhere in the UK." },
+  { q: "Is it free to be listed?", a: <>Yes. We list independent trainers for free from public business information, and free listings stay free. A full profile, with your photos, video, reviews, prices and an enquiry form, is {PRICE} a month. <Link href="/how-we-list" className="font-semibold underline">How we list trainers</Link>.</>, text: `Yes. We list independent trainers for free from public business information, and free listings stay free. A full profile, with your photos, video, reviews, prices and an enquiry form, is ${PRICE} a month.` },
+  { q: "Will it help people find me on Google?", a: "Your page is a page of its own with your name, town and specialisms, and it appears on the town and specialism pages people browse. We can't promise a place in Google's results (nobody honestly can), but a full profile gives people searching for a trainer near them more reasons to get in touch." },
   { q: "Do I need to log in or learn anything?", a: "No. It’s a personal service. You send us photos, links and words by email, and we do the rest." },
   { q: "I’m already listed. What happens to my listing?", a: "It becomes your full profile, at the same address. Nothing is lost." },
   { q: "I’m not listed yet. Can I still join?", a: "Yes. We’ll create your listing and your profile together." },
-  { q: "Is there a contract?", a: <>No minimum term. Email <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to cancel and you won’t be charged again.</> },
+  { q: "Is there a contract?", text: `No minimum term. Email ${CONTACT_EMAIL} to cancel and you won’t be charged again.`, a: <>No minimum term. Email <a className="font-semibold underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to cancel and you won’t be charged again.</> },
   { q: "What if I don’t want to pay?", a: "That’s fine. Free listings stay free, for good." },
-  { q: "Can you help with bookings and payments too?", a: <>For that there’s <a className="font-semibold underline" href={ROSTRA_URL}>Rostra, our sister app for personal trainers</a>. It runs your diary, client payments, programmes and invoices from your phone, and a full {BRAND.name} profile is included with a Rostra subscription, so you don’t pay for it separately.</> },
+  { q: "Can you help with bookings and payments too?", text: `For that there’s Rostra, our sister app for personal trainers. It runs your diary, client payments, programmes and invoices from your phone, and a full ${BRAND.name} profile is included with a Rostra subscription.`, a: <>For that there’s <a className="font-semibold underline" href={ROSTRA_URL}>Rostra, our sister app for personal trainers</a>. It runs your diary, client payments, programmes and invoices from your phone, and a full {BRAND.name} profile is included with a Rostra subscription, so you don’t pay for it separately.</> },
 ];
 
 // A trainer who clicked "Upgrade it" on their own listing arrives as /register?listing=<slug>, so their payment is
@@ -57,13 +65,14 @@ export default async function Register({ searchParams }: { searchParams: Promise
     ukCounts().catch(() => ({ total: 0 })),
     listingFor(typeof raw === "string" ? raw : undefined).catch(() => null),
   ]);
+  const guides = articlesIn("for-trainers");
   const start = mine ? `/register/start?listing=${encodeURIComponent(mine.slug)}` : "/register/start";
   return (
     <>
       <section className="border-b border-line bg-soft">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <div>
-            <p className="eyebrow text-accent">For trainers</p>
+            <p className="eyebrow text-accent">For personal trainers: get listed and get clients</p>
             <h1 className="display mt-3 text-5xl sm:text-6xl">Make your page work as hard as you do.</h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
               A full {BRAND.name} profile with your photos, video, reviews and prices, and a form that sends enquiries
@@ -146,6 +155,36 @@ export default async function Register({ searchParams }: { searchParams: Promise
           </dl>
         </div>
       </section>
+
+      {guides.length > 0 && (
+        <section className="border-t border-line bg-soft">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[1fr_2fr]">
+            <div>
+              <h2 className="display text-3xl sm:text-4xl">Guides for trainers</h2>
+              <p className="mt-3 text-muted">Free, plain-English help with the business side of personal training.</p>
+            </div>
+            <ul className="border-t border-ink">
+              {guides.map((g) => (
+                <li key={g.slug} className="border-b border-line">
+                  <Link href={`/articles/${g.slug}`} className="block py-4 hover:text-accent">
+                    <span className="font-bold">{g.headline}</span>
+                    <span className="mt-1 block text-sm text-muted">{g.summary}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          url: abs("/register"),
+          mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.text ?? (typeof f.a === "string" ? f.a : f.q) } })),
+        }}
+      />
 
       <section className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-12 sm:flex-row sm:items-center sm:justify-between">

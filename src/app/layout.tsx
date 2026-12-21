@@ -77,7 +77,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </header>
         <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <footer className="border-t border-paper/10 bg-ink text-paper">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
             <div>
               <Logo light />
               <p className="mt-3 max-w-sm text-sm text-paper/60">
@@ -97,12 +97,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/boxing-day-races" className="text-paper/70 hover:text-paper">Boxing Day races</Link>
               <Link href="/january-fitness" className="text-paper/70 hover:text-paper">January fitness near you</Link>
               <Link href="/articles" className="text-paper/70 hover:text-paper">Articles</Link>
-              <Link href="/register" className="text-paper/70 hover:text-paper">Register as a trainer</Link>
-              <a href={ROSTRA_URL} className="text-paper/70 hover:text-paper">For personal trainers: run your business with Rostra</a>
               <Link href="/match" className="text-paper/70 hover:text-paper">Find your training match</Link>
               <Link href="/tools" className="text-paper/70 hover:text-paper">Free tools</Link>
               <Link href="/fitness-map" className="text-paper/70 hover:text-paper">UK fitness map</Link>
               <Link href="/data/fitness-workers" className="text-paper/70 hover:text-paper">Fitness data for press</Link>
+            </div>
+            <div className="flex flex-col gap-2 text-sm">
+              <p className="eyebrow text-paper/50">For trainers</p>
+              <Link href="/register" className="text-paper/70 hover:text-paper">Register as a trainer</Link>
+              <Link href="/articles/how-to-get-personal-training-clients" className="text-paper/70 hover:text-paper">How to get PT clients</Link>
+              <Link href="/articles/how-to-get-found-on-google-as-a-personal-trainer" className="text-paper/70 hover:text-paper">Get found on Google</Link>
+              <Link href="/articles/self-employed-personal-trainer-tax-uk" className="text-paper/70 hover:text-paper">Self-employed PT tax guide</Link>
+              <Link href="/articles/how-to-become-a-personal-trainer" className="text-paper/70 hover:text-paper">How to become a PT</Link>
+              <a href={ROSTRA_URL} className="text-paper/70 hover:text-paper">Run your business with Rostra</a>
             </div>
             <div className="flex flex-col gap-2 text-sm">
               <p className="eyebrow text-paper/50">Us and your data</p>

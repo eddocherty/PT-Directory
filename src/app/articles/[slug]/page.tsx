@@ -11,10 +11,11 @@ import { TownLinks } from "@/components/TownLinks";
 import { ArticleNextUp } from "@/components/NextUp";
 import { AdNote, AdRows } from "@/components/AdRows";
 import { liveAds } from "@/lib/affiliates";
-import { articleBy, buildableArticles, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
+import { articleBy, buildableArticles, isForTrainers, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
 import { formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { LEGAL } from "@/lib/legal";
+import { ONLINE_PRICE_LABEL } from "@/lib/stripe";
 
 // The person who reads and signs off every article before it goes live. Shown as "Ed Docherty".
 const EDITOR = { name: LEGAL.entity?.replace(/^Edward\b/, "Ed") ?? SITE_NAME };
@@ -49,6 +50,8 @@ export default async function ArticlePage({ params }: Props) {
   const more = articlesIn(g.section).filter((x) => x.slug !== g.slug).slice(0, 4);
   const shopAfter = Math.min(2, g.sections.length - 1);
   const hasAds = !!g.ads && liveAds(g.ads.placement).length > 0;
+  // Pieces for trainers swap the client-facing extras (town links, New Year sign-up) for the trainer offer.
+  const forTrainers = isForTrainers(g);
 
   return (
     <>
@@ -128,8 +131,24 @@ export default async function ArticlePage({ params }: Props) {
               ))}
             </div>
 
+            {forTrainers && (
+              <aside className="mt-12 border-t-4 border-ink pt-5">
+                <p className="eyebrow text-accent">Are you a trainer?</p>
+                <p className="display mt-2 text-2xl sm:text-3xl">Get found by people searching for a trainer near them.</p>
+                <p className="mt-3 text-muted">
+                  {SITE_NAME} lists independent trainers across the UK by town and specialism. A full profile adds your photos, video, reviews, prices and an enquiry form, for {ONLINE_PRICE_LABEL} a month with no contract. We build it for you.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <Link href="/register" className="btn">See how it works</Link>
+                  <Link href="/trainers" className="btn-ghost text-sm">Check if you’re listed</Link>
+                </div>
+              </aside>
+            )}
+
             <p className="mt-12 border-t border-line pt-5 text-sm text-muted">
-              General guidance, not medical advice. If you have a health condition, are pregnant or have recently given birth, check with your GP or midwife before starting a new kind of exercise.
+              {forTrainers
+                ? "General information, not tax, legal or financial advice. Rules and thresholds change, so check GOV.UK or ask an accountant about your own situation."
+                : "General guidance, not medical advice. If you have a health condition, are pregnant or have recently given birth, check with your GP or midwife before starting a new kind of exercise."}
             </p>
           </div>
 
@@ -146,7 +165,7 @@ export default async function ArticlePage({ params }: Props) {
                   </li>
                 ))}
               </ol>
-              <p className="eyebrow mt-8 border-b border-ink pb-3 lg:mt-10">Find someone</p>
+              <p className="eyebrow mt-8 border-b border-ink pb-3 lg:mt-10">{forTrainers ? "For trainers" : "Find someone"}</p>
               {g.related.map((r) => (
                 <Link key={r.href} href={r.href} className="group flex items-center justify-between gap-3 border-b border-line py-3 text-sm font-semibold hover:border-accent hover:text-accent">
                   {r.label}<Arrow className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-accent" />
@@ -176,11 +195,13 @@ export default async function ArticlePage({ params }: Props) {
             </ul>
           </section>
         )}
-        <section className="mx-auto mt-16 max-w-5xl px-4">
-          <TownLinks title="Find a personal trainer near you" />
-        </section>
+        {!forTrainers && (
+          <section className="mx-auto mt-16 max-w-5xl px-4">
+            <TownLinks title="Find a personal trainer near you" />
+          </section>
+        )}
       </article>
-      <div className="mt-16"><NewYearSignup /></div>
+      {!forTrainers && <div className="mt-16"><NewYearSignup /></div>}
       <div className="mt-16"><ArticleNextUp g={g} /></div>
       <JsonLd
         data={{
