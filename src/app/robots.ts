@@ -23,6 +23,9 @@ export default function robots(): MetadataRoute.Robots {
         "/api/",
         "/shop/thanks",
         "/join",
+        // "Upgrade it" links on every free listing: the same /register page with the listing filled in.
+        "/register?listing=",
+        "/register/start",
         "/*?_rsc=",
         "/*&_rsc=",
         ...FILTER_PARAMS.flatMap((p) => [`/*?${p}=`, `/*&${p}=`]),

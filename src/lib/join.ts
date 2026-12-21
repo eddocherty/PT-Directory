@@ -5,6 +5,17 @@ import { PROFILE_PLANS, getStripe, profilePriceId, type ProfilePlan } from "./st
 /** The Checkout box where an online sign-up tells us which listing is theirs (shown to ed in /admin). */
 export const LISTING_FIELD = "listing";
 
+/** The Checkout dropdown asking an online sign-up how they found us, so ed can see which route brings paying trainers. */
+export const HEARD_FIELD = "heard";
+export const HEARD_OPTIONS: { value: string; label: string }[] = [
+  { value: "google", label: "Google or another search engine" },
+  { value: "mylisting", label: "I found my own listing" },
+  { value: "email", label: "An email from LocalPT" },
+  { value: "wordofmouth", label: "Another trainer or a friend" },
+  { value: "social", label: "Social media" },
+  { value: "other", label: "Somewhere else" },
+];
+
 /**
  * Sends a trainer to Stripe to start their profile. ed's own links use the £10 phone price; the public
  * "Register as a trainer" page uses the £14.99 online price and asks for the business name and town.
@@ -25,25 +36,38 @@ export async function startCheckout(req: Request, trainer: { id: string; slug: s
       subscription_data: { metadata: meta, description: trainer ? `LocalPT profile: ${trainer.name}` : "LocalPT profile" },
       client_reference_id: trainer?.id,
       allow_promotion_codes: false,
-      ...(trainer
-        ? {}
-        : {
-            custom_fields: [
+      custom_fields: [
+        // A sign-up who came from their own listing is already linked, so only the rest are asked who they are.
+        ...(trainer
+          ? []
+          : [
               {
                 key: LISTING_FIELD,
-                label: { type: "custom", custom: "Business name and town" },
-                type: "text",
+                label: { type: "custom" as const, custom: "Business name and town" },
+                type: "text" as const,
                 text: { maximum_length: 120 },
               },
-            ],
-          }),
+            ]),
+        // ed's own £10 links come from his outreach, so only the public sign-up asks how they found us.
+        ...(plan === "online"
+          ? [
+              {
+                key: HEARD_FIELD,
+                label: { type: "custom" as const, custom: "How did you hear about LocalPT?" },
+                type: "dropdown" as const,
+                optional: true,
+                dropdown: { options: HEARD_OPTIONS },
+              },
+            ]
+          : []),
+      ],
       custom_text: {
         submit: {
           message: `${trainer ? `${price} a month for ${trainer.name}’s LocalPT profile` : `${price} a month for your LocalPT profile`}. Cancel any time. By subscribing you agree to our [profile terms](${origin}/profile-terms).`,
         },
       },
       success_url: `${origin}/join/thanks?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: trainer ? `${origin}/trainers/${trainer.slug}` : plan === "online" ? `${origin}/register` : origin,
+      cancel_url: plan === "online" ? `${origin}/register${trainer ? `?listing=${trainer.slug}` : ""}` : trainer ? `${origin}/trainers/${trainer.slug}` : origin,
     });
     return NextResponse.redirect(session.url!, 303);
   } catch (e) {

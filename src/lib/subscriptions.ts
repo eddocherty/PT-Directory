@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { getAdminDb } from "./admin-db";
 import { PAID_STATUSES } from "./stripe";
 import { refreshProfiles } from "./profile-cache";
-import { LISTING_FIELD } from "./join";
+import { HEARD_FIELD, HEARD_OPTIONS, LISTING_FIELD } from "./join";
 
 /**
  * Copies one Stripe subscription into our database and switches the trainer's profile on or off.
@@ -76,14 +76,21 @@ export async function refreshPaidFlag(trainerId: string, manual?: boolean): Prom
 }
 
 /**
- * Copies the "Business name and town" an online sign-up typed at checkout onto their Stripe subscription,
- * so it shows in Stripe, in /admin and in ed's email. Safe to call more than once.
+ * Copies what an online sign-up told us at checkout (their "Business name and town", and how they heard about us)
+ * onto their Stripe subscription, so it shows in Stripe, in /admin and in ed's email. Safe to call more than once.
  */
 export async function rememberListing(stripe: Stripe, session: Stripe.Checkout.Session): Promise<void> {
-  const value = session.custom_fields?.find((f) => f.key === LISTING_FIELD)?.text?.value?.trim();
   const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-  if (!value || !subId) return;
+  if (!subId) return;
+  const listing = session.custom_fields?.find((f) => f.key === LISTING_FIELD)?.text?.value?.trim();
+  const heardValue = session.custom_fields?.find((f) => f.key === HEARD_FIELD)?.dropdown?.value;
+  const heard = HEARD_OPTIONS.find((o) => o.value === heardValue)?.label;
+  const meta: Record<string, string> = {
+    ...(listing ? { listing: listing.slice(0, 120) } : {}),
+    ...(heard ? { heard } : {}),
+  };
+  if (!Object.keys(meta).length) return;
   const sub = typeof session.subscription === "string" ? null : session.subscription;
-  if (sub?.metadata?.listing === value) return;
-  await stripe.subscriptions.update(subId, { metadata: { listing: value.slice(0, 120) } });
+  if (sub && Object.entries(meta).every(([k, v]) => sub.metadata?.[k] === v)) return;
+  await stripe.subscriptions.update(subId, { metadata: meta });
 }
