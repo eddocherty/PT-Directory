@@ -14,7 +14,7 @@ import { UkTownMap } from "@/components/UkTownMap";
 import { SITE_NAME, TAGLINE, TAGLINE_LINES, abs } from "@/lib/site";
 import { BRAND } from "@/brand";
 import { LEGAL } from "@/lib/legal";
-import { allTownStats, ukCounts } from "@/lib/stats";
+import { allTownStats, townIndexable, ukCounts } from "@/lib/stats";
 import { topicBySlug } from "@/lib/topics";
 import type { Metadata } from "next";
 import { FactStrip } from "@/components/Facts";
@@ -25,6 +25,7 @@ import { upcomingRaces } from "@/lib/races";
 import { RaceRows } from "@/components/RaceList";
 import { SplitLetters } from "@/components/SplitLetters";
 import { HeroWhere } from "@/components/HeroWhere";
+import { NearMeTown } from "@/components/NearMeTown";
 import { TownRail } from "@/components/TownRail";
 
 /** The home page is the site's hub for "personal trainer directory UK" and the plain "personal trainer" searches,
@@ -101,6 +102,9 @@ export default async function Home() {
             </label>
             <button className="btn self-start text-lg sm:self-auto">Search</button>
           </form>
+          <p className="mt-4 text-sm">
+            <NearMeTown towns={CITIES.filter((c) => townIndexable(stats[c.slug])).map(({ slug, name, lat, lng }) => ({ slug, name, lat, lng }))} label="Or find trainers near me" />
+          </p>
           <Link href="/match" className="group mt-8 flex max-w-xl items-center justify-between gap-4 border-y border-ink py-3.5 font-semibold hover:text-accent">
             <span>Not sure what you need? Find your training match</span>
             <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted group-hover:text-accent">1 min <Arrow className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>

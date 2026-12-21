@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { allTownStats, countySlug, ukCounts } from "@/lib/stats";
+import { allTownStats, countySlug, townIndexable, ukCounts } from "@/lib/stats";
+import { NearMeTown } from "@/components/NearMeTown";
 import { CITIES, NATIONS } from "@/lib/taxonomy";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,6 +24,7 @@ export default async function LocationsPage() {
       <Breadcrumbs items={[{ name: "Locations", href: "/locations" }]} />
       <h1 className="display mt-5 text-4xl sm:text-6xl">Find a personal trainer near you</h1>
       <p className="mt-4 max-w-xl text-lg text-muted">Pick your county, then choose your town or city.</p>
+      <p className="mt-4"><NearMeTown towns={CITIES.filter((c) => townIndexable(stats[c.slug])).map(({ slug, name, lat, lng }) => ({ slug, name, lat, lng }))} label="Or use my location" /></p>
 
       <nav aria-label="Jump to nation" className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
         {NATIONS.map((n) => (

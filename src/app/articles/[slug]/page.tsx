@@ -13,7 +13,7 @@ import { AdNote, AdRows } from "@/components/AdRows";
 import { liveAds } from "@/lib/affiliates";
 import { articleBy, buildableArticles, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
 import { formatPrice, getProduct } from "@/lib/products";
-import { SITE_NAME, abs } from "@/lib/site";
+import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { LEGAL } from "@/lib/legal";
 
 // The person who reads and signs off every article before it goes live. Shown as "Ed Docherty".
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return {};
   const image = { url: `/articles/${g.slug}.jpg`, width: 1800, height: 1125, alt: g.photo.alt };
   return {
-    title: g.title,
+    title: seoTitle(g.title),
     description: g.summary,
     alternates: { canonical: `/articles/${g.slug}` },
     openGraph: { type: "article", title: g.headline, description: g.summary, images: [image], publishedTime: g.published, modifiedTime: g.updated },

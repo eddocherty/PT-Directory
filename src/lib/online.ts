@@ -23,7 +23,7 @@ export const ONLINE_PAGES: Record<string, OnlinePage> = {
       "Online strength coaching usually means a programme written for your gym and your kit, with video form checks and a weekly check-in. It suits people who already train and want structure, progress tracking and someone to keep the weights moving up.",
   },
   pilates: {
-    people: "Online Pilates classes and instructors",
+    people: "Online Pilates classes",
     intro:
       "Online Pilates runs as live classes over video, on-demand recordings, or one-to-one sessions where the instructor watches and cues you. Mat Pilates needs little more than a mat and some floor space, so it works well at home.",
   },

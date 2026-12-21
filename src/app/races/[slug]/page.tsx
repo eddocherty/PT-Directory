@@ -12,7 +12,7 @@ import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { FESTIVE_DAYS, RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, racesNear, raceWhen, raceYear, shortDate, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
 import { RaceTable } from "@/components/RaceTable";
 import { AdRows } from "@/components/AdRows";
-import { SITE_NAME, abs } from "@/lib/site";
+import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
 
@@ -31,8 +31,8 @@ const dayLabel = (date: string) =>
 
 const titleFor = (name: string, year?: string, half = true, date?: string) => {
   const y = year ? ` ${year}` : "";
-  if (date) return half ? `${name}${y} (${dayLabel(date)}): training plan start and countdown` : `${name}${y}: ${dayLabel(date)}, countdown and when to start training`;
-  return half ? `${name}${y} training plan: when to start, and a race-day countdown` : `${name}${y}: date, countdown and when to start training`;
+  if (date) return half ? `${name}${y} (${dayLabel(date)}): when to start training` : `${name}${y}: ${dayLabel(date)}, when to start training`;
+  return half ? `${name}${y}: when to start training` : `${name}${y}: date and when to start training`;
 };
 
 const hubYear = (h: RaceHub) => hubRaces(h).find((r) => r.date)?.date?.slice(0, 4) ?? "";
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const kinds = hub.kind === "month" ? monthKinds(hubRaces(hub)).slice(0, 3).map((x) => kindOf(x.t)) : [];
     return {
       // Dec 2026 queries: "march races 2027", "running events in march 2027", "10k races march 2027".
-      title: kinds.length ? `${hub.name} races UK: ${join(kinds)} running events (${n})` : `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`,
+      title: seoTitle(kinds.length ? `${hub.name} races UK: ${join(kinds)} running events (${n})` : `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`),
       description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up${hub.kind === "type" ? "" : ", from 5Ks to marathons"}, with the race date, a countdown for each and the date to start training.`,
       alternates: { canonical: `/races/${hub.slug}` },
       robots: hubLive(hub) ? undefined : { index: false },
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${r.name} usually runs in ${raceWhen(r).replace("Usually ", "")}. When to start training, running coaches and parkruns nearby.`;
   const festiveDay = FESTIVE_DAYS.find((d) => d.date === r.date);
   return {
-    title: festiveDay ? `${r.name} ${year}: ${festiveDay.name} race date, distances and entry` : titleFor(r.name, year, hasHalf(r), past ? undefined : r.date),
+    title: seoTitle(festiveDay ? `${r.name} ${year}: date, distances and entry` : titleFor(r.name, year, hasHalf(r), past ? undefined : r.date)),
     description,
     alternates: { canonical: `/races/${r.slug}` },
     robots: past ? { index: false } : undefined,

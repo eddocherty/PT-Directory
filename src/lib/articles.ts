@@ -996,7 +996,7 @@ const ALL_ARTICLES: Article[] = [
     title: "Christmas gift ideas for people who love fitness (that they'll actually use)",
     summary: "With a week to go, presents for the runner, the living-room lifter and the Pilates regular in your life, plus how to give sessions with a personal trainer without dropping a hint.",
     published: "2026-12-18",
-    updated: "2026-12-18",
+    updated: "2026-12-21",
     section: "training",
     headline: "Step away from the novelty socks: Christmas gifts for people who train",
     photo: { alt: "A runner dressed as Father Christmas, mid-stride in a city road race", credit: "Jim Luo", source: "https://unsplash.com/photos/man-in-santa-costume-running-a-race-27To-SUJKGY" },
@@ -1042,6 +1042,13 @@ const ALL_ARTICLES: Article[] = [
         body: [
           "Sessions with a trainer can be a brilliant present for someone who has said they want help getting started, or getting stronger after a break. Plenty of independent trainers will sell a block of sessions or a gift voucher if you ask them directly.",
           "Two things make it go well. First, let them choose: a voucher to put towards a trainer, or a list of a few local options, is better than a booked appointment with someone they have never spoken to. Second, let them book the first conversation themselves. A good trainer will ask about health, injuries and goals before the first session, and that is a chat people should have on their own terms. It is also worth checking any trainer is properly qualified and insured before you buy.",
+        ],
+      },
+      {
+        heading: "And for your own personal trainer?",
+        body: [
+          "There is no rule that says you should give your PT a present, and a good trainer won't expect one. If you want to say thank you, the things most trainers value cost little: a card that says what difference the sessions made, a review on the site or page where they find clients, or recommending them to a friend.",
+          "Most independent trainers are small businesses, so that kind of word of mouth is often worth more to them than anything wrapped. If you would like to give something too, keep it simple and personal rather than fitness-themed: they already own a water bottle.",
         ],
       },
       {
@@ -1709,13 +1716,14 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/specialisms/bootcamp", label: "Outdoor bootcamps near you" },
       { href: "/articles/questions-to-ask-a-personal-trainer", label: "Questions to ask a trainer" },
+      { href: "/tools/heart-rate-zone-calculator", label: "Work out your heart rate zones" },
     ],
   },
   {
     slug: "how-to-check-a-personal-trainer-is-qualified",
     title: "How to check a personal trainer is qualified: Level 3, CIMSPA and insurance",
     summary: "What a Level 3 qualification means, how to look a trainer up on the CIMSPA register, and the insurance they should hold.",
-    updated: "2026-11-24",
+    updated: "2026-12-21",
     published: "2026-11-24",
     section: "choosing",
     headline: "Anyone can call themselves a personal trainer. Here's how to check yours is the real deal",
@@ -1755,6 +1763,20 @@ const ALL_ARTICLES: Article[] = [
         ],
       },
       {
+        heading: "Certified, qualified, registered: what the words mean",
+        body: [
+          "You will see trainers describe themselves as certified, qualified, accredited or registered. In the UK the thing to check is the qualification itself: which one it is, what level, and which awarding body issued it. A Level 3 Diploma in Personal Training from a recognised awarding body is what most people mean by a qualified PT.",
+          "Trainers don't have to be on any register to work. Joining the CIMSPA directory is a voluntary extra that shows they hold a recognised qualification, so it is a useful check, not a requirement.",
+        ],
+      },
+      {
+        heading: "Checking a Pilates instructor",
+        body: [
+          "Pilates instructor isn't a protected title either. CIMSPA says the starting point is a Level 3 qualification in teaching mat Pilates, such as a Level 3 Diploma in Instructing Pilates Matwork. A personal training qualification on its own doesn't cover teaching Pilates.",
+          "Teaching on the reformer and other equipment comes after that, through further training. If you are booking reformer classes, ask whether the instructor has trained on the reformer specifically.",
+        ],
+      },
+      {
         heading: "Questions that tell you more than a certificate",
         body: [
           "Do they ask about your health, injuries and medication before the first session? Do they have a written plan for you, and do they record what you do? Can they explain why each exercise is there? Qualifications set a minimum. These answers show how a trainer actually works.",
@@ -1764,6 +1786,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/articles/questions-to-ask-a-personal-trainer", label: "Questions to ask before your first session" },
       { href: "/trainers", label: "Search independent trainers" },
+      { href: "/specialisms/pilates", label: "Pilates classes near you" },
     ],
   },
   {
@@ -1813,6 +1836,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/specialisms/pre-post-natal", label: "Pre and postnatal trainers across the UK" },
       { href: "/specialisms/home-visits", label: "Trainers who come to your home" },
+      { href: "/online/pre-post-natal", label: "Online pre and postnatal trainers" },
     ],
   },
   {
@@ -1859,6 +1883,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/online", label: "Online coaches across the UK" },
       { href: "/locations", label: "Trainers near you" },
+      { href: "/online/strength", label: "Online strength coaches" }, { href: "/online/weight-loss", label: "Online trainers for weight loss" }, { href: "/online/pilates", label: "Online Pilates classes" },
     ],
   },
   {
@@ -1910,6 +1935,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "How to check a trainer is qualified" },
       { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/online", label: "Online personal trainers" },
     ],
   },
   {
@@ -1964,6 +1990,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/specialisms/pre-post-natal", label: "Pre and postnatal trainers across the UK" },
       { href: "/articles/pre-and-postnatal-personal-training", label: "Pre and postnatal training: what it is and when to start" },
+      { href: "/online/pre-post-natal", label: "Online pre and postnatal trainers" },
     ],
   },
   {
@@ -2016,6 +2043,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/specialisms/pilates", label: "Pilates instructors across the UK" },
       { href: "/specialisms/flexibility", label: "Trainers for flexibility" },
+      { href: "/specialisms/reformer-pilates", label: "Reformer Pilates studios by town" }, { href: "/online/pilates", label: "Online Pilates classes" },
     ],
   },
   {
@@ -2070,6 +2098,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/articles/questions-to-ask-a-personal-trainer", label: "Questions to ask before your first session" },
       { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
+      { href: "/tools/sessions-per-week", label: "How many sessions a week?" },
     ],
   },
   {
@@ -2123,6 +2152,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/articles/online-vs-in-person-personal-training", label: "Online or in-person personal training?" },
       { href: "/specialisms/general-fitness", label: "Trainers for general fitness" },
+      { href: "/tools/sessions-per-week", label: "How many sessions a week? Our quick tool" },
     ],
   },
   {
@@ -2177,6 +2207,7 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/specialisms/older-adults", label: "Personal trainers for healthy ageing" },
       { href: "/specialisms/home-visits", label: "Trainers who come to your home" },
+      { href: "/online/older-adults", label: "Online trainers for healthy ageing" },
     ],
   },
   {
@@ -2236,6 +2267,7 @@ const ALL_ARTICLES: Article[] = [
       { href: "/specialisms/running", label: "Running coaches" },
       { href: "/online", label: "Online coaches" },
       { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a trainer in January" },
+      { href: "/new-years-day-parkruns", label: "New Year's Day parkruns near you" }, { href: "/tools/running-pace-calculator", label: "Running pace calculator" },
     ],
   },
   {
@@ -2295,6 +2327,7 @@ const ALL_ARTICLES: Article[] = [
       { href: "/specialisms/home-visits", label: "Trainers who come to your home" },
       { href: "/online", label: "Online coaches" },
       { href: "/specialisms/bootcamp", label: "Outdoor bootcamps" },
+      { href: "/online/hiit", label: "Online HIIT you can do at home" },
     ],
   },
 ];

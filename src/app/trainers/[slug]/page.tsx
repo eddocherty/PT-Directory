@@ -14,7 +14,9 @@ import { ArticleCard } from "@/components/NextUp";
 import { articlesForTopics } from "@/lib/articles";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
 import { ROSTRA_URL, abs, SITE_NAME } from "@/lib/site";
-import { allTownStats, countySlug, nearestTown, townFor } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, nearestTown, townFor } from "@/lib/stats";
+import { AREAS, AREA_RADIUS } from "@/lib/areas";
+import { milesBetween } from "@/lib/geocode";
 import { Rows, type Row } from "@/components/TownGuide";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
@@ -55,8 +57,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: profileTitle(t),
     description: describe(t),
     alternates: { canonical: `/trainers/${t.slug}` },
-    // Profiles with too little detail stay out of Google; town pages cover them.
-    robots: isThin(t) ? { index: false, follow: true } : undefined,
+    // Profiles with too little detail stay out of Google; town pages cover them. So do the PureGym listings (Dec 2026):
+    // 3,070 pages that share one template bio, which Google treats as near-duplicates and which can weigh on how it
+    // rates the whole site. They stay live and linked for visitors. A PureGym trainer who takes a paid profile gets
+    // their own words and photos, so their page goes back in.
+    robots: isThin(t) || (t.source === "puregym" && !t.is_paid) ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -273,11 +278,21 @@ export default async function TrainerPage({ params }: Props) {
     : [];
   const reading = articlesForTopics([...t.styles, ...t.goals, ...(t.home_visits ? ["home-visits"] : []), ...(t.online ? ["online"] : [])], 2);
 
+  // The suburb page they fall in (Leeds > Headingley), when it's one Google indexes, so suburb pages are linked from
+  // the profiles they list (Dec 2026: suburb pages sat at position 52 with few links in).
+  const areaStats = point && town && AREAS.some((a) => a.city === town.slug) ? await allAreaStats() : null;
+  const area = areaStats && point && town
+    ? AREAS.filter((a) => a.city === town.slug && areaIndexable(areaStats[areaKey(a)]))
+        .map((a) => ({ a, d: milesBetween(point, a) }))
+        .filter((x) => x.d <= AREA_RADIUS)
+        .sort((x, y) => x.d - y.d)[0]?.a
+    : undefined;
   const crumbs = [
     ...(town
       ? [
           { name: town.county, href: `/counties/${countySlug(town.county)}` },
           { name: town.name, href: `/locations/${town.slug}` },
+          ...(area ? [{ name: area.name, href: `/locations/${town.slug}/${area.slug}` }] : []),
         ]
       : [{ name: "Trainers", href: "/trainers" }]),
     { name: t.name, href: `/trainers/${t.slug}` },
@@ -337,17 +352,7 @@ export default async function TrainerPage({ params }: Props) {
             <Avatar t={t} size="hero" className="aspect-square w-full rounded-3xl md:aspect-[4/5]" />
           </div>
           <div className="flex flex-col gap-5">
-            <Breadcrumbs
-              items={[
-                ...(town
-                  ? [
-                      { name: town.county, href: `/counties/${countySlug(town.county)}` },
-                      { name: town.name, href: `/locations/${town.slug}` },
-                    ]
-                  : [{ name: "Trainers", href: "/trainers" }]),
-                { name: t.name, href: `/trainers/${t.slug}` },
-              ]}
-            />
+            <Breadcrumbs items={crumbs} />
             <div>
               <h1 className={`display [overflow-wrap:anywhere] ${nameSize(t.name)}`}>{softBreaks(t.name)}</h1>
               <p className="mt-3 text-lg text-muted">{where || "UK"}{t.online && " · Online coaching UK-wide"}</p>
