@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { SECTIONS, articles, articlesIn, isScheduled, publishedArticles, dateLabel, readingMinutes, sectionName, type Article } from "@/lib/articles";
+import { SECTIONS, articles, isForTrainers, articlesIn, isScheduled, publishedArticles, dateLabel, readingMinutes, sectionName, type Article } from "@/lib/articles";
 import { TOOLS } from "@/lib/tools";
 import { FROM_PRICE } from "@/lib/products";
 import { FactStrip } from "@/components/Facts";
@@ -53,7 +53,7 @@ export default async function ArticlesPage() {
   const [uk, stats] = await Promise.all([ukCounts(), allTownStats()]);
   const ARTICLES = articles();
   const PUBLISHED_ARTICLES = publishedArticles();
-  const [lead, ...rest] = ARTICLES;
+  const [lead, ...rest] = ARTICLES.filter((a) => !isForTrainers(a));
   const latest = rest.slice(0, 4);
   const sections = SECTIONS.map((s) => ({ ...s, items: articlesIn(s.slug) })).filter((s) => s.items.length);
   const lastUpdated = (PUBLISHED_ARTICLES.length ? PUBLISHED_ARTICLES : ARTICLES).map((a) => a.updated).sort().at(-1)!;

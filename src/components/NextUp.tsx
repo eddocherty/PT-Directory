@@ -3,7 +3,7 @@ import { Arrow } from "./Arrow";
 import { PlanCover } from "./PlanCover";
 import { TrainerCard } from "./TrainerCard";
 import Image from "next/image";
-import { articleTopics, nextArticle, readingMinutes, sectionName, type Article } from "@/lib/articles";
+import { articleTopics, isForTrainers, nextArticle, readingMinutes, sectionName, type Article } from "@/lib/articles";
 import { formatPrice, pickPlan, type Product } from "@/lib/products";
 import { FITNESS_GOALS, TRAINING_STYLES } from "@/lib/taxonomy";
 import { topicBySlug } from "@/lib/topics";
@@ -56,6 +56,17 @@ export function topicHref(topic: string | undefined) {
 
 /** End of an article: what to read next, trainers who fit the guide, and the plan that fits. No dead ends. */
 export async function ArticleNextUp({ g }: { g: Article }) {
+  if (isForTrainers(g)) {
+    // A trainer reading about their business: the next trainer piece only, no client plans or trainer cards.
+    return (
+      <section className="border-t border-line bg-soft">
+        <div className="mx-auto max-w-7xl px-4 py-12">
+          <p className="eyebrow text-accent">Keep going</p>
+          <div className="mt-4 max-w-3xl"><ArticleCard g={nextArticle(g.slug)} big /></div>
+        </div>
+      </section>
+    );
+  }
   const topics = articleTopics(g.slug);
   const main = topics[0];
   const plan = pickPlan(topics, topics);

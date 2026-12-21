@@ -23,6 +23,7 @@ export const SECTIONS = [
   { slug: "pilates-yoga", name: "Pilates and yoga" },
   { slug: "nutrition", name: "Nutrition" },
   { slug: "body-mind", name: "Body and mind" },
+  { slug: "for-trainers", name: "For trainers" },
 ] as const;
 export type SectionSlug = (typeof SECTIONS)[number]["slug"];
 export const sectionName = (slug: SectionSlug) => SECTIONS.find((x) => x.slug === slug)!.name;
@@ -59,6 +60,267 @@ export type Article = {
 };
 
 const ALL_ARTICLES: Article[] = [
+  {
+    slug: "how-to-get-personal-training-clients",
+    title: "How to get personal training clients in the UK: 12 ways that actually work",
+    headline: "Where do personal trainers actually find their clients?",
+    summary: "Twelve practical ways UK personal trainers win and keep clients: a clear specialism, referrals and reviews, being findable on Google, local partners, small groups, online coaching, January timing and answering enquiries fast.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    section: "for-trainers",
+    photo: { alt: "A trainer and a client sit on a gym bench going through a training plan together", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/trainer-and-client-discussing-workout-plan-in-gym-6ESp0qoio_I" },
+    quick: [
+      "A clear specialism makes you easier to recommend than \"general fitness\".",
+      "Ask happy clients for referrals and reviews, at the right moment, in one easy step.",
+      "Be findable where people search: Google, directories and your own website.",
+    ],
+    sections: [
+      {
+        heading: "1. Pick something people can repeat",
+        body: [
+          "Most clients still arrive by word of mouth, and word of mouth needs a sentence people can pass on. \"She's brilliant with people coming back after a baby\" travels. \"She does general fitness\" doesn't.",
+          "Choose a specialism you're genuinely good at and enjoy: postnatal, over-50s, strength for beginners, running, rehab after injury, weight loss for people who hate gyms. You can still train anyone. The niche is what people remember.",
+        ],
+      },
+      {
+        heading: "2. Ask for referrals, properly",
+        body: [
+          "Happy clients are usually glad to recommend you. They just don't think to. Ask at a high point, such as a personal best, a dress size, a pain-free week, and make it specific: \"Do you know anyone at work who's been talking about getting fitter?\"",
+          "Make it easy to pass you on. A short link to your website or profile, or a card with your name and what you do, beats \"tell them to find me on Instagram\".",
+        ],
+      },
+      {
+        heading: "3. Collect reviews as you go",
+        body: [
+          "People choosing a trainer read reviews before they read anything else. Ask every client after their first month and again after a milestone, and send a direct link so it takes them a minute.",
+          "Keep them real. Fake or paid-for reviews are banned under UK consumer law, and readers spot them anyway. A handful of honest, detailed reviews does more than fifty one-liners.",
+        ],
+      },
+      {
+        heading: "4. Be findable on Google",
+        body: [
+          "When someone decides they want a trainer, they type \"personal trainer\" and their town into Google. If you don't appear, you don't exist to them. That means a Google Business Profile if you train people in person, a simple website that says where you train and what you specialise in, and listings on directories people use.",
+          "We've written a separate, plain-English guide on how to get found on Google as a personal trainer, linked at the end of this piece.",
+        ],
+      },
+      {
+        heading: "5. Work with people who already see your clients",
+        body: [
+          "Physios, osteopaths, sports massage therapists, antenatal teachers and running clubs all meet people who need a trainer next. Introduce yourself, explain exactly who you help, and refer people back to them when it's their area, not yours.",
+          "Local workplaces, schools and community groups are worth a conversation too. A free talk or taster session for a staff wellbeing week puts you in front of a room of potential clients.",
+        ],
+      },
+      {
+        heading: "6. Be part of the local fitness scene",
+        body: [
+          "Volunteer at your local parkrun, run with a club, turn up at charity events. Don't pitch. People get to know you as someone who helps, and when they or a friend want a trainer, you're the one they think of.",
+        ],
+      },
+      {
+        heading: "7. Show your work on social media",
+        body: [
+          "Posts that show how you coach do better than posts that sell. A form tip, a client's progress shared with their permission, what a first session actually looks like. Keep it local: mention the park, the studio, the town.",
+          "Consistency matters more than volume. One useful post a week, every week, builds more trust than a burst in January and silence in March.",
+        ],
+      },
+      {
+        heading: "8. Use small groups as a way in",
+        body: [
+          "A bootcamp, a beginners' strength class or a postnatal walking group lets people try you at a lower cost per person. Some of them will want one-to-one sessions later, and the group itself becomes a source of referrals.",
+        ],
+      },
+      {
+        heading: "9. Add online coaching to fill the gaps",
+        body: [
+          "Online check-ins and programmes let you keep clients who move away, work with people whose hours don't match yours, and earn from the quiet slots in your diary. Many trainers run a mix: in person locally, online for everyone else.",
+        ],
+      },
+      {
+        heading: "10. Get ready before January",
+        body: [
+          "Interest in personal training rises every January, after the New Year. Have your website, reviews and listings sorted by Christmas, know how many new clients you can actually take, and have a clear way for people to book a first chat.",
+          "Then plan for February. That's when a lot of resolutions wobble, and the trainers who check in with new clients keep them.",
+        ],
+      },
+      {
+        heading: "11. Answer enquiries fast",
+        body: [
+          "Someone who has just messaged you has often messaged two other trainers too. Reply the same day if you can, answer their actual question, and suggest a time to talk. A slow reply is the easiest way to lose a client you'd already won.",
+        ],
+      },
+      {
+        heading: "12. Keep the clients you have, and track where new ones come from",
+        body: [
+          "Keeping a client is far cheaper than finding a new one. Regular progress reviews, remembering what they told you about their life, and noticing when they go quiet all help.",
+          "Ask every new client how they found you, and write it down. After a few months you'll know which of the ideas above actually work for you, and you can spend your time on those.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/register", label: "Get a full LocalPT profile" },
+      { href: "/articles/how-to-get-found-on-google-as-a-personal-trainer", label: "How to get found on Google" },
+      { href: "/articles/self-employed-personal-trainer-tax-uk", label: "Self-employed PT tax, explained" },
+      { href: "/example", label: "See an example profile" },
+    ],
+  },
+  {
+    slug: "how-to-get-found-on-google-as-a-personal-trainer",
+    title: "How to get found on Google as a personal trainer: a plain-English local SEO guide",
+    headline: "How to show up when someone googles \"personal trainer near me\"",
+    summary: "A plain-English guide to local SEO for UK personal trainers: how people search, setting up a Google Business Profile, what your website needs, reviews, directory listings, local links and how long it takes.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    section: "for-trainers",
+    photo: { alt: "A man in a black T-shirt sits on a gym bench looking at his phone", credit: "Gabin Vallet", source: "https://unsplash.com/photos/man-in-black-nike-crew-neck-t-shirt-and-black-pants-sitting-on-bench-32mEE18oGTs" },
+    quick: [
+      "People search by service and place: \"personal trainer Leeds\" or \"near me\".",
+      "A Google Business Profile, a clear website and honest reviews do most of the work.",
+      "Keep your name, area and contact details the same everywhere you're listed.",
+    ],
+    sections: [
+      {
+        heading: "How people search for a trainer",
+        body: [
+          "Almost nobody googles a trainer's name until they've heard of them. They search for what they want and where: \"personal trainer Bristol\", \"female PT near me\", \"postnatal Pilates Harrogate\", \"mobile personal trainer\". Getting found means matching those searches.",
+          "Google shows two kinds of result for local searches like these: a map with nearby businesses, and the ordinary list of web pages underneath. You want to appear in both.",
+        ],
+      },
+      {
+        heading: "Set up a Google Business Profile",
+        body: [
+          "The map results come from Google Business Profiles. It's free, and it's the single biggest thing most trainers can do. Google's guidelines say a business must meet customers in person to be eligible, so it suits trainers with a studio or a gym they work from, or who visit clients at home.",
+          "If you visit clients, or don't want your home address shown, set it up as a service-area business: you list the towns you cover and the address stays hidden. Online-only coaches can't have one, which makes the website and directory steps below even more important for them.",
+          "Fill in everything: the right category (such as personal trainer), your hours, a description in plain words, real photos of you and your space, and the services you offer. Then keep it alive with fresh photos and replies to every review.",
+        ],
+      },
+      {
+        heading: "Make your website say where and what",
+        body: [
+          "Your website doesn't need to be fancy. It needs to say clearly, in words Google can read, what you do and where. Put your town in your page title and main heading, for example \"Personal trainer in Salisbury: strength and weight loss\".",
+          "Give each main service its own page if you offer several, such as one-to-one, small group, online and postnatal, and write about it properly: who it's for, what a session looks like, where it happens. Add your real photos, make sure it works well on a phone, and put a clear way to get in touch on every page.",
+        ],
+      },
+      {
+        heading: "Get honest reviews, and reply to them",
+        body: [
+          "Reviews help you rank and help people choose. Ask every client, send a direct link, and reply to each one, good or bad, briefly and politely.",
+          "Never buy reviews or write your own. Fake reviews are banned under the Digital Markets, Competition and Consumers Act, Google removes them, and a profile that suddenly fills up with five stars looks suspicious to the people reading it.",
+        ],
+      },
+      {
+        heading: "Be listed in the places people look",
+        body: [
+          "Directory listings help in two ways. People search them directly, and they tell Google that a real trainer exists at that place. Good options include the CIMSPA directory, which lets clients check your qualifications, local council and community listings, your gym's own trainer page, and trainer directories such as LocalPT.",
+          "Use exactly the same business name, area and contact details everywhere. Different spellings or old phone numbers make it harder for Google to tell they're all you.",
+        ],
+      },
+      {
+        heading: "Earn a few local links",
+        body: [
+          "Links from other local websites are a strong signal. They come naturally from things you're already doing: sponsoring a junior football team, partnering with a physio, running a charity bootcamp the local paper covers, or being listed on a running club's page. A few genuine local links beat hundreds of bought ones, which can get a site penalised.",
+        ],
+      },
+      {
+        heading: "Answer the questions clients ask",
+        body: [
+          "Every question a new client asks you is something other people are searching for. How often should I train? Can I train with a bad knee? What happens in a first session? Short, honest answers on your website help people find you and help them trust you before they get in touch.",
+        ],
+      },
+      {
+        heading: "Give it time",
+        body: [
+          "Local search takes months, not days. A new Business Profile or website can take a while to settle, and reviews build slowly. Do the basics properly, keep everything up to date, and check every few months which searches are bringing people to you. Google Search Console, which is free, shows that for your website.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/register", label: "Get a full LocalPT profile" },
+      { href: "/articles/how-to-get-personal-training-clients", label: "12 ways to get PT clients" },
+      { href: "/how-we-list", label: "How LocalPT lists trainers" },
+      { href: "/example", label: "See an example profile" },
+    ],
+  },
+  {
+    slug: "self-employed-personal-trainer-tax-uk",
+    title: "Self-employed personal trainer UK: tax, National Insurance and Making Tax Digital",
+    headline: "Self-employed PT? The tax and paperwork, in plain English",
+    summary: "What self-employed personal trainers in the UK need to know: registering with HMRC, Self Assessment deadlines, allowable expenses, National Insurance rates for 2026 to 2027, Making Tax Digital from April 2027, VAT, and sole trader or limited company.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    section: "for-trainers",
+    photo: { alt: "Printed papers and a pen next to an open laptop on a wooden desk", credit: "2H Media", source: "https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-wooden-table-1iRQsLuXAr8" },
+    quick: [
+      "Register for Self Assessment by 5 October after the tax year you started.",
+      "From April 2027, Making Tax Digital applies if your income is over £30,000.",
+      "Keep receipts: insurance, gym rent, kit and travel to clients cut your tax bill.",
+    ],
+    callout: { at: 4, big: "£30,000", text: "Income from self-employment and property in 2025 to 2026 above which Making Tax Digital applies from 6 April 2027." },
+    sections: [
+      {
+        heading: "Telling HMRC you're self-employed",
+        body: [
+          "Most personal trainers work for themselves, renting space in a gym, running a studio, training people outdoors, at home or online. If that's you, you're a sole trader unless you set up a company, and you need to register with HMRC for Self Assessment.",
+          "The UK tax year runs from 6 April to 5 April. You need to register by 5 October after the end of the tax year in which you started. So if you started training clients in November 2026, the deadline is 5 October 2027.",
+          "If your total income from self-employment is £1,000 or less in a tax year, the trading allowance means you usually don't need to register or pay tax on it. Most working trainers go well past that.",
+        ],
+      },
+      {
+        heading: "Self Assessment deadlines",
+        body: [
+          "Your online tax return and any tax you owe are due by 31 January after the end of the tax year. For the 2025 to 2026 tax year, that's 31 January 2027.",
+          "Once your bill is more than £1,000, HMRC usually asks for payments on account as well: two advance payments towards next year's bill, due on 31 January and 31 July. It catches a lot of trainers out in their second year, so put money aside every month.",
+        ],
+      },
+      {
+        heading: "Expenses you can usually claim",
+        body: [
+          "You pay tax on your profit, not on everything you take in, so keep a record of what you spend to run the business. For a personal trainer that typically includes insurance, rent or fees paid to a gym, equipment, travel to clients' homes or outdoor sessions, your phone and internet use for work, your website, booking software and marketing.",
+          "Courses that update or refresh skills you already use in the job can usually be claimed. Courses that give you a brand-new skill or qualification usually can't. Everyday gym clothes don't count either, even if you only wear them to work. If you're not sure, HMRC's guidance on allowable expenses is clear, or ask an accountant.",
+        ],
+      },
+      {
+        heading: "National Insurance in 2026 to 2027",
+        body: [
+          "Self-employed people pay Class 4 National Insurance on profits. In the 2026 to 2027 tax year it's 6% on profits between £12,570 and £50,270, and 2% on profits above that. It's worked out and paid through your Self Assessment.",
+          "Class 2 National Insurance no longer has to be paid. If your profits are £7,105 or more, you're treated as having paid it, which protects your State Pension record. Below that you can choose to pay voluntary Class 2 contributions, £3.65 a week in 2026 to 2027.",
+        ],
+      },
+      {
+        heading: "Making Tax Digital is coming",
+        body: [
+          "Making Tax Digital for Income Tax changes how sole traders report. Instead of one return a year, you keep digital records in compatible software and send HMRC a short update every quarter, plus a final declaration after the year ends.",
+          "It started in April 2026 for people with qualifying income over £50,000. From 6 April 2027 it applies if your qualifying income in the 2025 to 2026 tax year was over £30,000, and from 6 April 2028 if it was over £20,000 in 2026 to 2027. Qualifying income is your total income from self-employment and property before expenses, not your profit, so a busy trainer can cross the line sooner than they think.",
+          "If you might be caught, check on GOV.UK and choose your software well before April. Plenty of bookkeeping apps already do it.",
+        ],
+      },
+      {
+        heading: "VAT",
+        body: [
+          "You must register for VAT if your taxable turnover goes over £90,000 in any rolling 12-month period. Most solo trainers stay under it, but a studio with several coaches can get there. Keep an eye on the running total, not just the tax year.",
+        ],
+      },
+      {
+        heading: "Sole trader or limited company?",
+        body: [
+          "Being a sole trader is the simplest way to start: one tax return, little paperwork, and you keep the profit. A limited company keeps the business separate from you and can be more tax-efficient at higher profits, but it brings company accounts, a corporation tax return and director's duties.",
+          "Many trainers start as sole traders and talk to an accountant about switching once they're busy. It's a decision worth an hour of professional advice.",
+        ],
+      },
+      {
+        heading: "The rest of the paperwork",
+        body: [
+          "Insurance, usually public liability and professional indemnity, is the other must-have, and most gyms will ask to see it before you start. You'll also want a current first aid certificate, and an enhanced background check if you train children or vulnerable adults.",
+          "Keep business money in a separate bank account if you can. It makes record keeping, tax returns and Making Tax Digital far easier.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/articles/how-to-become-a-personal-trainer", label: "How to become a personal trainer" },
+      { href: "/articles/how-to-get-personal-training-clients", label: "12 ways to get PT clients" },
+      { href: "/register", label: "Get a full LocalPT profile" },
+      { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "What clients check before they book" },
+    ],
+  },
   {
     slug: "pilates-instructor-qualifications",
     title: "Pilates instructor qualifications in the UK: what to look for before you book",
@@ -421,7 +683,7 @@ const ALL_ARTICLES: Article[] = [
     summary: "The Level 2 and Level 3 qualifications you need, the college, apprenticeship and course routes in, the insurance and paperwork that come with going self-employed, and how new trainers find their first clients.",
     published: "2026-12-17",
     updated: "2026-12-17",
-    section: "choosing",
+    section: "for-trainers",
     headline: "So you want to be a personal trainer? The real route in",
     photo: { alt: "A young trainer in a grey T-shirt stands with arms folded in a gym, racks behind him", credit: "Vitaly Gariev", source: "https://unsplash.com/photos/man-with-arms-crossed-in-a-gym-V-gUIqzSXig" },
     quick: [
@@ -2355,6 +2617,12 @@ export const publishedArticles = () => articles().filter(isLive);
 /** Every page to build ahead of time: live and scheduled pieces (scheduled ones answer 404 until their day). */
 export const buildableArticles = () => ALL_ARTICLES.filter((a) => SHOW_DRAFTS || a.status !== "draft");
 
+/** Pieces written for trainers themselves (growing a PT business), kept out of the client-facing slots. */
+export const isForTrainers = (a: Article) => a.section === "for-trainers";
+
+/** Articles for people looking for a trainer: everything except the "For trainers" section. */
+export const readerArticles = (): Article[] => articles().filter((a) => !isForTrainers(a));
+
 export const articleBy = (slug: string) => articles().find((g) => g.slug === slug);
 
 export const articlesIn = (section: SectionSlug) => articles().filter((a) => a.section === section);
@@ -2368,6 +2636,9 @@ const ARTICLE_TOPICS: Record<string, string[]> = {
   "building-muscle-on-weight-loss-jabs": ["weight-loss", "strength", "muscle-gain"],
   "how-much-does-a-personal-trainer-cost": ["confidence", "general-fitness", "bootcamp", "online", "home-visits"],
   "how-to-become-a-personal-trainer": [],
+  "how-to-get-personal-training-clients": [],
+  "how-to-get-found-on-google-as-a-personal-trainer": [],
+  "self-employed-personal-trainer-tax-uk": [],
   "your-first-pilates-class": ["pilates", "reformer-pilates", "confidence"],
   "new-year-fitness-resolutions-that-last": ["confidence", "general-fitness", "weight-loss", "running"],
   "physio-or-personal-trainer-training-around-an-injury": ["rehab", "older-adults", "sports-performance"],
@@ -2404,7 +2675,7 @@ export const articleTopics = (slug: string) => ARTICLE_TOPICS[slug] ?? [];
 /** The articles that best fit a set of specialisms, best match first; general articles fill any gaps. */
 export function articlesForTopics(topics: string[], n = 2, exclude?: string): Article[] {
   const fallback = ["questions-to-ask-a-personal-trainer", "how-to-check-a-personal-trainer-is-qualified", "what-happens-in-a-personal-training-session"];
-  return articles().filter((g) => g.slug !== exclude)
+  return readerArticles().filter((g) => g.slug !== exclude)
     .map((g, i) => ({ g, i, score: articleTopics(g.slug).filter((t) => topics.includes(t)).length * 10 - (fallback.includes(g.slug) ? 0 : 1) }))
     .sort((a, b) => b.score - a.score || a.i - b.i)
     .slice(0, n)
@@ -2413,7 +2684,9 @@ export function articlesForTopics(topics: string[], n = 2, exclude?: string): Ar
 
 /** The guide after this one, going round in a loop, so every guide ends with somewhere to go next. */
 export function nextArticle(slug: string): Article {
-  const pool = articles().filter((g) => isLive(g) || g.slug === slug);
+  const me = ALL_ARTICLES.find((g) => g.slug === slug);
+  // Stay with the same audience: trainers' pieces lead on to trainers' pieces, everything else to client pieces.
+  const pool = articles().filter((g) => (isLive(g) || g.slug === slug) && (!me || isForTrainers(g) === isForTrainers(me)));
   const i = pool.findIndex((g) => g.slug === slug);
   return pool[(i + 1) % pool.length];
 }
