@@ -43,6 +43,7 @@ export const notifyEd = {
     await send(`New ${price} subscriber: ${t?.name ?? who(sub)}`, [
       `${who(sub)} just subscribed${price ? ` at ${price} a month` : ""}${sub.metadata?.plan === "online" ? " through the Register as a trainer page" : ""}.`,
       sub.metadata?.listing ? `They wrote their business and town as: ${sub.metadata.listing}` : null,
+      sub.metadata?.heard ? `How they heard about us: ${sub.metadata.heard}` : sub.metadata?.plan === "online" ? "They didn't say how they heard about us." : null,
       t ? `Listing: https://${BRAND.domain}/trainers/${t.slug}` : "They paid through the general link, so link them to a listing in /admin > Paid profiles.",
       ``,
       `Get in touch to ask what they want on their page, then add it in /admin > Paid profiles.`,

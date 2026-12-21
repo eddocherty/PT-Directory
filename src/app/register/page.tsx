@@ -5,6 +5,7 @@ import { CONTACT_EMAIL, ROSTRA_URL } from "@/lib/site";
 import { ONLINE_PRICE_LABEL } from "@/lib/stripe";
 import { CITIES } from "@/lib/taxonomy";
 import { ukCounts } from "@/lib/stats";
+import { getAdminDb } from "@/lib/admin-db";
 
 const PRICE = ONLINE_PRICE_LABEL;
 
@@ -40,8 +41,23 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   { q: "Can you help with bookings and payments too?", a: <>For that there’s <a className="font-semibold underline" href={ROSTRA_URL}>Rostra, our sister app for personal trainers</a>. It runs your diary, client payments, programmes and invoices from your phone, and a full {BRAND.name} profile is included with a Rostra subscription, so you don’t pay for it separately.</> },
 ];
 
-export default async function Register() {
-  const uk = await ukCounts().catch(() => ({ total: 0 }));
+// A trainer who clicked "Upgrade it" on their own listing arrives as /register?listing=<slug>, so their payment is
+// linked to that listing without them typing anything.
+async function listingFor(slug: string | undefined) {
+  const db = slug ? getAdminDb() : null;
+  if (!db || !slug) return null;
+  const { data } = await db.from("trainers").select("slug, name, is_paid").eq("slug", slug.slice(0, 160)).neq("status", "removed").maybeSingle();
+  const t = data as { slug: string; name: string; is_paid: boolean } | null;
+  return t && !t.is_paid ? t : null;
+}
+
+export default async function Register({ searchParams }: { searchParams: Promise<{ listing?: string | string[] }> }) {
+  const { listing: raw } = await searchParams;
+  const [uk, mine] = await Promise.all([
+    ukCounts().catch(() => ({ total: 0 })),
+    listingFor(typeof raw === "string" ? raw : undefined).catch(() => null),
+  ]);
+  const start = mine ? `/register/start?listing=${encodeURIComponent(mine.slug)}` : "/register/start";
   return (
     <>
       <section className="border-b border-line bg-soft">
@@ -60,8 +76,13 @@ export default async function Register() {
               <span className="font-semibold">a month</span>
             </p>
             <p className="mt-2 text-sm text-muted">No contract. Cancel any time. No VAT added.</p>
+            {mine && (
+              <p className="mt-4 border-l-4 border-accent pl-3 text-sm">
+                Upgrading <Link href={`/trainers/${mine.slug}`} className="font-semibold underline">{mine.name}</Link>. Your payment is linked to this listing.
+              </p>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href="/register/start" className="btn text-base" rel="nofollow">Start your profile</a>
+              <a href={start} className="btn text-base" rel="nofollow">Start your profile</a>
               <Link href="/example" className="btn-ghost text-sm">See an example page</Link>
             </div>
             <p className="mt-4 text-sm text-muted">
@@ -130,7 +151,7 @@ export default async function Register() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-12 sm:flex-row sm:items-center sm:justify-between">
           <p className="display text-3xl">{PRICE} a month. Cancel any time.</p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <a href="/register/start" className="btn text-base" rel="nofollow">Start your profile</a>
+            <a href={start} className="btn text-base" rel="nofollow">Start your profile</a>
             <Link href="/profile-terms" className="btn-ghost no-arrow text-sm">Profile terms</Link>
           </div>
         </div>
