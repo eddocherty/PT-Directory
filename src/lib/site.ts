@@ -40,3 +40,13 @@ export function titleYear(now = new Date()) {
   const [y, m, d] = now.toLocaleDateString("en-CA", { timeZone: "Europe/London" }).split("-").map(Number);
   return m === 12 && d >= 26 ? y + 1 : y;
 }
+
+/**
+ * Google shows about 60 characters of a title (Dec 2026 audit: race, online, article and town-topic titles ran to 80-104
+ * with " | LocalPT"). A title that would run long with the brand added is sent without it, so the words people search
+ * for are what Google shows. Short titles keep the brand.
+ */
+export const SHOWN_TITLE = 62;
+export function seoTitle(title: string): string | { absolute: string } {
+  return title.length + ` | ${SITE_NAME}`.length > SHOWN_TITLE ? { absolute: title } : title;
+}

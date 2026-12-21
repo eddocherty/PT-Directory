@@ -6,7 +6,7 @@ import { SearchLayout } from "@/components/SearchLayout";
 import { articles } from "@/lib/articles";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { ONLINE_MIN, ONLINE_PAGES, onlineCounts, onlineParams, onlineTopics } from "@/lib/online";
-import { abs, titleYear } from "@/lib/site";
+import { abs, titleYear, seoTitle } from "@/lib/site";
 import { lowerFirst, topicBySlug, topicLower } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [sp, counts] = await Promise.all([searchParams, onlineCounts()]);
   const n = counts[found.topic.slug] ?? 0;
   return {
-    title: n >= ONLINE_MIN ? `${found.page.people} (${titleYear()}): ${n} UK coaches who train you online` : `${found.page.people} (${titleYear()})`,
+    title: seoTitle(n >= ONLINE_MIN ? `${found.page.people}: ${n} UK coaches (${titleYear()})` : `${found.page.people} (${titleYear()})`),
     description: `Compare ${n} independent UK ${lowerFirst(found.page.people.replace(/^Online /, ""))} who coach online. ${found.page.intro.split(". ")[0].replace(/\.?$/, ".")} Free to browse, contact them direct.`,
     alternates: { canonical: `/online/${found.topic.slug}` },
     robots: Object.keys(sp).length || n < ONLINE_MIN ? { index: false, follow: true } : undefined,

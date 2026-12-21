@@ -1,4 +1,4 @@
-import { titleYear } from "@/lib/site";
+import { titleYear, seoTitle } from "@/lib/site";
 import { TOWN_RADIUS } from "@/lib/topics";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listed = county.towns.some((t) => townIndexable(stats[t.slug]));
   const { total } = countyFacts(county, stats);
   return {
-    title: total ? `Personal trainers in ${county.name} (${titleYear()}): ${total} local PTs` : `Personal trainers in ${county.name} (${titleYear()})`,
+    title: seoTitle(total ? `Personal trainers in ${county.name} (${titleYear()}): ${total} local PTs` : `Personal trainers in ${county.name} (${titleYear()})`),
     description: `${total ? `${total} independent personal trainers` : "Independent personal trainers"} across ${county.name}: ${towns.slice(0, 6).join(", ")}${towns.length > 6 ? " and more" : ""}. Free to browse, no sign-up: pick a town and contact trainers direct.`,
     alternates: { canonical: `/counties/${county.slug}` },
     robots: listed ? undefined : { index: false, follow: true },

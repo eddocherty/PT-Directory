@@ -5,7 +5,7 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { parseFilters, type RawParams } from "@/lib/filters";
-import { abs, titleYear } from "@/lib/site";
+import { abs, titleYear, seoTitle } from "@/lib/site";
 import { allTownStats, ukCounts } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPICS, TOPIC_INTROS, lowerFirst, topicLower, topicBySlug, topicParam } from "@/lib/topics";
@@ -14,6 +14,11 @@ import { articles } from "@/lib/articles";
 import { RaceSection } from "@/components/RaceList";
 import { upcomingRaces } from "@/lib/races";
 import { ONLINE_PAGES } from "@/lib/online";
+import { NearMeTown } from "@/components/NearMeTown";
+import { toolLinks } from "@/lib/tool-links";
+import { Faqs, type Faq } from "@/components/Faqs";
+import { ONLINE_MIN, onlineCounts } from "@/lib/online";
+import { SITE_NAME } from "@/lib/site";
 
 /**
  * Search Console, 13-19 Dec 2026: "pilates near me" is the site's best clicking search (position 21), and people search
@@ -33,7 +38,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // A UK page with fewer than three trainers would be thin, so it stays out of Google until the specialism fills up.
   const thin = (uk.topics[topic.slug] ?? 0) < MIN_TRAINERS;
   return {
-    title: TITLES[topic.slug]?.(uk.topics[topic.slug] ?? 0) ?? `${topic.people} near you (${titleYear()}): find one in your town`,
+    title: seoTitle(TITLES[topic.slug]?.(uk.topics[topic.slug] ?? 0) ?? `${topic.people} near me (${titleYear()}): ${(uk.topics[topic.slug] ?? 0).toLocaleString("en-GB")} by town`),
     description: TOPIC_INTROS[topic.slug]?.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".") ?? `Find independent ${lowerFirst(topic.people)} near you. Browse by town, compare specialisms, then contact trainers directly.`,
     alternates: { canonical: `/specialisms/${topic.slug}` },
     robots: Object.keys(sp).length || thin ? { index: false, follow: true } : undefined,
@@ -52,6 +57,19 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
     .filter((x) => x.n >= MIN_TRAINERS)
     .sort((a, b) => a.c.name.localeCompare(b.c.name));
 
+  // Quick answers from our own listings (Dec 2026: UK specialism pages sat at position 52 with no Q&As).
+  const online = ONLINE_PAGES[topic.slug] ? ((await onlineCounts())[topic.slug] ?? 0) : 0;
+  const top = [...towns].sort((a, b) => b.n - a.n).slice(0, 5);
+  const word = topicLower(topic.name);
+  const faqs: Faq[] = Object.keys(sp).length
+    ? []
+    : [
+        { q: `How many ${lowerFirst(topic.people)} are there in the UK?`, a: `${total.toLocaleString("en-GB")} independent trainers listed on ${SITE_NAME} give ${word} as a specialism${towns.length ? `, and ${towns.length} towns have three or more of them` : ""}.` },
+        ...(top.length >= 3 ? [{ q: `Where are the most ${lowerFirst(topic.people)}?`, a: `Going by our listings, within 10 miles of each town: ${top.map((x) => `${x.c.name} (${x.n})`).join(", ")}.` }] : []),
+        ...(online >= ONLINE_MIN ? [{ q: `Can I find ${lowerFirst(topic.people)} who coach online?`, a: `Yes. ${online} of them on ${SITE_NAME} also coach online, so where you live doesn't limit your choice.` }] : []),
+        { q: `How do I choose one?`, a: `Look for ${topic.slug === "pilates" || topic.slug === "reformer-pilates" ? "a Level 3 qualification in teaching mat Pilates, plus reformer training if you want reformer classes," : topic.slug === "yoga" ? "a recognised yoga teaching qualification" : "a recognised qualification (for personal trainers, usually a Level 3 Diploma in Personal Training)"} and insurance, then have a short chat first. Ask how they would work with your goal, any injuries and your week.` },
+      ];
+
   return (
     <>
       <SearchLayout
@@ -67,6 +85,18 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
         params={forced}
         footer={
           <>
+          <Faqs title={`${topic.people}: quick answers`} faqs={faqs} />
+          {towns.length > 0 && (
+            <section className="border-t border-line">
+              <div className="mx-auto max-w-7xl px-4 py-10">
+                <h2 className="display text-2xl">{topic.people} near me</h2>
+                <p className="mt-2 max-w-2xl text-muted">Jump to the nearest town with {lowerFirst(topic.people)}. Your location stays on your device.</p>
+                <p className="mt-4">
+                  <NearMeTown towns={towns.map(({ c }) => ({ slug: c.slug, name: c.name, lat: c.lat, lng: c.lng }))} path={`/${topic.slug}`} />
+                </p>
+              </div>
+            </section>
+          )}
           {topic.slug === "running" && (
             <RaceSection
               eyebrow="Something to train for"
@@ -94,6 +124,9 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
               items={articles().filter((g) => g.related.some((r) => r.href === `/specialisms/${topic.slug}`) || g.slug.startsWith("how-to-check") || g.slug.startsWith("questions"))
                 .map((g) => ({ href: `/articles/${g.slug}`, label: g.headline }))}
             />
+            {!["pilates", "reformer-pilates", "yoga", "pre-post-natal", "female-personal-trainers", "home-visits"].includes(topic.slug) && (
+              <LinkList title="Free tools" items={toolLinks(topic.slug)} />
+            )}
             <LinkList
               title="Other specialisms"
               items={TOPICS.filter((t) => t.slug !== topic.slug).map((t) => ({ href: `/specialisms/${t.slug}`, label: t.people }))}

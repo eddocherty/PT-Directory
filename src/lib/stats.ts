@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { shared } from "./shared";
-import { CITIES, type City } from "./taxonomy";
+import { CITIES, FITNESS_GOALS, type City } from "./taxonomy";
 import { FEMALE, TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
 import { searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
 import { milesBetween } from "./geocode";
@@ -182,8 +182,19 @@ export const townIndexable = (s: TownStats | undefined) => (s?.own ?? 0) >= MIN_
  */
 export const LOW_DEMAND_TOWN_TOPICS = new Set(["general-fitness", "functional", "flexibility", "mobility"]);
 
+/**
+ * A goal page ("personal trainers for muscle gain in Lincoln") that lists most of the town's trainers is the town page
+ * again under another name. Search Console (21 Dec 2026) had town goal pages like Lincoln muscle gain, Exeter healthy
+ * ageing and Hastings beginners as "crawled, not indexed", so goal pages that would repeat 70% or more of the town page
+ * stay out of the index. Training styles (Pilates, running, boxing...) are distinct enough to keep their pages.
+ */
+export const GOAL_REPEAT_SHARE = 0.7;
+const GOALS = new Set(FITNESS_GOALS.map((g) => g.slug));
+
 export const townTopicIndexable = (s: TownStats | undefined, topic: string) =>
-  !LOW_DEMAND_TOWN_TOPICS.has(topic) && (s?.ownTopics[topic] ?? 0) >= MIN_TRAINERS;
+  !LOW_DEMAND_TOWN_TOPICS.has(topic) &&
+  (s?.ownTopics[topic] ?? 0) >= MIN_TRAINERS &&
+  !(GOALS.has(topic) && (s?.near ?? 0) > 0 && (s?.topics[topic] ?? 0) / s!.near >= GOAL_REPEAT_SHARE);
 
 /** Other towns closest to this one that have trainers listed. */
 export function nearbyTowns(city: City, stats: Record<string, TownStats>, n = 6, topic?: string): City[] {

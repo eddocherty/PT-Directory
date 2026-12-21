@@ -6,7 +6,8 @@ import { SearchLayout } from "@/components/SearchLayout";
 import { TownGuide } from "@/components/TownGuide";
 import { FurtherOut } from "@/components/FurtherOut";
 import { parseFilters, type RawParams } from "@/lib/filters";
-import { abs, titleYear } from "@/lib/site";
+import { toolLinks } from "@/lib/tool-links";
+import { abs, titleYear, seoTitle } from "@/lib/site";
 import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveSpecialisms, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // Written for the "personal trainer near me" searches these pages show up for: the count, the town and what a
   // searcher gets (free to browse, no sign-up, contact trainers direct), all true for every town.
   return {
-    title: n >= 3 ? `Personal trainers in ${city.name} (${titleYear()}): ${n} local PTs near you` : `Personal trainers in ${city.name} (${titleYear()})`,
+    title: seoTitle(n >= 3 ? `Personal trainers in ${city.name} (${titleYear()}): ${n} local PTs near you` : `Personal trainers in ${city.name} (${titleYear()})`),
     description: n
       ? `Compare ${n} independent personal trainers in and around ${city.name} for ${kindList} sessions. Free to browse, no sign-up, contact trainers direct.${top.length ? ` Popular here: ${top.join(", ")}.` : ""}`
       : `Independent personal trainers near ${city.name}, ${city.county}, plus UK online coaches.`,
@@ -101,6 +102,7 @@ export default async function CityPage({ params, searchParams }: Props) {
                 items={[{ href: `/locations/${city.slug}/january-fitness`, label: `January ${januaryYear()}: trainers, Pilates and parkruns` }]}
               />
             )}
+            <LinkList title="Free tools" items={toolLinks()} />
             <LinkList
               title={`Towns near ${city.name}`}
               items={nearby.map((c) => ({ href: `/locations/${c.slug}`, label: c.name, count: stats[c.slug]?.total }))}
