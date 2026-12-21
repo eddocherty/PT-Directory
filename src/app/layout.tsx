@@ -50,7 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* A slim line above the main nav, on every screen size, for trainers rather than clients. Scrolls away. */}
         <div className="border-b border-line bg-soft text-xs">
           <div className="mx-auto flex max-w-7xl items-center justify-end gap-2 px-4 py-1.5">
-            <span className="hidden text-muted min-[400px]:inline">Are you a personal trainer?</span>
+            <Link href="/for-trainers" className="-my-2 mr-3 inline-block py-2 text-muted hover:text-ink">Trainer tools<span className="hidden min-[400px]:inline"> and guides</span></Link>
             <Link href="/register" className="-my-2 inline-flex items-center gap-1 py-2 font-bold text-ink hover:text-accent">
               Register as a trainer <Arrow className="h-3 w-3" />
             </Link>
@@ -105,6 +105,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div className="flex flex-col gap-2 text-sm">
               <p className="eyebrow text-paper/50">For trainers</p>
               <Link href="/register" className="text-paper/70 hover:text-paper">Register as a trainer</Link>
+              <Link href="/for-trainers" className="text-paper/70 hover:text-paper">Tools and guides for PTs</Link>
+              <Link href="/tools/personal-trainer-rate-calculator" className="text-paper/70 hover:text-paper">PT rate calculator</Link>
+              <Link href="/tools/local-trainer-market" className="text-paper/70 hover:text-paper">Trainers in your area</Link>
               <Link href="/articles/how-to-get-personal-training-clients" className="text-paper/70 hover:text-paper">How to get PT clients</Link>
               <Link href="/articles/how-to-get-found-on-google-as-a-personal-trainer" className="text-paper/70 hover:text-paper">Get found on Google</Link>
               <Link href="/articles/self-employed-personal-trainer-tax-uk" className="text-paper/70 hover:text-paper">Self-employed PT tax guide</Link>
