@@ -155,7 +155,8 @@ export function MarketTool({ towns, topics, radius, censusAverage }: { towns: Ma
   const top = [...ranked].filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
   // "Thin" needs a fair number expected from the UK pattern, and clearly fewer here, so small towns don't throw up noise.
   const thin = ranked
-    .filter((x) => x.expected >= 4 && x.n <= x.expected * 0.6)
+    // Something can be among a town's commonest specialisms and still below the UK share; calling it thin would confuse.
+    .filter((x) => x.expected >= 4 && x.n <= x.expected * 0.6 && !top.some((y) => y.slug === x.slug))
     .sort((a, b) => a.n / a.expected - b.n / b.expected)
     .slice(0, 5);
   const most = Math.max(1, ...top.map((x) => x.n));
@@ -182,7 +183,7 @@ export function MarketTool({ towns, topics, radius, censusAverage }: { towns: Ma
             <div className="mt-8 grid gap-6 bg-accent p-6 text-paper sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-10 sm:p-8">
               <p><span className="display block text-7xl tabular-nums">{t.near.toLocaleString("en-GB")}</span><span className="mt-2 block font-semibold">listed in and around {t.name}</span></p>
               <p className="text-paper/90">
-                That’s everyone within {radius} miles, plus anyone further out whose nearest town is {t.name}. {t.online} coach online too, and {t.home} {t.home === 1 ? "is" : "are"} listed for home visits.
+                That’s everyone within {radius} miles, plus anyone further out whose nearest town is {t.name}. {t.online} coach online too, and {t.home || "none"} {t.home === 1 ? "is" : "are"} listed for home visits.
                 {t.census && ` In the 2021 Census, ${t.census.area} had ${t.census.per10k} sports and fitness workers for every 10,000 residents. The figure for England and Wales was ${censusAverage}.`}
               </p>
             </div>
