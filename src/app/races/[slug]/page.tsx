@@ -46,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Month hubs rank 7-11 for "10k races March 2027"-style searches, so their titles name the distances on offer.
     const kinds = hub.kind === "month" ? monthKinds(hubRaces(hub)).slice(0, 3).map((x) => kindOf(x.t)) : [];
     return {
-      title: kinds.length ? `Races in ${hub.name}: ${join(kinds)} across the UK (${n} races)` : `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`,
+      // Dec 2026 queries: "march races 2027", "running events in march 2027", "10k races march 2027".
+      title: kinds.length ? `${hub.name} races UK: ${join(kinds)} running events (${n})` : `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`,
       description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up${hub.kind === "type" ? "" : ", from 5Ks to marathons"}, with the race date, a countdown for each and the date to start training.`,
       alternates: { canonical: `/races/${hub.slug}` },
       robots: hubLive(hub) ? undefined : { index: false },

@@ -1428,7 +1428,7 @@ const ALL_ARTICLES: Article[] = [
     slug: "pilates-for-beginners",
     title: "Pilates for beginners: what your first class is really like (+ 5 easy moves)",
     summary: "What a first Pilates class is like and how long it lasts, five beginner moves to try at home, the words instructors use, what to wear, how often to go, and how to find a beginners' class near you.",
-    updated: "2026-12-06",
+    updated: "2026-12-21",
     published: "2026-11-26",
     section: "pilates-yoga",
     headline: "Your first Pilates class: the shaking is normal (and other things nobody tells you)",
@@ -1496,6 +1496,13 @@ const ALL_ARTICLES: Article[] = [
         body: [
           "Pilates teacher isn't a protected title in the UK, so ask what training your instructor has done, how long the course was, and whether it covered mat, reformer or both. Ask how many people are in a class and whether there is a beginners' class. Smaller groups mean more help with your position.",
           "If you have a back problem, an injury, a long-term condition, or are pregnant or recently postnatal, start with one-to-one sessions or a small group, and check with your GP, midwife or physiotherapist first. Some instructors specialise in these groups and will say so.",
+        ],
+      },
+      {
+        heading: "Starting Pilates in January",
+        body: [
+          "January is when a lot of people try Pilates for the first time, so plan a little ahead. Many studios run beginners' courses as blocks of four to six weeks that start in the first or second week of the month, and once a block is full you may wait until February. Evening and weekend reformer classes tend to book up first.",
+          "If you can, book your introduction class or first block in late December or the first days of January. Then start with one class a week for the first month. It is easier to keep going with one class you never miss than three you skip by February.",
         ],
       },
       {

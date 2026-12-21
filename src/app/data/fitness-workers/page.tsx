@@ -19,7 +19,8 @@ const census = chartsFor(FITNESS_DATA_PATH)[0];
 const chartAltData = { counties: [], topics: [], total: 0, updated: "" };
 
 export const metadata: Metadata = {
-  title: "How many personal trainers are there in the UK? Fitness instructors by area",
+  // Ranks about 6 for "how many personal trainers are there in the uk", so the title now carries the answer.
+  title: `How many personal trainers are in the UK? ${APS_2025.instructors.toLocaleString("en-GB")} fitness instructors`,
   description: `About ${APS_2025.instructors.toLocaleString("en-GB")} fitness instructors work in the UK (ONS, 2025). ${plainName(top.name)} has ${top.per10k} sports and fitness workers per 10,000 residents, more than twice the England and Wales average and ${gap} times ${plainName(bottom.name)}. Full ranking of ${CENSUS_AREAS.length} council areas, sources and method.`,
   alternates: { canonical: FITNESS_DATA_PATH },
 };
