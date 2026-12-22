@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JanuaryTowns } from "@/components/JanuaryLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { RacesNearMe } from "@/components/RacesNearMe";
 import { FESTIVE_DAYS, festiveRaces, festiveRacesOver, raceWhen, type Race } from "@/lib/races";
@@ -162,6 +163,8 @@ export default function BoxingDayRacesPage() {
           and bad weather can cancel a race at short notice, so check the race website before you travel. LocalPT isn’t connected to any of these events.
         </p>
       </section>
+
+      <JanuaryTowns />
 
       <section className="border-t border-line">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 lg:grid-cols-2 lg:gap-16">

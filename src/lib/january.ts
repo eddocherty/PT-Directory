@@ -44,6 +44,12 @@ export function januaryGroups(s: TownStats | undefined): JanuaryGroup[] {
  */
 export const januaryIndexable = (s: TownStats | undefined) => townIndexable(s) && januaryGroups(s).length >= 2;
 
+/** From mid-December to the end of January, when people are looking for a new year start, other pages point here too. */
+export function januarySeason(now = new Date()) {
+  const md = now.toLocaleDateString("en-CA", { timeZone: "Europe/London" }).slice(5);
+  return md >= "12-15" || md <= "01-31";
+}
+
 /** Races near the town in the January the page is about, plus New Year's Day. */
 export function januaryRacesNear(city: City, now = new Date()): Race[] {
   const y = januaryYear(now);

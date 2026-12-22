@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FestiveParkrunFinder } from "@/components/FestiveParkrunFinder";
+import { JanuaryTowns } from "@/components/JanuaryLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { CHECKED, REGIONS, SPECIAL_EVENTS_URL, festiveCounts, festiveOver } from "@/lib/festive-parkruns";
 import { FESTIVE_TOWN_MILES, festiveRows } from "@/lib/festive-rows";
@@ -142,6 +143,8 @@ export default async function NewYearsDayParkrunsPage() {
           Running on Christmas morning too? <Link href="/christmas-parkruns" className="underline decoration-line underline-offset-2 hover:text-accent">See the Christmas Day list</Link>.
         </p>
       </section>
+
+      <JanuaryTowns />
 
       <section className="border-t border-line">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 lg:grid-cols-2 lg:gap-16">

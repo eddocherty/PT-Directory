@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { januaryGroups, januaryYear } from "@/lib/january";
 import { festiveRaces } from "@/lib/races";
 import { allTownStats } from "@/lib/stats";
+import { seoTitle } from "@/lib/site";
 import { CITIES, NATIONS } from "@/lib/taxonomy";
 
 export const revalidate = 21600;
@@ -12,8 +13,8 @@ export const revalidate = 21600;
 export async function generateMetadata(): Promise<Metadata> {
   const y = januaryYear();
   return {
-    title: `January ${y} fitness near you: local trainers, Pilates and parkruns`,
-    description: `Starting in January ${y}? Pick your town to see the local personal trainers who work with beginners, Pilates instructors, bootcamps, parkruns and races near you. Free to browse.`,
+    title: seoTitle(`Get fit in January ${y}: PTs, Pilates and parkruns near you`),
+    description: `Getting fit in January ${y}? Pick your town to see the local personal trainers who work with beginners, Pilates instructors, bootcamps, parkruns and races near you. Free to browse.`,
     alternates: { canonical: "/january-fitness" },
   };
 }

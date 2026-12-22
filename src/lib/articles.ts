@@ -1120,6 +1120,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/january-fitness", label: "January fitness near you, town by town" },
       { href: "/articles/starting-with-a-personal-trainer-in-january", label: "Starting with a personal trainer in January" },
       { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
       { href: "/articles/how-parkrun-changed-saturday-mornings", label: "How parkrun changed Saturday mornings" },
@@ -2176,6 +2177,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/january-fitness", label: "January fitness near you, town by town" },
       { href: "/specialisms/confidence", label: "Trainers who work well with beginners" },
       { href: "/articles/how-often-should-you-see-a-personal-trainer", label: "How often should you see a trainer?" },
     ],

@@ -2,8 +2,8 @@ import { unstable_cache } from "next/cache";
 import { shared } from "./shared";
 import { CITIES, FITNESS_GOALS, type City } from "./taxonomy";
 import { FEMALE, TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
-import { searchAllTrainers, searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
-import { milesBetween } from "./geocode";
+import { allTrainers, type TrainerSummary } from "./trainers";
+import { exactMiles, milesBetween } from "./geocode";
 import { AREAS, AREA_RADIUS, type Area } from "./areas";
 
 /** Real numbers for one town, used for page copy, links and deciding which pages exist. */
@@ -35,30 +35,28 @@ export type TownStats = {
 
 const DAY = 60 * 60 * 24;
 
-type Near = { id: string; distance: number; tags: string[]; online: boolean; home: boolean; district: string | null; sports: string[] };
-
-const toNear = (t: TrainerSummary, fallback: number): Near => ({
-  id: t.id,
-  distance: t.distance_miles ?? fallback,
-  tags: tagsOf(t),
-  online: t.online,
-  home: t.home_visits,
-  district: t.postcode_district?.trim().toUpperCase() || null,
-  sports: t.sports ?? [],
-});
-
-/** Every placed trainer's nearest town we cover, and how far it is, whatever the distance. */
-async function trainerHomes(): Promise<Record<string, { town: string; d: number }>> {
-  const home: Record<string, { town: string; d: number }> = {};
-  for (const p of await trainerPoints()) {
-    let best: { town: string; d: number } | undefined;
-    for (const c of CITIES) {
-      const d = milesBetween(p, c);
-      if (!best || d < best.d) best = { town: c.slug, d };
-    }
-    if (best) home[p.id] = best;
+/**
+ * Measures every trainer against a set of places (towns, or city neighbourhoods) in one pass: who is within the radius of
+ * each place, nearest first, and which place each trainer is closest to, however far away it is.
+ */
+async function placeTrainers<P extends { lat: number; lng: number }>(places: P[], radius: number) {
+  const inside: TrainerSummary[][] = places.map(() => []);
+  const closest: TrainerSummary[][] = places.map(() => []);
+  for (const { point, ...t } of await allTrainers()) {
+    if (!point) continue;
+    let home = -1, best = Infinity;
+    places.forEach((p, i) => {
+      const rough = milesBetween(point, p);
+      if (rough < best) [home, best] = [i, rough];
+      if (rough > radius * 1.01) return;
+      const d = exactMiles(point, p);
+      if (d <= radius) inside[i].push({ ...t, distance_miles: d });
+    });
+    if (home >= 0) closest[home].push({ ...t, distance_miles: exactMiles(point, places[home]) });
   }
-  return home;
+  const nearestFirst = (a: TrainerSummary, b: TrainerSummary) => a.distance_miles! - b.distance_miles! || a.name.localeCompare(b.name);
+  for (const list of [...inside, ...closest]) list.sort(nearestFirst);
+  return { inside, closest };
 }
 
 /** Pseudo-specialism for trainers who come to you, so home-visit pages share the specialism page logic. */
@@ -77,9 +75,9 @@ function tally(values: (string | null)[]) {
   return out;
 }
 
-function count(list: Near[]) {
+function count(list: TrainerSummary[]) {
   const topics: Record<string, number> = {};
-  for (const t of list) for (const s of t.tags) topics[s] = (topics[s] ?? 0) + 1;
+  for (const t of list) for (const s of tagsOf(t)) topics[s] = (topics[s] ?? 0) + 1;
   return topics;
 }
 
@@ -98,61 +96,34 @@ function placeName(city: string | null): string | null {
 export const allTownStats = shared(unstable_cache(
   async (): Promise<Record<string, TownStats>> => {
     // Each trainer belongs to the one town they are nearest to, however far away it is.
-    const home = await trainerHomes().catch((e) => {
-      console.error("trainer homes", e);
-      return {} as Record<string, { town: string; d: number }>;
-    });
-    const reach: Record<string, number> = {};
-    for (const h of Object.values(home)) reach[h.town] = Math.max(reach[h.town] ?? 0, h.d);
-    const found: Record<string, TrainerSummary[]> = {};
-    for (let i = 0; i < CITIES.length; i += 12) {
-      const batch = CITIES.slice(i, i + 12);
-      await Promise.all(
-        batch.map(async (c) => {
-          // Far enough to reach this town's furthest trainer of its own.
-          const radius = Math.max(TOWN_RADIUS, Math.ceil((reach[c.slug] ?? 0) + 1));
-          found[c.slug] = await searchAllTrainers({ lat: c.lat, lng: c.lng, radius })
-            .catch((e) => {
-              console.error("town stats", c.slug, e);
-              return [] as TrainerSummary[];
-            });
-        }),
-      );
-    }
-    // If the locations could not be read, fall back to the nearest town among the searches.
-    for (const [town, list] of Object.entries(found))
-      for (const t of list) {
-        const d = t.distance_miles ?? TOWN_RADIUS;
-        if (!(t.id in home) || (!reach[home[t.id].town] && d < home[t.id].d)) home[t.id] = { town, d };
-      }
+    const placed = await placeTrainers(CITIES, TOWN_RADIUS);
     const out: Record<string, TownStats> = {};
-    for (const c of CITIES) {
-      const all = found[c.slug] ?? [];
-      const inside = all.filter((t) => (t.distance_miles ?? 0) <= TOWN_RADIUS);
-      const extras = all.filter((t) => (t.distance_miles ?? 0) > TOWN_RADIUS && home[t.id]?.town === c.slug);
-      const list = [...inside, ...extras].map((t) => toNear(t, TOWN_RADIUS));
-      const own = list.filter((t) => home[t.id]?.town === c.slug);
-      out[c.slug] = list.length
+    CITIES.forEach((c, i) => {
+      const inside = placed.inside[i];
+      const mine = placed.closest[i];
+      const extras = mine.filter((t) => t.distance_miles! > TOWN_RADIUS);
+      const all = [...inside, ...extras];
+      out[c.slug] = all.length
         ? {
             slug: c.slug,
-            total: list.length,
+            total: all.length,
             near: inside.length,
             extras,
-            own: own.length,
-            ownTopics: count(own),
-            online: list.filter((t) => t.online).length,
-            homeVisits: list.filter((t) => t.home).length,
-            topics: count(list),
-            districts: tally(own.map((t) => t.district)),
-            sports: tally(list.flatMap((t) => t.sports)),
-            places: tally([...inside, ...extras].map((t) => placeName(t.city))),
+            own: mine.length,
+            ownTopics: count(mine),
+            online: all.filter((t) => t.online).length,
+            homeVisits: all.filter((t) => t.home_visits).length,
+            topics: count(all),
+            districts: tally(mine.map((t) => t.postcode_district?.trim().toUpperCase() || null)),
+            sports: tally(all.flatMap((t) => t.sports)),
+            places: tally(all.map((t) => placeName(t.city))),
           }
         : empty(c.slug);
-    }
+    });
     return out;
   },
   // The town count and radius are in the key so a deploy that changes either gets fresh stats straight away.
-  ["all-town-stats-v7", String(CITIES.length), String(TOWN_RADIUS)],
+  ["all-town-stats-v8", String(CITIES.length), String(TOWN_RADIUS)],
   { revalidate: DAY / 4 },
 ));
 
@@ -249,15 +220,15 @@ export function describeTown(name: string, s: TownStats): string {
 /** UK-wide trainer counts: overall, online, and per specialism. Cached for six hours. */
 export const ukCounts = shared(unstable_cache(
   async (): Promise<{ total: number; online: number; topics: Record<string, number> }> => {
-    const count = (f: Parameters<typeof searchTrainers>[0]) => searchTrainers(f, 1).then((r) => r.total).catch(() => 0);
-    const [total, online, ...each] = await Promise.all([
-      count({}),
-      count({ online: true }),
-      ...TOPICS.map((t) => count(t.kind === "style" ? { styles: [t.slug] } : t.kind === "goal" ? { goals: [t.slug] } : t.kind === "gender" ? { gender: "female" } : { homeVisits: true })),
-    ]);
-    return { total, online, topics: Object.fromEntries(TOPICS.map((t, i) => [t.slug, each[i]])) };
+    const all = await allTrainers();
+    const topics = count(all);
+    return {
+      total: all.length,
+      online: all.filter((t) => t.online).length,
+      topics: Object.fromEntries(TOPICS.map((t) => [t.slug, topics[t.slug] ?? 0])),
+    };
   },
-  ["uk-counts-v4"],
+  ["uk-counts-v5"],
   { revalidate: DAY / 4 },
 ));
 
@@ -267,34 +238,19 @@ export type AreaStats = { total: number; own: number; online: number; topics: Re
  *  areas with enough trainers of their own are indexed, so Clapham and Battersea don't compete with the same list. */
 export const allAreaStats = shared(unstable_cache(
   async (): Promise<Record<string, AreaStats>> => {
-    const near: Near[][] = [];
-    for (let i = 0; i < AREAS.length; i += 8) {
-      near.push(...(await Promise.all(AREAS.slice(i, i + 8).map((a) =>
-        searchAllTrainers({ lat: a.lat, lng: a.lng, radius: AREA_RADIUS })
-          .then((trainers) => trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: tagsOf(t), online: t.online, home: t.home_visits, district: null, sports: [] })))
-          .catch((e) => {
-            console.error("area stats", a.slug, e);
-            return [] as Near[];
-          }),
-      ))));
-    }
-    const home: Record<string, { key: string; d: number }> = {};
-    AREAS.forEach((a, i) => {
-      for (const t of near[i]) if (!home[t.id] || t.distance < home[t.id].d) home[t.id] = { key: areaKey(a), d: t.distance };
-    });
+    const { inside, closest } = await placeTrainers(AREAS, AREA_RADIUS);
     const out: Record<string, AreaStats> = {};
     AREAS.forEach((a, i) => {
-      const list = near[i];
       out[areaKey(a)] = {
-        total: list.length,
-        own: list.filter((t) => home[t.id]?.key === areaKey(a)).length,
-        online: list.filter((t) => t.online).length,
-        topics: count(list),
+        total: inside[i].length,
+        own: closest[i].filter((t) => t.distance_miles! <= AREA_RADIUS).length,
+        online: inside[i].filter((t) => t.online).length,
+        topics: count(inside[i]),
       };
     });
     return out;
   },
-  ["all-area-stats-v4"],
+  ["all-area-stats-v5"],
   { revalidate: DAY / 4 },
 ));
 
