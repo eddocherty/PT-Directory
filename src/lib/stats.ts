@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { shared } from "./shared";
 import { CITIES, FITNESS_GOALS, type City } from "./taxonomy";
 import { FEMALE, TOPICS, MIN_TRAINERS, TOWN_RADIUS, topicLower, type Topic } from "./topics";
-import { searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
+import { searchAllTrainers, searchTrainers, trainerPoints, type TrainerSummary } from "./trainers";
 import { milesBetween } from "./geocode";
 import { AREAS, AREA_RADIUS, type Area } from "./areas";
 
@@ -111,8 +111,7 @@ export const allTownStats = shared(unstable_cache(
         batch.map(async (c) => {
           // Far enough to reach this town's furthest trainer of its own.
           const radius = Math.max(TOWN_RADIUS, Math.ceil((reach[c.slug] ?? 0) + 1));
-          found[c.slug] = await searchTrainers({ lat: c.lat, lng: c.lng, radius }, 2000)
-            .then((r) => r.trainers)
+          found[c.slug] = await searchAllTrainers({ lat: c.lat, lng: c.lng, radius })
             .catch((e) => {
               console.error("town stats", c.slug, e);
               return [] as TrainerSummary[];
@@ -153,7 +152,7 @@ export const allTownStats = shared(unstable_cache(
     return out;
   },
   // The town count and radius are in the key so a deploy that changes either gets fresh stats straight away.
-  ["all-town-stats-v6", String(CITIES.length), String(TOWN_RADIUS)],
+  ["all-town-stats-v7", String(CITIES.length), String(TOWN_RADIUS)],
   { revalidate: DAY / 4 },
 ));
 
@@ -271,8 +270,8 @@ export const allAreaStats = shared(unstable_cache(
     const near: Near[][] = [];
     for (let i = 0; i < AREAS.length; i += 8) {
       near.push(...(await Promise.all(AREAS.slice(i, i + 8).map((a) =>
-        searchTrainers({ lat: a.lat, lng: a.lng, radius: AREA_RADIUS }, 2000)
-          .then((r) => r.trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: tagsOf(t), online: t.online, home: t.home_visits, district: null, sports: [] })))
+        searchAllTrainers({ lat: a.lat, lng: a.lng, radius: AREA_RADIUS })
+          .then((trainers) => trainers.map((t) => ({ id: t.id, distance: t.distance_miles ?? AREA_RADIUS, tags: tagsOf(t), online: t.online, home: t.home_visits, district: null, sports: [] })))
           .catch((e) => {
             console.error("area stats", a.slug, e);
             return [] as Near[];
