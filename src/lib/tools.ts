@@ -12,3 +12,9 @@ export const TOOLS = [
   { href: "/tools/one-rep-max-calculator", title: "One-rep max calculator", text: "Estimate the most you could lift once from any set, with training weights from 60% to 95%.", time: "15 seconds" },
   { href: "/tools/half-marathon-countdown", title: "Half marathon countdown", text: "Enter your race date. Get the weeks left and the day to start training.", time: "10 seconds" },
 ];
+
+/** Free tools for trainers running their own business. Kept apart from TOOLS, which are for people who want to train. */
+export const TRAINER_TOOLS = [
+  { href: "/tools/personal-trainer-rate-calculator", title: "What should I charge?", text: "Say what you want to take home and get the session price you need, after rent, costs, tax and National Insurance. Or work it out the other way round.", time: "1 minute" },
+  { href: "/tools/local-trainer-market", title: "Who else trains near me?", text: "Pick your town to see how many trainers are listed nearby, what they specialise in, and what few of them offer.", time: "20 seconds" },
+];

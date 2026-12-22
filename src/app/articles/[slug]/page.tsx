@@ -11,7 +11,7 @@ import { TownLinks } from "@/components/TownLinks";
 import { ArticleNextUp } from "@/components/NextUp";
 import { AdNote, AdRows } from "@/components/AdRows";
 import { liveAds } from "@/lib/affiliates";
-import { articleBy, buildableArticles, isForTrainers, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName } from "@/lib/articles";
+import { articleBy, buildableArticles, isForTrainers, isScheduled, articlesIn, dateLabel, readingMinutes, sectionName, type ArticleTable } from "@/lib/articles";
 import { formatPrice, getProduct } from "@/lib/products";
 import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { LEGAL } from "@/lib/legal";
@@ -42,6 +42,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const pad = (n: number) => String(n + 1).padStart(2, "0");
+
+/** A section's table: reads as rows on every screen size, and scrolls sideways on its own if it can't fit a phone. */
+function SectionTable({ t }: { t: ArticleTable }) {
+  const wide = t.head.length > 2;
+  return (
+    <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label={t.caption}>
+      <table className={`w-full border-t-2 border-ink text-left text-[15px] leading-snug${wide ? " max-sm:text-sm" : ""}`}>
+        <caption className="pb-3 text-left text-sm font-bold">{t.caption}</caption>
+        <thead>
+          <tr className="border-b border-ink">
+            {t.head.map((h, i) => <th key={h} scope="col" className={`py-2 text-sm font-semibold text-muted ${i < t.head.length - 1 ? "pr-3 sm:pr-5" : ""} ${wide && i > 0 ? "text-right align-bottom" : ""}`}>{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map((r) => {
+            const source = r[t.head.length];
+            return (
+              <tr key={r[0] + r[1]} className="border-b border-line align-top">
+                <th scope="row" className={`py-2.5 pr-3 font-semibold sm:pr-5 ${wide ? "" : "w-2/5"}`}>
+                  {source ? <a href={source} rel="nofollow noopener" target="_blank" className="underline decoration-line underline-offset-2 hover:text-accent">{r[0]}</a> : r[0]}
+                </th>
+                {r.slice(1, t.head.length).map((c, i) => <td key={i} className={`py-2.5 ${wide ? "whitespace-nowrap text-right tabular-nums" : ""} ${i < t.head.length - 2 ? "pr-3 sm:pr-5" : ""}`}>{c}</td>)}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default async function ArticlePage({ params }: Props) {
   const g = articleBy((await params).slug);
@@ -108,6 +138,7 @@ export default async function ArticlePage({ params }: Props) {
                     {s.body.map((p, j) => (
                       <p key={j} className={`mt-4 ${i === 0 && j === 0 ? "first-letter:float-left first-letter:mr-2.5 first-letter:mt-1 first-letter:text-[4.2rem] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-accent" : ""}`}>{p}</p>
                     ))}
+                    {s.table && <SectionTable t={s.table} />}
                   </section>
                   {g.callout && g.callout.at === i && (
                     <aside className="grid items-end gap-x-6 gap-y-2 border-y-2 border-ink py-6 sm:grid-cols-[auto_minmax(0,1fr)]">
@@ -140,7 +171,7 @@ export default async function ArticlePage({ params }: Props) {
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Link href="/register" className="btn">See how it works</Link>
-                  <Link href="/trainers" className="btn-ghost text-sm">Check if you’re listed</Link>
+                  <Link href="/for-trainers#find" className="btn-ghost text-sm">Check if you’re listed</Link>
                 </div>
               </aside>
             )}

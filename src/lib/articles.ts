@@ -28,6 +28,12 @@ export const SECTIONS = [
 export type SectionSlug = (typeof SECTIONS)[number]["slug"];
 export const sectionName = (slug: SectionSlug) => SECTIONS.find((x) => x.slug === slug)!.name;
 
+/**
+ * A small table shown under a section's paragraphs. One cell per `head` column; a row may carry one extra cell at the
+ * end, a web address, which links the row's first cell to where its figures came from.
+ */
+export type ArticleTable = { caption: string; head: string[]; rows: string[][] };
+
 export type Article = {
   slug: string;
   /** The search-friendly title, used for the browser tab and Google. */
@@ -55,11 +61,264 @@ export type Article = {
   quick: string[];
   /** One big-number callout, shown after section `at` (counted from 0). Only facts the piece itself states. */
   callout?: { at: number; big: string; text: string };
-  sections: { heading: string; body: string[] }[];
+  sections: { heading: string; body: string[]; table?: ArticleTable }[];
   related: { href: string; label: string }[];
 };
 
 const ALL_ARTICLES: Article[] = [
+  {
+    slug: "personal-training-in-parks-licence-uk",
+    title: "Do personal trainers need a licence to train in parks? UK council fees",
+    headline: "Can you run PT sessions in the park? Usually, if you ask first",
+    summary: "Many UK councils and the Royal Parks charge personal trainers and bootcamps for a licence to use their parks. What seven of them charge, the paperwork they ask for, and how to check your own council's rules.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    section: "for-trainers",
+    photo: { alt: "A circle of people warming up on the grass in the sun with a trainer in a blue T-shirt", credit: "Alejandro Stuardo", source: "https://unsplash.com/photos/group-exercising-on-sunny-grass-field-d_wwYvyReX8" },
+    quick: [
+      "Many councils want a licence before you charge clients to train in their parks.",
+      "Fees run from £100 a year for one weekly class to thousands for big groups in London.",
+      "Expect to show insurance, a risk assessment, first aid and your qualifications.",
+    ],
+    callout: { at: 0, big: "£100", text: "What Bournemouth, Christchurch and Poole charge for one weekly class for a year. The Royal Parks charge from £280 a year, plus VAT, for one-to-one training." },
+    sections: [
+      {
+        heading: "Do you need permission?",
+        body: [
+          "Often, yes. A park feels public, but it belongs to someone, usually the council, and running a business on it is different from going for a jog. Many councils ask trainers to hold a licence or permit, and some apply it to one-to-one sessions as well as bootcamps.",
+          "There's no single UK rule. Each council sets its own, and some don't charge at all. Southwark's licence covers anyone delivering fitness sessions in its parks, even free ones. Bristol only asks for one if you charge.",
+        ],
+      },
+      {
+        heading: "What it costs: seven examples",
+        body: [
+          "These are the fees each organisation listed on its own website when we checked on 21 December 2026. They're worked out in different ways, so read the small print before comparing them.",
+        ],
+        table: {
+          caption: "Park licence fees for trainers, checked 21 December 2026",
+          head: ["Where", "What they charge"],
+          rows: [
+            ["Royal Parks, London (one or two clients)", "£280 to £600 a year plus VAT, depending on the park and sessions a week", "https://www.royalparks.org.uk/commercial-licences/fitness-training-licences"],
+            ["Royal Parks, London (groups of 3 to 20)", "£1,000 to £9,000 a year plus VAT", "https://www.royalparks.org.uk/commercial-licences/fitness-training-licences"],
+            ["Southwark (five or fewer clients)", "£365 a year for 1 to 3 sessions a week, £625 for 4 to 7", "https://southwark.gov.uk/business-and-licences/licences/business-licences/parks-exercise-licence/parks-exercise-licence-fees"],
+            ["Merton (up to 10 clients)", "£308 a year plus VAT for 1 to 3 sessions a week, £441 for 4 or 5", "https://www.merton.gov.uk/leisure-recreation-and-culture/parks-and-open-spaces/parks-and-recreation-grounds/training-permits"],
+            ["Ealing", "£67 to £2,335, based on how many people could attend over the year", "https://www.ealing.gov.uk/info/201132/parks_and_open_spaces/2380/fitness_in_parks/2"],
+            ["Bristol", "£400 a year plus VAT for one park, £600 for up to seven, plus a £50 application fee. The Downs cost more", "https://www.bristol.gov.uk/residents/museums-parks-sports-and-culture/parks-and-open-spaces/what-you-can-do-in-our-parks-and-green-spaces/business-activities-parks-green-spaces/business-licensing-outdoor-activities-dog-walking"],
+            ["Bath and North East Somerset", "£1,009.80 for 12 months or £505.20 for 3, plus a £138.60 application fee, VAT included", "https://www.bathnes.gov.uk/using-parks-run-fitness-training-sessions"],
+            ["Bournemouth, Christchurch and Poole", "£100 a year for each weekly session", "https://www.bcpcouncil.gov.uk/leisure-culture-and-local-heritage/sports-and-activities/fitness-activities-in-our-parks"],
+          ],
+        },
+      },
+      {
+        heading: "Small business? Ask about discounts",
+        body: [
+          "Bristol takes 75% off for local businesses turning over less than £15,000 a year, and 50% off between £15,000 and £25,000, if you use seven parks or fewer. Merton sells a two-month trial permit at half the advertised fee. Southwark lets you pay monthly.",
+          "None of that helps if you don't ask, so ring or email the parks team before you decide an outdoor class can't pay its way.",
+        ],
+      },
+      {
+        heading: "The paperwork they ask for",
+        body: [
+          "The lists are similar everywhere. Expect to send proof of public liability insurance, a risk assessment for each place you train, your instructor certificates and a first aid certificate. If you work with under-18s you'll usually need a DBS check too.",
+          "Look closely at the insurance figure. Merton, Bath and North East Somerset, and Bournemouth, Christchurch and Poole all ask for £5 million of public liability cover, which is more than some basic policies include.",
+        ],
+      },
+      {
+        heading: "Rules that catch people out",
+        body: [
+          "A licence rarely means you can set up anywhere, any time. Bristol caps groups at 20 people for each instructor. Southwark keeps classes out of playgrounds, bandstands and booked sports pitches. Bournemouth, Christchurch and Poole won't consider beach sessions between 10am and 5pm from April to September.",
+          "Timing matters as well. The Royal Parks are reviewing their 2027 charges and holding new applications until the new prices are published in January 2027. Bristol's licences run from April to March, with the fee reduced by quarter if you join part-way through.",
+        ],
+      },
+      {
+        heading: "How to check your own council",
+        body: [
+          "Search for your council's name with \"fitness in parks licence\" or \"personal trainer permit\". If nothing comes up, email the parks or events team and ask: do I need a licence to charge for personal training in your parks, what does it cost, and what insurance do you need to see? Keep the reply.",
+          "Check who owns the land, too. Commons, beaches, school fields, National Trust land and housing association greens may not belong to the council at all.",
+        ],
+      },
+      {
+        heading: "Build it into your price",
+        body: [
+          "Spread over a year, a licence is often a small part of each session. A £400 fee across four sessions a week for 46 weeks is a little over £2 a session. Our rate calculator for trainers shows what your costs do to the price you need to charge.",
+          "Outdoor training also makes you visible. People walking past a well-run session at the same time every week are some of the easiest clients you'll ever meet.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/tools/personal-trainer-rate-calculator", label: "What should you charge? Rate calculator" },
+      { href: "/tools/local-trainer-market", label: "How many trainers are near you?" },
+      { href: "/articles/self-employed-personal-trainer-tax-uk", label: "Self-employed PT tax, explained" },
+      { href: "/specialisms/bootcamp", label: "Outdoor bootcamps on LocalPT" },
+    ],
+  },
+  {
+    slug: "how-much-do-personal-trainers-earn-uk",
+    title: "How much do personal trainers earn in the UK? Self-employed pay, worked out",
+    headline: "What does a personal trainer really take home?",
+    summary: "Personal trainer pay in the UK swings widely, because most trainers work for themselves. What the careers services say, and three worked examples showing what's left after rent, costs, tax and National Insurance.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    section: "for-trainers",
+    photo: { alt: "A man and a woman training together in a gym", credit: "Sergio Kian", source: "https://unsplash.com/photos/a-man-and-a-woman-working-out-in-a-gym-G6svDyPVRrc" },
+    quick: [
+      "Prospects puts many full-time trainers at £30,000 to £40,000 a year.",
+      "About six in ten UK fitness instructors are self-employed, so pay depends on sessions sold.",
+      "Your session price isn't your wage: rent, costs and tax come out first.",
+    ],
+    callout: { at: 2, big: "£22,434", text: "What's left in our middle example, from £32,200 of sessions, after gym rent, other costs, tax and National Insurance." },
+    sections: [
+      {
+        heading: "The short answer",
+        body: [
+          "Prospects, the graduate careers service, says annual earnings for personal trainers can range from £15,000 to over £60,000, with many full-time trainers between £30,000 and £40,000. It says freelance trainers commonly charge £20 to £60 a session, with higher rates possible in London or for specialist work. Those figures were last updated in December 2025.",
+          "The National Careers Service doesn't put a number on it at all. Its page for personal trainers lists the salary simply as \"variable\".",
+        ],
+      },
+      {
+        heading: "Why the range is so wide",
+        body: [
+          "Most of the job is self-employed. The Office for National Statistics estimated there were about 64,800 fitness and wellbeing instructors in the UK in 2025, around 40,300 of them working for themselves. That's roughly six in ten.",
+          "So what you earn comes down to four things: how many sessions you sell, what you charge, how many weeks a year you work, and what it costs you to run. Two trainers with the same qualification in the same gym can finish the year a long way apart.",
+        ],
+      },
+      {
+        heading: "Three worked examples",
+        body: [
+          "These aren't averages or real people. They're sums, using 46 working weeks a year and the 2026 to 2027 tax and National Insurance rates for a sole trader in England, Wales or Northern Ireland with no other income.",
+        ],
+        table: {
+          caption: "From session price to take-home pay, 2026 to 2027",
+          head: ["Example", "Sessions sold", "Rent and costs", "Left after tax"],
+          rows: [
+            ["Part-time, no rent: 12 sessions a week at £35", "£19,320", "£1,500", "£16,455"],
+            ["Gym-based: 20 a week at £35, £400 a month rent", "£32,200", "£6,300", "£22,434"],
+            ["Busy: 25 a week at £40, £500 a month rent", "£46,000", "£8,000", "£31,388"],
+          ],
+        },
+      },
+      {
+        heading: "The costs people forget",
+        body: [
+          "Rent is the big one if you work in a commercial gym. Clubs don't usually publish it, and deals differ: PureGym, for example, advertises a rent-free first month for self-employed trainers. Ask for the figure in writing, when it starts, and what happens when you're ill or away.",
+          "Then there's insurance, first aid, courses, kit, software, travel and your website. And there's time you can't sell: programmes to write, messages to answer, consultations that go nowhere, and clients who cancel at 6am.",
+        ],
+      },
+      {
+        heading: "Employed or self-employed?",
+        body: [
+          "An employed role gives you steady pay, holiday and sick pay, and usually a pension, with less control over your hours and clients. Self-employment gives you the upside and the risk.",
+          "Some gyms mix the two. PureGym, for one, offers a fitness coach contract of 12 paid hours a week alongside your own self-employed training, which can take the edge off the first few months.",
+        ],
+      },
+      {
+        heading: "How trainers earn more without more hours",
+        body: [
+          "There are only so many early mornings in a week. Small groups raise what an hour is worth while costing each client less. Online coaching fills the middle of the day. A clear specialism, such as postnatal or strength for over-50s, makes it easier to charge properly.",
+          "Keeping clients matters most of all. A client who stays for a year is worth far more than a string of people who each buy a block of five.",
+        ],
+      },
+      {
+        heading: "Work out your own number",
+        body: [
+          "Our rate calculator for trainers does the sums both ways. Tell it what you want to take home and it gives you the session price you'd need, or put in your price and see what you'd be left with. It covers Scottish income tax too.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/tools/personal-trainer-rate-calculator", label: "Rate calculator for trainers" },
+      { href: "/articles/self-employed-personal-trainer-tax-uk", label: "Self-employed PT tax, explained" },
+      { href: "/articles/how-to-get-personal-training-clients", label: "12 ways to get PT clients" },
+      { href: "/articles/how-to-become-a-personal-trainer", label: "How to become a personal trainer" },
+    ],
+  },
+  {
+    slug: "personal-trainer-business-names",
+    title: "Personal trainer business names: what 8,147 UK trainers chose, and the rules",
+    headline: "Naming your PT business? Here's what 8,147 others chose",
+    summary: "We counted the words in 8,147 UK trainer and studio names to see what's overused and what stands out. Plus five naming patterns that work, the legal rules for sole traders, and the checks to do before you print anything.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    section: "for-trainers",
+    photo: { alt: "An open notebook with a pen on it on a wooden desk, ready for ideas", credit: "Clay Banks", source: "https://unsplash.com/photos/open-notebook-with-pen-and-pencils-on-desk-n9AaeihA9HI" },
+    quick: [
+      "One in five names we counted has \"fitness\" in it, so it won't set you apart.",
+      "Sole traders can't use Ltd, LLP or plc, and must show their own name on invoices.",
+      "Check Companies House, trade marks, web addresses and social handles first.",
+    ],
+    callout: { at: 0, big: "1 in 5", text: "Trainer and studio names on LocalPT with the word \"fitness\" in them: 1,628 of 8,147, counted on 21 December 2026." },
+    sections: [
+      {
+        heading: "The words everyone uses",
+        body: [
+          "On 21 December 2026 we counted the words in 8,147 names on LocalPT: independent trainers, instructors and small studios across the UK. We left out trainers listed from a gym chain's own pages, because they mostly go by their own names.",
+          "\"Pilates\" came top, partly because we list a lot of Pilates teachers. After that it's \"fitness\", \"studio\" and \"personal\". If your name is made only of words from this table, people will struggle to remember which one you were.",
+        ],
+        table: {
+          caption: "How many of 8,147 names use each word",
+          head: ["Word", "Names", "Share"],
+          rows: [
+            ["Pilates", "2,481", "30%"],
+            ["Fitness", "1,628", "20%"],
+            ["Studio", "801", "10%"],
+            ["Personal", "770", "9%"],
+            ["Training", "769", "9%"],
+            ["Coaching", "258", "3%"],
+            ["Yoga", "209", "3%"],
+            ["PT", "193", "2%"],
+            ["Performance", "124", "2%"],
+            ["Strength", "122", "1%"],
+          ],
+        },
+      },
+      {
+        heading: "Five patterns that work",
+        body: [
+          "Your own name plus what you do. \"Priya Shah Strength\" is easy to recommend and hard to confuse with anyone else. It's the safest choice if you're the business.",
+          "What you do plus \"with\" you. \"Pilates with Megan\" sounds friendly and says exactly what's on offer. 254 of the names we counted use \"with\".",
+          "Your place plus what you do. A town or neighbourhood tells local people you're near them. It's less handy if you move or go online.",
+          "Who you help. A name that points at new parents, runners or over-50s does half your marketing for you, as long as you're happy to be known for it.",
+          "One unexpected word. Something short, easy to spell and nothing to do with muscles can be the most memorable of all. You'll just need a clear line underneath that says what you do.",
+          "The names in quotes here are made up to show the pattern, so check before you use anything similar.",
+        ],
+      },
+      {
+        heading: "The rules for sole traders",
+        body: [
+          "You can trade under your own name or a business name, and you don't have to register a sole trader's business name. GOV.UK says it mustn't include \"limited\", \"Ltd\", \"limited liability partnership\", \"LLP\", \"public limited company\" or \"plc\", mustn't be offensive, and mustn't be too similar to another company's trade mark.",
+          "Some words, such as those suggesting a link with the government, need permission first.",
+          "If you use a business name, you also have to show your own name and an address where legal documents can reach you on things like invoices, receipts, letters and your business website. Think about that before you use your home address: some trainers pay for a business address instead.",
+        ],
+      },
+      {
+        heading: "Setting up a limited company",
+        body: [
+          "A company name is registered at Companies House and normally has to end in \"Limited\" or \"Ltd\". It can't be the same as one already on the register, and you may have to change it if someone complains that it's too similar to theirs.",
+          "Registering a company doesn't give you a trade mark, and registering a trade mark doesn't give you a company. They're separate, and so are web addresses.",
+        ],
+      },
+      {
+        heading: "Checks to do before you commit",
+        body: [
+          "Search the Companies House register and the UK trade mark register, both free. Look for the web address you'd want, and the same handle on the social networks you use. Then search the name with your town and with \"personal trainer\" to see who else comes up.",
+          "Search for it on LocalPT too. If there's already a trainer with that name a few miles away, you'll spend years being mistaken for each other.",
+        ],
+      },
+      {
+        heading: "The phone test",
+        body: [
+          "Say the name out loud to someone who hasn't seen it, then ask them to type it into Google. If they can't spell it, neither can the friend of a client who heard about you at the school gate.",
+          "Swapped letters, numbers for words and silent K's all fail this test. So do long names that get cut off on a phone screen.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/for-trainers", label: "More tools and guides for trainers" },
+      { href: "/articles/how-to-get-found-on-google-as-a-personal-trainer", label: "How to get found on Google" },
+      { href: "/articles/how-to-become-a-personal-trainer", label: "How to become a personal trainer" },
+      { href: "/tools/local-trainer-market", label: "How many trainers are near you?" },
+    ],
+  },
   {
     slug: "how-to-get-personal-training-clients",
     title: "How to get personal training clients in the UK: 12 ways that actually work",
@@ -159,8 +418,8 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/register", label: "Get a full LocalPT profile" },
       { href: "/articles/how-to-get-found-on-google-as-a-personal-trainer", label: "How to get found on Google" },
+      { href: "/tools/local-trainer-market", label: "How many trainers are near you?" },
       { href: "/articles/self-employed-personal-trainer-tax-uk", label: "Self-employed PT tax, explained" },
-      { href: "/example", label: "See an example profile" },
     ],
   },
   {
@@ -236,8 +495,8 @@ const ALL_ARTICLES: Article[] = [
     related: [
       { href: "/register", label: "Get a full LocalPT profile" },
       { href: "/articles/how-to-get-personal-training-clients", label: "12 ways to get PT clients" },
+      { href: "/tools/local-trainer-market", label: "How many trainers are near you?" },
       { href: "/how-we-list", label: "How LocalPT lists trainers" },
-      { href: "/example", label: "See an example profile" },
     ],
   },
   {
@@ -315,6 +574,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/tools/personal-trainer-rate-calculator", label: "Rate and take-home calculator" },
       { href: "/articles/how-to-become-a-personal-trainer", label: "How to become a personal trainer" },
       { href: "/articles/how-to-get-personal-training-clients", label: "12 ways to get PT clients" },
       { href: "/register", label: "Get a full LocalPT profile" },
@@ -732,6 +992,7 @@ const ALL_ARTICLES: Article[] = [
       },
     ],
     related: [
+      { href: "/articles/how-much-do-personal-trainers-earn-uk", label: "How much personal trainers earn" },
       { href: "/register", label: "Are you a trainer? Get listed on LocalPT" },
       { href: "/articles/how-to-check-a-personal-trainer-is-qualified", label: "Level 3, CIMSPA and insurance explained" },
       { href: "/articles/what-happens-in-a-personal-training-session", label: "What happens in a PT session" },
@@ -2637,6 +2898,9 @@ const ARTICLE_TOPICS: Record<string, string[]> = {
   "how-much-does-a-personal-trainer-cost": ["confidence", "general-fitness", "bootcamp", "online", "home-visits"],
   "how-to-become-a-personal-trainer": [],
   "how-to-get-personal-training-clients": [],
+  "personal-training-in-parks-licence-uk": [],
+  "how-much-do-personal-trainers-earn-uk": [],
+  "personal-trainer-business-names": [],
   "how-to-get-found-on-google-as-a-personal-trainer": [],
   "self-employed-personal-trainer-tax-uk": [],
   "your-first-pilates-class": ["pilates", "reformer-pilates", "confidence"],

@@ -526,6 +526,7 @@ export default async function TrainerPage({ params }: Props) {
             Is this your listing?{" "}
             <Link href={`/register?listing=${t.slug}`} rel="nofollow" className="font-semibold text-ink underline hover:text-accent">Upgrade it to a full profile</Link> with your photos, video, reviews and prices, or{" "}
             <Link href={`/remove?listing=${t.slug}`} className="underline hover:text-ink">request removal or a correction</Link>.
+            {town && <>{" "}<Link href={`/tools/local-trainer-market#${town.slug}`} className="underline hover:text-ink">See how many trainers work around {town.name}</Link>.</>}
             {" "}Run your own PT business? <a href={ROSTRA_URL} className="underline hover:text-ink">Rostra does your bookings, payments and client records</a>.
           </p>}
           <details id="badge" className="mt-3 scroll-mt-24 px-2 text-xs text-muted">
