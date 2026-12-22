@@ -6,11 +6,11 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Faqs } from "@/components/Faqs";
 import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
-import { TrainerCard } from "@/components/TrainerCard";
+import { groupByRegion } from "@/lib/coach-regions";
 import { HYROX_CHECKED, STATIONS, daysTo, hyroxEvents, hyroxYear } from "@/lib/hyrox";
 import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { allTownStats, townTopicIndexable } from "@/lib/stats";
-import { trainersMentioning } from "@/lib/trainers";
+import { placedTrainersMentioning } from "@/lib/trainers";
 
 export const revalidate = 21600;
 
@@ -37,10 +37,14 @@ function countdown(start: string) {
 
 export default async function HyroxPage() {
   const events = hyroxEvents();
-  const [trainers, stats] = await Promise.all([trainersMentioning("hyrox").catch(() => []), allTownStats()]);
+  const [trainers, stats] = await Promise.all([placedTrainersMentioning("hyrox").catch(() => []), allTownStats()]);
+  const regions = groupByRegion(trainers);
+  const places = regions.filter((r) => r.slug !== "online");
   const next = events[0];
   const online = trainers.filter((t) => t.online).length;
   const weighted = STATIONS.filter((s) => s.weights);
+
+  const biggest = [...places].sort((a, b) => b.coaches.length - a.coaches.length).slice(0, 3);
 
   const faqs = [
     ...(events.length ? [{ q: `When is HYROX in the UK in ${hyroxYear()}?`, a: `${list(events.map((e) => `${e.city} is on ${e.when} at ${e.venue.split(",")[0]}`))}. We read these dates on hyrox.com on ${HYROX_CHECKED}. The daily schedules are provisional, so check the event page before you book travel.` }] : []),
@@ -49,7 +53,8 @@ export default async function HyroxPage() {
     { q: "Can beginners do HYROX?", a: "Yes. You don't have to qualify for a normal race, and the Open division uses lighter weights than Pro. Doubles lets two people run together and share the stations, and a relay splits the race between four, so each person does two runs and two stations." },
     { q: "How old do you have to be?", a: "The 2026/27 singles rulebook says racers must be at least 16 years old on race day." },
     { q: "How heavy is the sled in HYROX?", a: "The sled push, including the sled, is 102 kg for women in the Open division, 152 kg for women in Pro and men in Open, and 202 kg for men in Pro. The sled pull is lighter: 78 kg, 103 kg and 153 kg." },
-    { q: "Do I need a coach to train for HYROX?", a: `No, but one helps if you're strong and can't run, or run and can't lift. A coach can also check your sled, lunge and wall ball technique before you do them tired.${trainers.length ? ` We list ${trainers.length} UK trainers whose listing mentions HYROX${online ? `, ${online} of whom also coach online` : ""}.` : ""}` },
+    ...(biggest.length === 3 ? [{ q: "How do I find a HYROX coach near me?", a: `Pick your region in the list on this page. We list ${trainers.length} UK trainers and studios who mention HYROX, across ${places.length} regions, with the most in ${list(biggest.map((r) => `${r.name} (${r.coaches.length})`))}. Ask whether they hold a HYROX coaching qualification, whether they have raced it themselves, and which stations you can practise with them.` }] : []),
+    { q: "Do I need a coach to train for HYROX?", a: `No, but one helps if you're strong and can't run, or run and can't lift. A coach can also check your sled, lunge and wall ball technique before you do them tired.${trainers.length ? ` We list ${trainers.length} UK trainers whose listing mentions HYROX${online ? `, ${online} of whom coach online` : ""}.` : ""}` },
   ];
 
   return (
@@ -170,13 +175,38 @@ export default async function HyroxPage() {
       {trainers.length > 0 && (
         <section id="coaches" className="scroll-mt-24 border-t border-line">
           <div className="mx-auto max-w-7xl px-4 py-12">
-            <h2 className="display text-3xl sm:text-4xl">UK trainers who mention HYROX</h2>
+            <h2 className="display text-3xl sm:text-4xl">HYROX coaches by region</h2>
             <p className="mt-3 max-w-2xl text-muted">
-              {trainers.length} independent trainers and small studios whose listing mentions HYROX{online ? `, ${online} of whom also coach online` : ""}. Contact them direct and ask what HYROX coaching they offer now.
+              {trainers.length} UK trainers and small studios whose own page mentions HYROX{online ? `, ${online} of whom coach online` : ""}. Some hold a HYROX coaching
+              qualification, some run race sessions and some help clients prepare one to one. Open a listing to see which, then contact them direct.
             </p>
-            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
-              {trainers.map((t) => <li key={t.id}><TrainerCard t={t} /></li>)}
-            </ul>
+            {regions.length > 1 && (
+              <ul className="mt-6 grid gap-x-8 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
+                {regions.map((r) => (
+                  <li key={r.slug}>
+                    <a href={`#coaches-${r.slug}`} className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 font-semibold hover:text-accent">
+                      <span>{r.name}</span>
+                      <span className="tabular-nums text-muted">{r.coaches.length}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {regions.map((r) => (
+              <div key={r.slug} id={`coaches-${r.slug}`} className="mt-12 scroll-mt-24">
+                <h3 className="display text-2xl sm:text-3xl">{r.name}</h3>
+                <ul className="mt-3 grid gap-x-8 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
+                  {r.coaches.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/trainers/${c.slug}`} className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 text-sm hover:text-accent">
+                        <span className="min-w-0 font-semibold">{c.name}</span>
+                        <span className="shrink-0 text-right text-muted">{r.slug === "online" ? "Online" : c.town}{r.slug !== "online" && c.online ? " + online" : ""}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
             <p className="mt-8 max-w-2xl text-muted">
               Nobody near you? HYROX is running plus strength, so a <Link href="/specialisms/running" className={link}>running coach</Link> or a <Link href="/specialisms/strength" className={link}>strength coach</Link> who has worked with race goals can cover most of it.
             </p>
