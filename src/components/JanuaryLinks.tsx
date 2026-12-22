@@ -10,7 +10,7 @@ const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} a
 /** One row on a town page, straight under the trainers, to that town's January page. Only shows from mid-December to January. */
 export function JanuaryTown({ city, s }: { city: City; s: TownStats }) {
   const groups = januaryGroups(s);
-  if (!januarySeason() || !groups.length) return null;
+  if (!januarySeason() || !januaryIndexable(s)) return null;
   return (
     <Link href={`/locations/${city.slug}/january-fitness`} className="group mt-10 flex items-baseline justify-between gap-6 border-y-2 border-ink py-5 hover:text-accent">
       <span className="min-w-0">

@@ -42,14 +42,15 @@ import { RaceSection } from "@/components/RaceList";
 import Link from "next/link";
 import { RACE_RADIUS, racesNear } from "@/lib/races";
 import { parseFilters, type RawParams } from "@/lib/filters";
-import { SITE_NAME, abs, titleYear, seoTitle } from "@/lib/site";
+import { SITE_NAME, abs, titleYear, fitTitle, seoTitle } from "@/lib/site";
 import { AREA_RADIUS, areaBy, areasIn, type Area } from "@/lib/areas";
-import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, liveTopics, nearbyTowns, townTopicIndexable, type AreaStats, type TownStats } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, linkableTopics, nearbyTopicTowns, nearbyTowns, townTopicIndexable, type AreaStats, type TownStats } from "@/lib/stats";
 import type { City } from "@/lib/taxonomy";
 import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPIC_INTROS, TOWN_RADIUS, topicBySlug, topicLower, topicParam, type Topic } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 import { articlesForTopics } from "@/lib/articles";
+import { HYROX_TOPICS, hyroxEvents } from "@/lib/hyrox";
 
 type Props = { params: Promise<{ city: string; topic: string }>; searchParams: Promise<RawParams> };
 
@@ -94,8 +95,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await loadArea(city, topic);
   if (a)
     return {
-      title: seoTitle(`Personal trainers in ${a.area.name}, ${a.city.name} (${titleYear()}): ${a.s.total} near you`),
-      description: `Compare ${a.s.total} independent personal trainers and coaches within ${AREA_RADIUS} miles of ${a.area.name}, ${a.city.name}. Free to browse, no sign-up, contact trainers direct.`,
+      title: fitTitle(
+        `Personal trainers in ${a.area.name}, ${a.city.name} (${titleYear()}): ${a.s.total} near you`,
+        `Personal trainers in ${a.area.name}, ${a.city.name}: ${a.s.total} near you`,
+        // Some area names already say the city ("Manchester city centre").
+        `Personal trainers in ${a.area.name}: ${a.s.total} near you`,
+        `Personal trainers in ${a.area.name}`,
+      ),
+      description: `Compare ${a.s.total} independent personal trainers and coaches within ${AREA_RADIUS} miles of ${a.area.name}, ${a.city.name}. Free to browse, contact them direct.`,
       alternates: { canonical: `/locations/${a.city.slug}/${a.area.slug}` },
       robots: areaIndexable(a.s) ? undefined : { index: false, follow: true },
     };
@@ -104,13 +111,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     // "pilates near me" is the site's best clicking search (Search Console, Dec 2026), and people look for Pilates
     // "classes" rather than "instructors", so the two Pilates specialisms are titled in those words.
-    title: seoTitle(
+    title:
       d.topic.slug === "pilates"
-        ? `Pilates classes in ${d.city.name} (${titleYear()}): ${d.count} near you`
+        ? seoTitle(`Pilates classes in ${d.city.name} (${titleYear()}): ${d.count} near you`)
         : d.topic.slug === "reformer-pilates"
-          ? `Reformer Pilates in ${d.city.name} (${titleYear()}): ${d.count} studios`
-          : `${d.topic.people} in ${d.city.name} (${titleYear()}): compare ${d.count} near you`,
-    ),
+          ? seoTitle(`Reformer Pilates in ${d.city.name} (${titleYear()}): ${d.count} studios`)
+          : // Longest wording that fits: 1,424 of these ran past 60 characters and lost the count (crawl, 22 Dec 2026).
+            fitTitle(
+              `${d.topic.people} in ${d.city.name} (${titleYear()}): compare ${d.count} near you`,
+              `${d.topic.people} in ${d.city.name}: compare ${d.count} near you`,
+              `${d.topic.people} in ${d.city.name}: ${d.count} near you`,
+              `${d.topic.people} in ${d.city.name}: ${d.count}`,
+              `${d.topic.people} in ${d.city.name}`,
+            ),
     description: `${d.count} independent trainers in and around ${d.city.name} ${d.topic.kind === "home" ? "will come to your home to train you" : d.topic.kind === "gender" ? "are women or run women-only sessions" : `list ${topicLower(d.topic.name)} as a specialism`}. Free to browse, no sign-up, contact them direct.`,
     alternates: { canonical: `/locations/${d.city.slug}/${d.topic.slug}` },
     // Shown to visitors, but only indexed when enough of these trainers are based in this town rather than a neighbour.
@@ -134,8 +147,11 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
     topic.kind === "home" ? t.home_visits : topic.kind === "gender" ? t.gender === "female" : topic.kind === "style" ? t.styles.includes(topic.slug) : t.goals.includes(topic.slug),
   );
   const { trainers, total } = await cachedSearch({ ...f, lat: city.lat, lng: city.lng });
-  const others = liveTopics(stats[city.slug]).filter((x) => x.topic.slug !== topic.slug);
-  const nearby = nearbyTowns(city, stats, 6, topic.slug);
+  const others = linkableTopics(stats[city.slug]).filter((x) => x.topic.slug !== topic.slug);
+  const nearby = nearbyTopicTowns(city, stats, topic.slug);
+  const cityAreas = areasIn(city.slug);
+  const areaStats = cityAreas.length ? await allAreaStats() : {};
+  const areas = cityAreas.filter((x) => areaIndexable(areaStats[areaKey(x)]));
   const online = trainers.filter((t) => t.online).length;
   const pilates = (topic.slug === "pilates" || topic.slug === "reformer-pilates") && !Object.keys(sp).length
     ? pilatesFaqs(city, topic.slug, stats, count, (await onlineCounts()).pilates ?? 0)
@@ -183,7 +199,18 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
               title={`More specialisms in ${city.name}`}
               items={others.map((x) => ({ href: `/locations/${city.slug}/${x.topic.slug}`, label: x.topic.people, count: x.count }))}
             />
-            <LinkList title="Across the UK" items={[{ href: `/specialisms/${topic.slug}`, label: `${topic.people} in every town` }]} />
+            <LinkList
+              title={`Personal trainers by area of ${city.name}`}
+              items={areas.map((x) => ({ href: `/locations/${city.slug}/${x.slug}`, label: x.name, count: areaStats[areaKey(x)]?.total }))}
+            />
+            <LinkList
+              title="Across the UK"
+              items={[
+                { href: `/specialisms/${topic.slug}`, label: `${topic.people} in every town` },
+                ...(topic.slug === "pilates" || topic.slug === "reformer-pilates" ? [{ href: "/data/pilates-hotspots", label: "The UK’s Pilates hotspots, ranked" }] : []),
+                ...(HYROX_TOPICS.has(topic.slug) && hyroxEvents().length ? [{ href: "/hyrox", label: "HYROX UK: dates, stations and coaches" }] : []),
+              ]}
+            />
             <LinkList title="Before you book" items={articlesForTopics([topic.slug], 3).map((g) => ({ href: `/articles/${g.slug}`, label: g.headline }))} />
             {hasToolLinks(topic.slug) && <LinkList title="Free tools" items={toolLinks(topic.slug)} />}
           </LinkSections>
@@ -216,7 +243,7 @@ async function AreaPage({ city, area, s, stats, sp }: NonNullable<Awaited<Return
   const f = { ...parseFilters(sp), radius: sp.radius ? parseFilters(sp).radius : AREA_RADIUS };
   const { trainers, total } = await cachedSearch({ ...f, lat: area.lat, lng: area.lng });
   const others = areasIn(city.slug)
-    .filter((x) => x.slug !== area.slug && (stats[areaKey(x)]?.total ?? 0) > 0)
+    .filter((x) => x.slug !== area.slug && areaIndexable(stats[areaKey(x)]))
     .map((x) => ({ x, d: Math.hypot(x.lat - area.lat, (x.lng - area.lng) * 0.62) }))
     .sort((p, q) => p.d - q.d)
     .slice(0, 10)

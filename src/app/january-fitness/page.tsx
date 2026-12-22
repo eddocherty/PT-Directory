@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { januaryGroups, januaryYear } from "@/lib/january";
+import { januaryIndexable, januaryYear } from "@/lib/january";
 import { festiveRaces } from "@/lib/races";
 import { allTownStats } from "@/lib/stats";
 import { seoTitle } from "@/lib/site";
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JanuaryFitnessPage() {
   const y = januaryYear();
   const stats = await allTownStats();
-  const towns = CITIES.filter((c) => januaryGroups(stats[c.slug]).length);
+  const towns = CITIES.filter((c) => januaryIndexable(stats[c.slug]));
   const races = festiveRaces().filter((r) => r.date === `${y}-01-01`).length;
 
   return (

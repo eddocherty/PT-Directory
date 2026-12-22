@@ -9,9 +9,10 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { FESTIVE_DAYS, RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, racesNear, raceWhen, raceYear, shortDate, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
+import { FESTIVE_DAYS, RACES, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, mainYear, racesNear, raceWhen, raceYear, shortDate, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
 import { RaceTable } from "@/components/RaceTable";
 import { AdRows } from "@/components/AdRows";
+import { allTownStats, townTopicIndexable } from "@/lib/stats";
 import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
@@ -35,7 +36,7 @@ const titleFor = (name: string, year?: string, half = true, date?: string) => {
   return half ? `${name}${y}: when to start training` : `${name}${y}: date and when to start training`;
 };
 
-const hubYear = (h: RaceHub) => hubRaces(h).find((r) => r.date)?.date?.slice(0, 4) ?? "";
+const hubYear = (h: RaceHub) => mainYear(hubRaces(h)) ?? "";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
@@ -165,9 +166,11 @@ export default async function RacePage({ params }: Props) {
   const town = CITIES.find((t) => t.slug === r.town);
   const year = raceYear(r);
 
-  const [coaches, parkruns] = await Promise.all([
+  const [coaches, parkruns, townRunning] = await Promise.all([
     town ? cachedSearch({ lat: town.lat, lng: town.lng, radius: 25, styles: ["running"] }).catch(() => ({ trainers: [], total: 0 })) : { trainers: [], total: 0 },
     town ? ukParkruns().then((all) => parkrunsNear(town, all)).catch(() => null) : null,
+    // Smaller race towns have no running page of their own (the link used to be a 404), so they get the UK-wide one.
+    town ? allTownStats().then((s) => townTopicIndexable(s[town.slug], "running")).catch(() => false) : false,
   ]);
   const near = town ? racesNear(town).filter((x) => x.slug !== r.slug).slice(0, 5) : [];
   const others = upcomingRaces().filter((x) => x.slug !== r.slug && !near.includes(x)).slice(0, 6);
@@ -281,7 +284,7 @@ export default async function RacePage({ params }: Props) {
                 <h2 className="display text-3xl">Running coaches near {town.name}</h2>
                 <p className="mt-2 max-w-2xl text-muted">Independent coaches who list running as a specialism, within 25 miles of the start.</p>
               </div>
-              <Link href={`/locations/${town.slug}/running`} className="inline-flex items-center gap-2 border-b-4 border-accent pb-1 font-bold hover:text-accent">All running coaches <Arrow className="h-3.5 w-3.5" /></Link>
+              <Link href={townRunning ? `/locations/${town.slug}/running` : "/specialisms/running"} className="inline-flex items-center gap-2 border-b-4 border-accent pb-1 font-bold hover:text-accent">All running coaches <Arrow className="h-3.5 w-3.5" /></Link>
             </div>
             <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {coaches.trainers.slice(0, 6).map((t) => <TrainerCard key={t.id} t={t} />)}

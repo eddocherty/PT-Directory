@@ -7,7 +7,7 @@ import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LinkList } from "@/components/LinkList";
 import { JsonLd } from "@/components/JsonLd";
-import { COUNTIES, allTownStats, countyBySlug, liveSpecialisms, townIndexable, type TownStats } from "@/lib/stats";
+import { COUNTIES, allTownStats, countyBySlug, liveSpecialisms, townIndexable, townTopicIndexable, type TownStats } from "@/lib/stats";
 import { TOPICS } from "@/lib/topics";
 
 type County = NonNullable<ReturnType<typeof countyBySlug>>;
@@ -113,7 +113,7 @@ export default async function CountyPage({ params }: Props) {
                 <ul className="mt-4 flex flex-col gap-1 text-sm">
                   {top.map((x) => (
                     <li key={x.topic.slug}>
-                      <Link href={`/locations/${t.slug}/${x.topic.slug}`} className="hover:text-accent hover:underline">{x.topic.people}</Link>
+                      {townTopicIndexable(s, x.topic.slug) ? <Link href={`/locations/${t.slug}/${x.topic.slug}`} className="hover:text-accent hover:underline">{x.topic.people}</Link> : x.topic.people}
                       <span className="text-muted"> ({x.count})</span>
                     </li>
                   ))}

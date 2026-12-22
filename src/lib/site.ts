@@ -47,6 +47,10 @@ export function titleYear(now = new Date()) {
  * for are what Google shows. Short titles keep the brand.
  */
 export const SHOWN_TITLE = 62;
+
 export function seoTitle(title: string): string | { absolute: string } {
   return title.length + ` | ${SITE_NAME}`.length > SHOWN_TITLE ? { absolute: title } : title;
 }
+
+/** The first of several wordings, best first, that Google will show in full. Falls back to the last (shortest) one. */
+export const fitTitle = (...options: string[]) => seoTitle(options.find((t) => t.length <= SHOWN_TITLE) ?? options[options.length - 1]);

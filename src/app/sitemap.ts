@@ -85,6 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/body-fat-calculator", 0.7),
     page("/tools/heart-rate-zone-calculator", 0.7),
     page("/races", 0.7, null, ["/photos/race-crowd.jpg"]),
+    page("/hyrox", 0.7, null, ["/photos/hyrox-sled-push.jpg"]),
     page("/christmas-parkruns", 0.7, null, ["/photos/parkrun-finish-sign.jpg"]),
     page("/new-years-day-parkruns", 0.7, null, ["/photos/winter-woodland-runners.jpg"]),
     page("/boxing-day-races", 0.7, null, ["/articles/christmas-gifts-for-people-who-train.jpg"]),

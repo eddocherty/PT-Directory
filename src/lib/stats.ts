@@ -166,6 +166,17 @@ export const townTopicIndexable = (s: TownStats | undefined, topic: string) =>
   (s?.ownTopics[topic] ?? 0) >= MIN_TRAINERS &&
   !(GOALS.has(topic) && (s?.near ?? 0) > 0 && (s?.topics[topic] ?? 0) / s!.near >= GOAL_REPEAT_SHARE);
 
+/**
+ * The specialisms a page may link to: only the ones Google is allowed to index. A crawl on 22 Dec 2026 found 21,000 of
+ * our 60,000 location links pointing at 2,028 noindexed town pages, which wastes both crawling and link strength. Those
+ * pages stay live, linked from their UK specialism page and reachable through the filters on every town page.
+ */
+export const linkableTopics = (s: TownStats) => liveTopics(s).filter((x) => townTopicIndexable(s, x.topic.slug));
+
+/** The nearest towns whose own page for a specialism is indexed, for "nearby towns" links. */
+export const nearbyTopicTowns = (city: City, stats: Record<string, TownStats>, topic: string, n = 6): City[] =>
+  nearbyTowns(city, stats, CITIES.length, topic).filter((c) => townTopicIndexable(stats[c.slug], topic)).slice(0, n);
+
 /** Other towns closest to this one that have trainers listed. */
 export function nearbyTowns(city: City, stats: Record<string, TownStats>, n = 6, topic?: string): City[] {
   return CITIES.filter((c) => c.slug !== city.slug)

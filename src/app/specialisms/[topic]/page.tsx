@@ -5,6 +5,7 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { SearchLayout } from "@/components/SearchLayout";
 import { parseFilters, type RawParams } from "@/lib/filters";
+import { HYROX_TOPICS, hyroxEvents } from "@/lib/hyrox";
 import { abs, titleYear, seoTitle } from "@/lib/site";
 import { allTownStats, ukCounts } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
@@ -118,6 +119,12 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
             />
             {ONLINE_PAGES[topic.slug] && (
               <LinkList title="Prefer to train at home?" items={[{ href: `/online/${topic.slug}`, label: ONLINE_PAGES[topic.slug].people }]} />
+            )}
+            {["pilates", "reformer-pilates"].includes(topic.slug) && (
+              <LinkList title="Where Pilates is biggest" items={[{ href: "/data/pilates-hotspots", label: "The UK’s Pilates hotspots" }]} />
+            )}
+            {HYROX_TOPICS.has(topic.slug) && hyroxEvents().length > 0 && (
+              <LinkList title="Training for a race?" items={[{ href: "/hyrox", label: "HYROX UK: dates, stations and coaches" }]} />
             )}
             <LinkList
               title="Before you book"

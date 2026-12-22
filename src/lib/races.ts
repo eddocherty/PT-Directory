@@ -211,6 +211,16 @@ export const getRace = (slug: string) => RACES.find((r) => r.slug === slug);
 export const hasHalf = (r: Race) => r.distances.some((d) => /half/i.test(d));
 export const raceYear = (r: Race) => (r.date ? r.date.slice(0, 4) : undefined);
 
+/**
+ * The year most of a list's races are in, for titles. In December the next race is often still this year while nearly
+ * all the rest (and everyone searching) are on next year's.
+ */
+export function mainYear(races: Race[]): string | undefined {
+  const n: Record<string, number> = {};
+  for (const r of races) if (r.date) n[raceYear(r)!] = (n[raceYear(r)!] ?? 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a] || b.localeCompare(a))[0];
+}
+
 /** Length of the LocalPT half marathon plan. Week 12 is race week. */
 export const PLAN_WEEKS = 12;
 
