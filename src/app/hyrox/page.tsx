@@ -54,7 +54,7 @@ export default async function HyroxPage() {
     { q: "How old do you have to be?", a: "The 2026/27 singles rulebook says racers must be at least 16 years old on race day." },
     { q: "How heavy is the sled in HYROX?", a: "The sled push, including the sled, is 102 kg for women in the Open division, 152 kg for women in Pro and men in Open, and 202 kg for men in Pro. The sled pull is lighter: 78 kg, 103 kg and 153 kg." },
     ...(biggest.length === 3 ? [{ q: "How do I find a HYROX coach near me?", a: `Pick your region in the list on this page. We list ${trainers.length} UK trainers and studios who mention HYROX, across ${places.length} regions, with the most in ${list(biggest.map((r) => `${r.name} (${r.coaches.length})`))}. Ask whether they hold a HYROX coaching qualification, whether they have raced it themselves, and which stations you can practise with them.` }] : []),
-    { q: "Do I need a coach to train for HYROX?", a: `No, but one helps if you're strong and can't run, or run and can't lift. A coach can also check your sled, lunge and wall ball technique before you do them tired.${trainers.length ? ` We list ${trainers.length} UK trainers whose listing mentions HYROX${online ? `, ${online} of whom also coach online` : ""}.` : ""}` },
+    { q: "Do I need a coach to train for HYROX?", a: `No, but one helps if you're strong and can't run, or run and can't lift. A coach can also check your sled, lunge and wall ball technique before you do them tired.${trainers.length ? ` We list ${trainers.length} UK trainers whose listing mentions HYROX${online ? `, ${online} of whom coach online` : ""}.` : ""}` },
   ];
 
   return (
@@ -177,7 +177,7 @@ export default async function HyroxPage() {
           <div className="mx-auto max-w-7xl px-4 py-12">
             <h2 className="display text-3xl sm:text-4xl">HYROX coaches by region</h2>
             <p className="mt-3 max-w-2xl text-muted">
-              {trainers.length} UK trainers and small studios whose own page mentions HYROX{online ? `, ${online} of whom also coach online` : ""}. Some hold a HYROX coaching
+              {trainers.length} UK trainers and small studios whose own page mentions HYROX{online ? `, ${online} of whom coach online` : ""}. Some hold a HYROX coaching
               qualification, some run race sessions and some help clients prepare one to one. Open a listing to see which, then contact them direct.
             </p>
             {regions.length > 1 && (

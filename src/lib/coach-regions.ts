@@ -18,20 +18,26 @@ const REGIONS: { slug: string; name: string; counties?: string[] }[] = [
   { slug: "south-west", name: "South West", counties: ["Gloucestershire", "Bristol", "Wiltshire", "Somerset", "Dorset", "Devon", "Cornwall"] },
 ];
 
-const regionOf = (town: City) => REGIONS.find((r) => (r.counties ? r.counties.includes(town.county) : r.name === town.nation));
+const regionOfTown = (town: City) => REGIONS.find((r) => (r.counties ? r.counties.includes(town.county) : r.name === town.nation));
+
+/** Listings name a county, a region or a nation here, such as "Kent", "London" or "Yorkshire and the Humber". */
+const regionOfListing = (region: string | null) =>
+  region ? REGIONS.find((r) => r.name === region || r.counties?.includes(region) || (r.slug === "yorkshire" && region.startsWith("Yorkshire"))) : undefined;
 
 export type RegionCoach = { id: string; slug: string; name: string; town: string; online: boolean };
 export type CoachRegion = { slug: string; name: string; coaches: RegionCoach[] };
 
 /**
- * Trainers sorted into UK regions by the nearest town we cover, then by town. Anyone who only coaches online goes in a
+ * Trainers sorted into UK regions by the region on their listing, or the nearest town we cover when it names something
+ * smaller (the nearest town alone would put Harrow in the East of England). Anyone who only coaches online goes in a
  * last "Online" group, because where they live doesn't matter to a client. Empty regions are left out.
  */
 export function groupByRegion(trainers: PlacedTrainer[]): CoachRegion[] {
   const groups = new Map<string, RegionCoach[]>();
   for (const t of trainers) {
     const town = t.in_person ? (townFor(t.city) ?? (t.point ? nearestTown(t.point).city : undefined)) : undefined;
-    const slug = (town && regionOf(town)?.slug) ?? "online";
+    const region = t.in_person ? (regionOfListing(t.region) ?? (town && regionOfTown(town))) : undefined;
+    const slug = region?.slug ?? "online";
     const row = { id: t.id, slug: t.slug, name: t.name, town: t.city ?? town?.name ?? "Online", online: t.online };
     groups.set(slug, [...(groups.get(slug) ?? []), row]);
   }
