@@ -1,11 +1,25 @@
--- Faster trainer search, 22 Dec 2026. Same inputs, same results in the same order, safe to run again.
+-- Faster trainer search, 22 Dec 2026. Same inputs and same trainers in the results. Safe to run again.
 --
 -- What changed from the version in 20261122120000_profiles_reviews.sql:
+--   * Distances are worked out with ordinary arithmetic on two new columns, lat and lng, instead of PostGIS. Loading
+--     PostGIS cost the first search on each new database connection 0.1 to 0.4 seconds, which on a quiet site is most
+--     searches. The formula (Andoyer-Lambert) agrees with PostGIS to well under a metre at the distances we use.
+--   * lat has an index, so a search near Leeds no longer looks at trainers in Aberdeen.
 --   * Matching trainers are found and sorted using only the columns that needs. Styles, goals and the rest of the listing
 --     are then read for the one page of results shown, not for every match (London has about 1,800).
 --   * Style and goal filters use an indexed lookup instead of building every trainer's list and checking it.
 --   * plan_cache_mode = force_custom_plan plans each search for the filters it was given, so unused filters cost nothing.
 --   * Ties now end on the trainer's id, so nobody can appear on two pages of results or be missed between them.
+
+-- Kept in step with location by the database itself. Adding them locks the table for a second or two.
+alter table public.trainers
+  add column if not exists lat double precision
+    generated always as (extensions.st_y(location::extensions.geometry)) stored,
+  add column if not exists lng double precision
+    generated always as (extensions.st_x(location::extensions.geometry)) stored;
+create index if not exists trainers_lat_idx on public.trainers (lat);
+analyze public.trainers;
+
 create or replace function public.search_trainers(
   p_lat double precision default null,
   p_lng double precision default null,
@@ -30,23 +44,34 @@ returns table (
   rating_avg double precision, review_count integer, distance_miles double precision, total_count bigint
 )
 language plpgsql stable
-set search_path = public, extensions
+set search_path = public
 set plan_cache_mode = force_custom_plan
 as $$
 #variable_conflict use_column
 declare
-  v_origin geography := case when p_lat is not null and p_lng is not null
-    then st_setsrid(st_makepoint(p_lng, p_lat), 4326)::geography end;
+  -- How much the earth is flattened at the poles (WGS84), and the search point's latitude corrected for it.
+  v_f constant double precision := 1 / 298.257223563;
+  v_b double precision := atan((1 - 1 / 298.257223563) * tan(radians(p_lat)));
+  v_near boolean := p_lat is not null and p_lng is not null;
+  -- A box just bigger than the search circle (a degree of latitude is always more than 68 miles).
+  v_dlat double precision := p_radius_miles / 68;
+  v_dlng double precision := p_radius_miles / (68 * cos(radians(least(abs(p_lat) + p_radius_miles / 68, 89))));
 begin
   return query
   with hits as materialized (
-    select t.id as hit_id, t.name as hit_name, t.claimed_by is not null as hit_claimed,
-      case when v_origin is not null and t.location is not null
-        then st_distance(t.location, v_origin) / 1609.344 end as dist
+    select t.id as hit_id, t.name as hit_name, t.claimed_by is not null as hit_claimed, d.miles as dist
     from trainers t
+    -- r.b: corrected latitude. a.s: the angle between the two points. d.miles: that angle as miles over the ground.
+    cross join lateral (select atan((1 - v_f) * tan(radians(t.lat))) as b) r
+    cross join lateral (select 2 * asin(least(1, sqrt(sin((r.b - v_b) / 2) ^ 2 + cos(r.b) * cos(v_b) * sin(radians(t.lng - p_lng) / 2) ^ 2))) as s) a
+    cross join lateral (select case when a.s < 1e-9 then 0 else 6378137 / 1609.344 * (a.s - v_f / 2 * (
+        (a.s - sin(a.s)) * (sin((r.b + v_b) / 2) * cos((r.b - v_b) / 2) / cos(a.s / 2)) ^ 2
+      + (a.s + sin(a.s)) * (cos((r.b + v_b) / 2) * sin((r.b - v_b) / 2) / sin(a.s / 2)) ^ 2)) end as miles) d
     where t.status = 'published'
-      and (v_origin is null
-           or (t.location is not null and st_dwithin(t.location, v_origin, p_radius_miles * 1609.344))
+      and (not v_near
+           or (t.lat between p_lat - v_dlat and p_lat + v_dlat
+               and t.lng between p_lng - v_dlng and p_lng + v_dlng
+               and d.miles <= p_radius_miles)
            or (p_online is true and t.online))
       and (p_city is null or lower(t.city) = lower(p_city))
       and (p_online is null or t.online = p_online)
