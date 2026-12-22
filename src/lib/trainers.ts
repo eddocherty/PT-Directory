@@ -93,6 +93,35 @@ export async function searchTrainers(f: SearchFilters, limit = PAGE_SIZE): Promi
   return { trainers: rows, total: rows[0]?.total_count ?? 0 };
 }
 
+/** The most rows Supabase returns from one request, whatever limit is asked for. */
+const MAX_ROWS = 1000;
+
+/**
+ * Every trainer a search finds, not just one page. Areas with over 1,000 (central London) take several requests.
+ * They run one at a time, and a failed one is tried again: big searches come close to the database's 3 second limit,
+ * and a missing answer here would empty a town's page.
+ */
+export async function searchAllTrainers(f: Omit<SearchFilters, "page">): Promise<TrainerSummary[]> {
+  const read = async (page: number) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await searchTrainers({ ...f, page }, MAX_ROWS);
+      } catch (e) {
+        if (attempt === 3) throw e;
+        await new Promise((done) => setTimeout(done, attempt * 500));
+      }
+    }
+  };
+  // Keyed by id because trainers tied on distance and name can move between requests and turn up twice.
+  const all = new Map<string, TrainerSummary>();
+  for (let page = 1, total = MAX_ROWS; (page - 1) * MAX_ROWS < total; page++) {
+    const r = await read(page);
+    if (page === 1) total = r.total;
+    for (const t of r.trainers) all.set(t.id, t);
+  }
+  return [...all.values()];
+}
+
 /**
  * One trainer's full profile. includeHidden is only ever true for ed logged in to /admin: it lets him
  * look at hidden listings (such as the demo paid profile) exactly as visitors would see them.
