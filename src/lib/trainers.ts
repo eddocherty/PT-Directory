@@ -156,8 +156,8 @@ export const allTrainers = shared(async (): Promise<PlacedTrainer[]> => {
  * Published trainers whose listing mentions a word we have no specialism for ("menopause", "hyrox"), by town. The words
  * in a listing are our own summary of what the trainer's website says, so this never guesses. Cached for six hours.
  */
-export const trainersMentioning = unstable_cache(
-  async (term: string): Promise<TrainerSummary[]> => {
+export const placedTrainersMentioning = unstable_cache(
+  async (term: string): Promise<PlacedTrainer[]> => {
     const db = getSupabase();
     // Letters only: the term goes into a filter string.
     if (!db || !/^[a-z]+$/i.test(term)) return [];
@@ -167,17 +167,20 @@ export const trainersMentioning = unstable_cache(
       .eq("status", "published")
       .eq("is_sample", false)
       .or(`bio.ilike.%${term}%,headline.ilike.%${term}%,name.ilike.%${term}%`)
-      .limit(300);
-    if (error) throw new Error(`trainersMentioning failed: ${error.message}`);
+      .limit(MAX_ROWS);
+    if (error) throw new Error(`placedTrainersMentioning failed: ${error.message}`);
     const ids = new Set((data ?? []).map((r) => r.id as string));
     return (await allTrainers())
       .filter((t) => ids.has(t.id))
-      .map(({ point: _point, ...t }) => t)
       .sort((a, b) => (a.city ?? "zz").localeCompare(b.city ?? "zz") || a.name.localeCompare(b.name));
   },
-  ["trainers-mentioning-v1"],
+  ["trainers-mentioning-v2"],
   { revalidate: 21600 },
 );
+
+/** The same list without map points, for cards and plain lists. */
+export const trainersMentioning = async (term: string): Promise<TrainerSummary[]> =>
+  (await placedTrainersMentioning(term)).map(({ point: _point, ...t }) => t);
 
 /** Average rating and number of published reviews, for the trainers who have any. */
 async function publishedRatings(): Promise<Map<string, { rating_avg: number; review_count: number }>> {
