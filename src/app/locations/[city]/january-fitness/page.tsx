@@ -9,7 +9,7 @@ import { TrainerCard } from "@/components/TrainerCard";
 import { NYD_PARKRUN_MILES, januaryGroups, januaryIndexable, januaryRacesNear, januaryYear, newYearParkrunsNear } from "@/lib/january";
 import { PARKRUN_RADIUS, parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { RACE_RADIUS } from "@/lib/races";
-import { abs } from "@/lib/site";
+import { abs, seoTitle } from "@/lib/site";
 import { allTownStats, countySlug, nearbyTowns } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { TOWN_RADIUS, topicLower } from "@/lib/topics";
@@ -42,8 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const y = januaryYear();
   const what = list(groups.map((g) => topicLower(g.topic.people)).slice(0, 3));
   return {
-    title: `January ${y} fitness in ${city.name}: trainers, Pilates and parkruns`,
-    description: `Starting in January? ${s.total} independent trainers in and around ${city.name}, including ${what}, plus the parkruns and races nearby. Free to browse, contact trainers direct.`,
+    // Worded the way people search in the new year, naming only what this town's page has.
+    title: seoTitle(`Get fit in ${city.name}, January ${y}: ${groups.some((g) => g.topic.slug === "pilates") ? "PTs, Pilates" : "PTs"} and parkruns`),
+    description: `Getting fit in January? ${s.total} independent trainers in and around ${city.name}, including ${what}, plus the parkruns and races nearby. Free to browse, contact trainers direct.`,
     alternates: { canonical: `/locations/${city.slug}/january-fitness` },
     robots: januaryIndexable(s) ? undefined : { index: false, follow: true },
   };

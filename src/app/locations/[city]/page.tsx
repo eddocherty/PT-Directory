@@ -7,13 +7,15 @@ import { TownGuide } from "@/components/TownGuide";
 import { FurtherOut } from "@/components/FurtherOut";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { toolLinks } from "@/lib/tool-links";
-import { abs, titleYear, seoTitle } from "@/lib/site";
+import { abs } from "@/lib/site";
+import { townDescription, townTitle } from "@/lib/town-snippet";
 import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveSpecialisms, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { januaryGroups, januaryYear } from "@/lib/january";
-import { TOWN_RADIUS, topicLower } from "@/lib/topics";
+import { JanuaryTown } from "@/components/JanuaryLinks";
+import { TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 
 type Props = { params: Promise<{ city: string }>; searchParams: Promise<RawParams> };
@@ -26,16 +28,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!city) return {};
   const s = (await allTownStats())[slug];
   const n = s?.total ?? 0;
-  // Only the kinds of training this town's trainers actually list.
-  const kinds = ["1-2-1", ...(s?.topics.bootcamp ? ["small group"] : []), ...(s?.homeVisits ? ["at-home"] : [])];
-  const top = s ? liveSpecialisms(s).slice(0, 3).map((x) => topicLower(x.topic.name)) : [];
-  const kindList = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}` : kinds[0];
-  // Written for the "personal trainer near me" searches these pages show up for: the count, the town and what a
-  // searcher gets (free to browse, no sign-up, contact trainers direct), all true for every town.
   return {
-    title: seoTitle(n >= 3 ? `Personal trainers in ${city.name} (${titleYear()}): ${n} local PTs near you` : `Personal trainers in ${city.name} (${titleYear()})`),
-    description: n
-      ? `Compare ${n} independent personal trainers in and around ${city.name} for ${kindList} sessions. Free to browse, no sign-up, contact trainers direct.${top.length ? ` Popular here: ${top.join(", ")}.` : ""}`
+    title: townTitle(city.name, n),
+    description: s && n
+      ? townDescription(city.name, s)
       : `Independent personal trainers near ${city.name}, ${city.county}, plus UK online coaches.`,
     alternates: { canonical: `/locations/${city.slug}` },
     // Filtered views and empty towns are for visitors, not for Google.
@@ -81,7 +77,12 @@ export default async function CityPage({ params, searchParams }: Props) {
         total={total}
         params={sp}
         origin={city.name}
-        after={s && !hasFilters(sp) && <FurtherOut town={city.name} radius={TOWN_RADIUS} trainers={s.extras} />}
+        after={s && !hasFilters(sp) && (
+          <>
+            <JanuaryTown city={city} s={s} />
+            <FurtherOut town={city.name} radius={TOWN_RADIUS} trainers={s.extras} />
+          </>
+        )}
         footer={
           <>
           {s && !hasFilters(sp) && <TownGuide city={city} s={s} parkruns={parkrunsNear(city, events)} nearby={nearby} />}

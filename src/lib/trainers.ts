@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { getSupabase } from "./supabase";
+import { shared } from "./shared";
 import { PROFILE_TAG, PROFILE_TTL } from "./profile-cache";
 
 export type TrainerSummary = {
@@ -96,30 +97,66 @@ export async function searchTrainers(f: SearchFilters, limit = PAGE_SIZE): Promi
 /** The most rows Supabase returns from one request, whatever limit is asked for. */
 const MAX_ROWS = 1000;
 
+/** A trainer plus where they are based, for working out town and area numbers in one go. */
+export type PlacedTrainer = TrainerSummary & { point: { lat: number; lng: number } | null };
+
 /**
- * Every trainer a search finds, not just one page. Areas with over 1,000 (central London) take several requests.
- * They run one at a time, and a failed one is tried again: big searches come close to the database's 3 second limit,
- * and a missing answer here would empty a town's page.
+ * Every published trainer, read straight from the table in pages of 1,000 (about a dozen quick requests).
+ *
+ * Town, area and UK numbers used to run one full-size search per place, about 400 at a time on every build and every
+ * few hours after. That kept the database so busy that visitors' own searches slowed down or hit its 3 second limit
+ * (59 timeouts on 21 Dec 2026). Reading the list once and measuring distances here takes that load away.
+ *
+ * It throws rather than returning part of the list: numbers built from half the trainers would drop towns from Google.
  */
-export async function searchAllTrainers(f: Omit<SearchFilters, "page">): Promise<TrainerSummary[]> {
-  const read = async (page: number) => {
+export const allTrainers = shared(async (): Promise<PlacedTrainer[]> => {
+  const db = getSupabase();
+  if (!db) return [];
+  const read = async (after: string | null) => {
     for (let attempt = 1; ; attempt++) {
-      try {
-        return await searchTrainers({ ...f, page }, MAX_ROWS);
-      } catch (e) {
-        if (attempt === 3) throw e;
-        await new Promise((done) => setTimeout(done, attempt * 500));
-      }
+      let q = db
+        .from("trainers")
+        .select(
+          "id, slug, name, business_name, headline, city, region, postcode_district, in_person, online, home_visits, price_from, price_to, gender, image_url, is_sample, claimed_by, free_consultation, sports, location, trainer_styles(style_slug), trainer_goals(goal_slug)",
+        )
+        .eq("status", "published")
+        .order("id")
+        .limit(MAX_ROWS);
+      if (after) q = q.gt("id", after);
+      const { data, error } = await q;
+      if (!error) return data ?? [];
+      if (attempt === 3) throw new Error(`allTrainers failed: ${error.message}`);
+      await new Promise((done) => setTimeout(done, attempt * 500));
     }
   };
-  // Keyed by id because trainers tied on distance and name can move between requests and turn up twice.
-  const all = new Map<string, TrainerSummary>();
-  for (let page = 1, total = MAX_ROWS; (page - 1) * MAX_ROWS < total; page++) {
-    const r = await read(page);
-    if (page === 1) total = r.total;
-    for (const t of r.trainers) all.set(t.id, t);
+  const ratings = await publishedRatings();
+  const all: PlacedTrainer[] = [];
+  for (let after: string | null = null; ; ) {
+    const rows = await read(after);
+    for (const { claimed_by, location, trainer_styles, trainer_goals, ...t } of rows) {
+      const r = ratings.get(t.id);
+      all.push({
+        ...t,
+        claimed: claimed_by != null,
+        sports: t.sports ?? [],
+        styles: trainer_styles.map((s) => s.style_slug as string).sort(),
+        goals: trainer_goals.map((g) => g.goal_slug as string).sort(),
+        rating_avg: r?.rating_avg ?? null,
+        review_count: r?.review_count ?? 0,
+        distance_miles: null,
+        point: pointOf(location),
+      });
+    }
+    if (rows.length < MAX_ROWS) return all;
+    after = rows[rows.length - 1].id;
   }
-  return [...all.values()];
+});
+
+/** Average rating and number of published reviews, for the trainers who have any. */
+async function publishedRatings(): Promise<Map<string, { rating_avg: number; review_count: number }>> {
+  const { data, error } = (await getSupabase()?.from("trainer_ratings").select("trainer_id, rating_avg, review_count")) ?? {};
+  if (error) throw new Error(`trainer_ratings failed: ${error.message}`);
+  return new Map((data ?? []).map((r) => [r.trainer_id, r]));
 }
 
 /**
@@ -204,7 +241,9 @@ export async function submitListingRequest(req: {
 export async function featuredTrainers(limit = 4): Promise<TrainerSummary[]> {
   let trainers: TrainerSummary[] = [];
   try {
-    ({ trainers } = await searchTrainers({}, 2000));
+    // Only trainers with reviews can be featured, so the full list is read only once there are enough of them.
+    if ((await publishedRatings()).size < limit) return [];
+    trainers = await allTrainers();
   } catch (e) {
     // Never let the home page fail (or a build break) because the database is unreachable.
     console.error("featuredTrainers:", e);
@@ -348,30 +387,6 @@ export function pointOf(v: unknown): { lat: number; lng: number } | null {
   const lng = le ? b.readDoubleLE(at) : b.readDoubleBE(at);
   const lat = le ? b.readDoubleLE(at + 8) : b.readDoubleBE(at + 8);
   return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
-}
-
-/** Where every published, real trainer is based, read in pages of 1,000. Trainers without a location are left out. */
-export async function trainerPoints(): Promise<{ id: string; lat: number; lng: number }[]> {
-  const db = getSupabase();
-  if (!db) return [];
-  const out: { id: string; lat: number; lng: number }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db
-      .from("trainers")
-      .select("id, location")
-      .eq("status", "published")
-      .eq("is_sample", false)
-      .not("location", "is", null)
-      .order("id")
-      .range(from, from + 999);
-    if (error) throw new Error(error.message);
-    for (const r of (data ?? []) as { id: string; location: unknown }[]) {
-      const p = pointOf(r.location);
-      if (p) out.push({ id: r.id, ...p });
-    }
-    if (!data || data.length < 1000) break;
-  }
-  return out;
 }
 
 /** Landing-page searches, cached for an hour so town and specialism pages load fast. Keyed by the filters. */

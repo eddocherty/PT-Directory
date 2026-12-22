@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FestiveParkrunFinder, type FestiveRow } from "@/components/FestiveParkrunFinder";
+import { JanuaryTowns } from "@/components/JanuaryLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { CHECKED, CHRISTMAS, REGIONS, SPECIAL_EVENTS_URL, festiveCounts, festiveOver } from "@/lib/festive-parkruns";
 import { FESTIVE_TOWN_MILES as TOWN_MILES, festiveRows } from "@/lib/festive-rows";
@@ -38,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ChristmasParkrunsPage() {
   const n = festiveCounts();
   const over = festiveOver();
+  const past = pastChristmas();
   const rows: FestiveRow[] = await festiveRows();
   const regionCounts = REGIONS.map((r) => ({ r, n: rows.filter((x) => x.region === r).length })).filter((x) => x.n);
   const bundle = getProduct("new-year-plan-bundle");
@@ -80,13 +82,16 @@ export default async function ChristmasParkrunsPage() {
           <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div>
               <p className="eyebrow text-accent">Christmas Day 2026 and New Year’s Day 2027</p>
-              <h1 className="display mt-3 text-4xl sm:text-6xl">Is your parkrun on for Christmas Day?</h1>
+              <h1 className="display mt-3 text-4xl sm:text-6xl">Is your parkrun on for {past ? "New Year’s Day" : "Christmas Day"}?</h1>
               <p className="mt-5 max-w-2xl text-lg text-muted">
-                {n.christmas} UK parkruns are putting on a free 5k on Christmas morning, and {n.newYear} are on for New Year’s Day.
+                {past
+                  ? `${n.newYear} UK parkruns are on for New Year’s Day, after ${n.christmas} ran on Christmas morning.`
+                  : `${n.christmas} UK parkruns are putting on a free 5k on Christmas morning, and ${n.newYear} are on for New Year’s Day.`}{" "}
                 That still leaves most events off, so here is every one that has said yes, by region, with the nearest town and a way to find the closest to you.
               </p>
               <p className="mt-4 max-w-2xl text-sm">
-                Only after New Year’s Day? <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">See just the {n.newYear} New Year’s Day parkruns</Link>.
+                {past ? "Just want the New Year’s Day list?" : "Only after New Year’s Day?"} <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">See just the {n.newYear} New Year’s Day parkruns</Link>.{" "}
+                Getting started in January? <Link href="/january-fitness" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">Find trainers, Pilates and parkruns in your town</Link>.
               </p>
               {over && (
                 <p className="mt-4 max-w-2xl border-l-4 border-accent pl-4 text-sm">
@@ -149,6 +154,8 @@ export default async function ChristmasParkrunsPage() {
           “Trainers near” is the closest town we list within {TOWN_MILES} miles. LocalPT isn’t connected to parkrun.
         </p>
       </section>
+
+      <JanuaryTowns />
 
       <section className="border-t border-line">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 lg:grid-cols-2 lg:gap-16">
