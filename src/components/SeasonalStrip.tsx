@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { articleBy } from "@/lib/articles";
 import { festiveCounts } from "@/lib/festive-parkruns";
+import { hyroxEvents } from "@/lib/hyrox";
 import { liveRaceHubs, type RaceHub } from "@/lib/races";
 
 type Item = { href: string; label: string; note: string };
@@ -37,6 +38,8 @@ export function seasonalItems(now = new Date()): Item[] {
   if (md >= "12-15" || md <= "01-31") items.push({ href: "/january-fitness", label: "January fitness near you", note: "By town" });
   if (md >= "01-01" && md <= "01-12") article("quitters-day-how-not-to-give-up", "Article");
   if (md >= "01-01" && md <= "01-31") article("new-year-fitness-resolutions-that-last", "Article");
+  const hyrox = hyroxEvents(now)[0];
+  if (hyrox && items.length < 4) items.push({ href: "/hyrox", label: `HYROX ${hyrox.city} and the other UK dates`, note: hyrox.when.replace(/ \d{4}$/, "") });
   for (const h of monthHubs(now)) {
     if (items.length >= 4) break;
     items.push({ href: `/races/${h.slug}`, label: `Running races in ${h.name}`, note: "Dates and countdowns" });

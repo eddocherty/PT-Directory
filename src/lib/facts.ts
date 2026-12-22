@@ -1,6 +1,6 @@
 import { CITIES } from "./taxonomy";
 import { TOPICS, topicBySlug, topicLower } from "./topics";
-import type { TownStats } from "./stats";
+import { townTopicIndexable, type TownStats } from "./stats";
 
 /**
  * "Did you know" lines, worked out from the live listings each time the stats refresh.
@@ -65,7 +65,7 @@ export function buildFacts(uk: Uk, stats: Record<string, TownStats>): Fact[] {
     const [best, second] = towns.map((c) => ({ c, n: stats[c.slug]?.ownTopics[slug] ?? 0 })).sort((a, b) => b.n - a.n);
     const topic = topicBySlug(slug);
     // Only when there is a clear winner, so the claim is true.
-    if (!best || best.n < 3 || (second && second.n >= best.n) || !topic) continue;
+    if (!best || !townTopicIndexable(stats[best.c.slug], slug) || (second && second.n >= best.n) || !topic) continue;
     facts.push({
       big: best.c.name,
       text: `has more ${topic.people.toLowerCase()} on LocalPT than any other town (${best.n} based there).`,

@@ -11,9 +11,9 @@ import { abs } from "@/lib/site";
 import { townDescription, townTitle } from "@/lib/town-snippet";
 import { areasIn } from "@/lib/areas";
 import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, liveTopics, nearbyTowns, townIndexable } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, linkableTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
-import { januaryGroups, januaryYear } from "@/lib/january";
+import { januaryIndexable, januaryYear } from "@/lib/january";
 import { JanuaryTown } from "@/components/JanuaryLinks";
 import { TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
@@ -52,7 +52,7 @@ export default async function CityPage({ params, searchParams }: Props) {
     ukParkruns(),
   ]);
   const s = stats[city.slug];
-  const topics = s ? liveTopics(s) : [];
+  const topics = s ? linkableTopics(s) : [];
   const nearby = nearbyTowns(city, stats);
   const cityAreas = areasIn(city.slug);
   const areaStats = cityAreas.length ? await allAreaStats() : {};
@@ -97,7 +97,7 @@ export default async function CityPage({ params, searchParams }: Props) {
               title={`Specialisms in ${city.name}`}
               items={topics.map((x) => ({ href: `/locations/${city.slug}/${x.topic.slug}`, label: x.topic.people, count: x.count }))}
             />
-            {januaryGroups(s).length > 0 && (
+            {januaryIndexable(s) && (
               <LinkList
                 title={`New year in ${city.name}`}
                 items={[{ href: `/locations/${city.slug}/january-fitness`, label: `January ${januaryYear()}: trainers, Pilates and parkruns` }]}

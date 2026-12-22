@@ -61,11 +61,164 @@ export type Article = {
   quick: string[];
   /** One big-number callout, shown after section `at` (counted from 0). Only facts the piece itself states. */
   callout?: { at: number; big: string; text: string };
+  /** Lists every trainer whose listing mentions `term`, at the end of the piece. For subjects that aren't a specialism. */
+  mentions?: { term: string; heading: string; intro: string };
   sections: { heading: string; body: string[]; table?: ArticleTable }[];
   related: { href: string; label: string }[];
 };
 
 const ALL_ARTICLES: Article[] = [
+  {
+    slug: "hyrox-for-beginners",
+    title: "HYROX for beginners: what it is and how to get ready",
+    headline: "Your first HYROX: what you're really signing up for",
+    summary: "Eight 1 km runs, eight workout stations and a lot of noise. What a first HYROX involves, which division to pick, and what to work on before race day.",
+    published: "2026-12-22",
+    updated: "2026-12-22",
+    section: "training",
+    photo: { alt: "A man in a black T-shirt grimaces as he lunges with a heavy sandbag across his shoulders at an indoor race", credit: "Grace Anne Bobadilla", source: "https://unsplash.com/photos/man-performing-lunges-with-a-heavy-sandbag-in-a-gym-S2u10SEGh_Y" },
+    quick: [
+      "Half the race is running: 8 km in all, split into eight 1 km runs with a workout station after each.",
+      "Doubles and relay are the gentlest ways in, because you share the stations.",
+      "Practise the stations when you're already tired. That's the part that surprises people.",
+    ],
+    callout: { at: 0, big: "8 + 8", text: "eight 1 km runs and eight workout stations, always in the same order" },
+    shop: "beginner-gym-plan",
+    mentions: { term: "hyrox", heading: "Trainers who mention HYROX", intro: "Independent UK trainers and studios whose listing mentions HYROX. Contact them direct to ask what they offer now." },
+    sections: [
+      {
+        heading: "What actually happens",
+        body: [
+          "HYROX is an indoor race that mixes running with gym work. You run 1 km, do a workout station, then go back out and run again, eight times over. The stations come in a fixed order: SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges and wall balls.",
+          "Because every race uses the same format, you know exactly what's coming, and you can compare your time with your last one. It also means you can train for it properly. There are no surprises on the day except how your legs feel after the sled.",
+          "HYROX's own support pages say most people finish in about 90 minutes, that some take over three hours, and that there's no official time cap. So nobody is going to pull you off the course for being slow.",
+        ],
+      },
+      {
+        heading: "Pick the right way in",
+        body: [
+          "There are four main options. Open is the standard solo race. Pro is the same race with heavier weights. In Doubles, you and a partner run every kilometre together and split the stations however you like. In a relay, four people share the race, and each does two runs and two stations. Nobody has to qualify for any of them.",
+          "If you've never done one, Doubles is a friendly place to start. You still cover the full 8 km, but you get a breather while your partner works. A relay asks for the least running and is a good one for a group of friends or a team from work.",
+          "The weights matter when you choose. In Open, the sled push is 102 kg for women and 152 kg for men, including the sled. In Pro it's 152 kg and 202 kg. Our HYROX page has the full table for every station.",
+        ],
+      },
+      {
+        heading: "Get your running right first",
+        body: [
+          "It's easy to look at the sleds and forget that the running is the biggest single part of the race. If 5 km without stopping feels hard today, start there. A parkrun on a Saturday morning is a free way to see where you are.",
+          "Once 5 km feels comfortable, practise running at a pace you could hold while talking in short sentences. Most first-timers set off too fast because of the crowd and the music, then pay for it at the sled push, which is only the second station.",
+        ],
+      },
+      {
+        heading: "Then get strong enough for the stations",
+        body: [
+          "You don't need to be a weightlifter. You do need legs that can squat, lunge and push for a long time, a back that stays steady, and a grip that lasts 200 m with a kettlebell in each hand. General strength work twice a week covers most of that, built up gradually.",
+          "Technique saves more energy than you'd think. Body angle on the sled, a steady rhythm on the rowing machine and a proper squat on wall balls all make the same work feel easier. This is where an hour with a trainer pays off, because it's hard to see your own mistakes.",
+          "Then join the two halves together. Run a little, do a station, run again. Running on heavy legs is the skill HYROX really tests, and you only get used to it by doing it. Keep those sessions short to begin with.",
+        ],
+      },
+      {
+        heading: "How long you need",
+        body: [
+          "That depends on where you start. If you already run and lift every week, a couple of months of more specific training may be plenty. If you're new to both, give yourself longer and aim for a later event. There are UK races from January to May 2027, so you don't have to rush into the first one.",
+          "Build up slowly and take rest days. If you have a heart condition, an injury, or you haven't exercised for a long time, speak to your GP before you start training hard.",
+        ],
+      },
+      {
+        heading: "On the day",
+        body: [
+          "Wear shoes you've already trained in, with enough grip for the sleds. Closed-toe shoes are required by the rulebook. Don't bring your own chalk: only the chalk supplied at the event is allowed, and only at the sled pull and farmers carry. Using your own costs you a two-minute penalty. Headphones are banned too, so practise without your playlist.",
+          "You need to be at least 16 on race day. Read the rulebook for your division before you go, because small things count: a wall ball that misses the target has to be done again.",
+          "Start slower than feels right, walk through the busy area between the run and the station if you need to, and break the wall balls into small sets before you have to.",
+        ],
+      },
+      {
+        heading: "Finding someone to help",
+        body: [
+          "Look for a trainer who has raced HYROX or coached people through it, and ask what a normal week would look like for you. If there isn't one nearby, a running coach and a strength coach between them cover nearly everything, and plenty of trainers work online.",
+          "Good questions to ask: have you got a sled and wall balls I can practise on, how would you fit running around my strength sessions, and what would you change if I picked up a niggle.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/hyrox", label: "HYROX UK dates, stations and weights" },
+      { href: "/specialisms/functional", label: "Functional training coaches" },
+      { href: "/specialisms/running", label: "Running coaches" },
+      { href: "/articles/how-to-start-lifting-weights", label: "How to start lifting weights" },
+    ],
+  },
+  {
+    slug: "menopause-and-exercise",
+    title: "Menopause and exercise: what helps, and finding a trainer",
+    headline: "Menopause changes your body. Here's why lifting something heavy helps",
+    summary: "What the NHS and menopause charities say about exercise during perimenopause and menopause, what it can't promise, and UK trainers who work with it.",
+    published: "2026-12-22",
+    updated: "2026-12-22",
+    section: "body-mind",
+    photo: { alt: "A woman with short grey hair works out on a cross trainer in a bright gym", credit: "Centre for Ageing Better", source: "https://unsplash.com/photos/a-person-working-out-in-a-gym-dHHcDjMcN_I" },
+    quick: [
+      "Strength work and weight-bearing exercise matter most, because muscle and bone are both affected by falling oestrogen.",
+      "Exercise can help with mood and sleep. The evidence that it stops hot flushes isn't there yet.",
+      "Menopause coach isn't a protected title, so ask any trainer what training they've done.",
+    ],
+    callout: { at: 2, big: "2 days", text: "a week of muscle-strengthening activity, at least: the NHS advice for adults aged 19 to 64" },
+    shop: "beginner-gym-plan",
+    mentions: { term: "menopaus", heading: "Trainers who mention menopause", intro: "Independent UK trainers and Pilates instructors whose listing mentions menopause or perimenopause, by town. Contact them direct." },
+    sections: [
+      {
+        heading: "Why everyone is suddenly talking about weights",
+        body: [
+          "Menopause usually happens between 45 and 55, and the years leading up to it, called perimenopause, can bring symptoms long before periods stop. Hot flushes get the headlines. Two quieter changes matter just as much for how you'll feel in ten or twenty years: you lose muscle more easily, and you lose bone.",
+          "Oestrogen helps to protect your bones, so as it falls, the risk of osteoporosis goes up. Women's Health Concern, the patient arm of the British Menopause Society, also links menopause with losing muscle, which slows down how much energy your body uses at rest. Exercise won't replace the hormone, but it works directly on both muscle and bone.",
+        ],
+      },
+      {
+        heading: "What exercise can do, and what it can't",
+        body: [
+          "The NHS lists regular exercise among the things that can help with menopause, alongside rest, regular sleep routines and eating well. It suggests it for mood changes, and says to focus on weight-bearing exercise to build strength.",
+          "Hot flushes are less clear. The NHS includes regular exercise in its list of things to try. But when Cochrane, which weighs up all the trials on a question, looked at five studies in 2014, it said there wasn't enough evidence to show whether exercise works as a treatment for hot flushes and night sweats.",
+          "So be wary of anyone who promises that a workout will get rid of your symptoms. If yours are getting in the way of your life, talk to your GP, a practice nurse or a pharmacist about the treatments available, including HRT. Exercise sits alongside that. It isn't instead of it.",
+        ],
+      },
+      {
+        heading: "The three kinds worth having in your week",
+        body: [
+          "Women's Health Concern describes three types of exercise as equally important: strength, steps and restorative.",
+          "Strength means asking your muscles to work against something: weights, resistance bands, machines or your own body. The Royal Osteoporosis Society suggests two or three days a week with a day's rest in between, using a weight you can lift 8 to 12 times with good technique. When 12 feels easy, go a little heavier.",
+          "Steps means weight-bearing movement, where your feet and legs carry you: brisk walking, dancing, running or climbing stairs. Swimming and cycling are great for your heart, but they don't load your bones in the same way. A 15-minute walk at lunch and another in the evening is a fine start.",
+          "Restorative means things like yoga and Pilates, which help you move well, relax and keep your balance. They're a good partner for strength work, though gentle classes on their own may not load your muscles enough to replace it.",
+        ],
+      },
+      {
+        heading: "If you haven't exercised in years",
+        body: [
+          "Start smaller than you think you should. Getting up from a chair without using your hands, press-ups against a kitchen worktop and carrying shopping are all strength work. Do them regularly and add a bit when they get easy.",
+          "Check with your doctor or a physiotherapist first if you have osteoporosis with broken bones or spinal fractures, or a health condition you're worried about. If leaking, heaviness or pelvic floor problems put you off exercising, ask to see a women's health physiotherapist. It's common, and there's help for it.",
+          "Some weeks will be worse than others. If you've slept for three hours because of night sweats, a walk counts. A good trainer will change the session, not tell you off.",
+        ],
+      },
+      {
+        heading: "How to choose a trainer who gets it",
+        body: [
+          "Plenty of trainers now call themselves menopause coaches. It isn't a protected title, so ask what they've studied and who with. For personal training, look for a Level 3 qualification and insurance first, then any extra menopause or pelvic floor training on top.",
+          "Then ask how they'd work with you. Will they include proper strength work? What would they change on a day when you're exhausted? Do they know when to send you to your GP or a physio? A trainer shouldn't be advising you on HRT or telling you to stop a treatment.",
+          "If you'd rather train with a woman, or away from a busy gym, say so. Some trainers work from a private studio, come to your home or coach online.",
+        ],
+      },
+      {
+        heading: "Where this advice comes from",
+        body: [
+          "This piece uses the NHS pages on menopause and preventing osteoporosis, the Women's Health Concern factsheet on exercise in menopause, the Royal Osteoporosis Society's strength exercise guidance and Cochrane's 2014 review of exercise for hot flushes. It's general information, so speak to your GP about your own symptoms.",
+        ],
+      },
+    ],
+    related: [
+      { href: "/specialisms/female-personal-trainers", label: "Female personal trainers" },
+      { href: "/specialisms/strength", label: "Strength coaches" },
+      { href: "/specialisms/older-adults", label: "Trainers for healthy ageing" },
+      { href: "/articles/personal-training-for-over-50s", label: "Personal training for over 50s" },
+    ],
+  },
   {
     slug: "personal-training-in-parks-licence-uk",
     title: "Do personal trainers need a licence to train in parks? UK council fees",
@@ -2895,6 +3048,8 @@ export const dateLabel = (iso: string, short = false) =>
 
 /** Specialisms (and "online" / "home-visits") each guide is most useful for. Drives "keep reading" panels. */
 const ARTICLE_TOPICS: Record<string, string[]> = {
+  "hyrox-for-beginners": ["functional", "crossfit", "endurance", "strength", "running", "hiit"],
+  "menopause-and-exercise": ["female-personal-trainers", "older-adults", "strength"],
   "quitters-day-how-not-to-give-up": ["confidence", "general-fitness", "running", "bootcamp"],
   "building-muscle-on-weight-loss-jabs": ["weight-loss", "strength", "muscle-gain"],
   "how-much-does-a-personal-trainer-cost": ["confidence", "general-fitness", "bootcamp", "online", "home-visits"],

@@ -14,12 +14,12 @@ import { ArticleCard } from "@/components/NextUp";
 import { articlesForTopics } from "@/lib/articles";
 import { FITNESS_GOALS, SPORTS, TRAINING_STYLES, nameFor } from "@/lib/taxonomy";
 import { ROSTRA_URL, abs, SITE_NAME } from "@/lib/site";
-import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, nearestTown, townFor } from "@/lib/stats";
+import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, nearestTown, townFor, townTopicIndexable } from "@/lib/stats";
 import { AREAS, AREA_RADIUS } from "@/lib/areas";
 import { milesBetween } from "@/lib/geocode";
 import { Rows, type Row } from "@/components/TownGuide";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { MIN_TRAINERS, TOWN_RADIUS } from "@/lib/topics";
+import { TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch, getTrainer, isThin, pointOf, type Trainer } from "@/lib/trainers";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
@@ -247,7 +247,7 @@ export default async function TrainerPage({ params }: Props) {
   const picture = local ? localPicture(t, home!, Math.max(0, within3 - 1), Math.max(0, sameStyle - 1), parkrunsNear(point, events)) : null;
   // Specialism links go to this trainer's town page for it when that page exists, otherwise the UK-wide page.
   const topicHref = (slug: string) =>
-    town && (stats?.[town.slug]?.topics[slug] ?? 0) >= MIN_TRAINERS ? `/locations/${town.slug}/${slug}` : `/specialisms/${slug}`;
+    town && townTopicIndexable(stats?.[town.slug], slug) ? `/locations/${town.slug}/${slug}` : `/specialisms/${slug}`;
   // Sole traders read "Contact Nate"; studios and gyms keep their full name ("Contact Gym 72").
   const isPerson = t.source === "puregym" || (!!t.business_name && t.business_name !== t.name && !/^the\s/i.test(t.name));
   // PTs listed from their PureGym trainer page (no site of their own): the button goes to that page.

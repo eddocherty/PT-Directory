@@ -7,6 +7,7 @@ import { Fragment } from "react";
 import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
+import { TrainerMentions } from "@/components/TrainerMentions";
 import { TownLinks } from "@/components/TownLinks";
 import { ArticleNextUp } from "@/components/NextUp";
 import { AdNote, AdRows } from "@/components/AdRows";
@@ -161,6 +162,8 @@ export default async function ArticlePage({ params }: Props) {
                 </Fragment>
               ))}
             </div>
+
+            {g.mentions && <TrainerMentions {...g.mentions} />}
 
             {forTrainers && (
               <aside className="mt-12 border-t-4 border-ink pt-5">

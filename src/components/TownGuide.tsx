@@ -5,7 +5,7 @@ import { PARKRUN_RADIUS, parkrunUrl, type NearbyParkruns } from "@/lib/parkrun";
 import { festiveFor, festiveOver } from "@/lib/festive-parkruns";
 import { RACE_RADIUS, racesNear } from "@/lib/races";
 import { RaceRows } from "./RaceList";
-import { liveTopics, type TownStats } from "@/lib/stats";
+import { linkableTopics, liveTopics, type TownStats } from "@/lib/stats";
 import { SPORTS, type City } from "@/lib/taxonomy";
 import { TOWN_RADIUS, lowerFirst } from "@/lib/topics";
 
@@ -55,7 +55,8 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
   const town = city.name;
   const base = `/locations/${city.slug}`;
   const topics = liveTopics(s);
-  const has = (slug: string) => topics.some((t) => t.topic.slug === slug);
+  const linked = new Set(linkableTopics(s).map((t) => t.topic.slug));
+  const has = (slug: string) => linked.has(slug);
   const districts = Object.entries(s.districts)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en", { numeric: true }))
     .slice(0, 12)
@@ -138,7 +139,7 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
           {top.map((t, i) => (
             <span key={t.topic.slug}>
               {i > 0 && (i === top.length - 1 ? " and " : ", ")}
-              <Link href={`${base}/${t.topic.slug}`} className="underline decoration-line underline-offset-2 hover:text-accent">{lowerFirst(t.topic.name)}</Link> ({t.count})
+              {has(t.topic.slug) ? <Link href={`${base}/${t.topic.slug}`} className="underline decoration-line underline-offset-2 hover:text-accent">{lowerFirst(t.topic.name)}</Link> : lowerFirst(t.topic.name)} ({t.count})
             </span>
           ))}
           .

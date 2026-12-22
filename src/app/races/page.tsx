@@ -6,6 +6,7 @@ import { Arrow } from "@/components/Arrow";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PlanCover } from "@/components/PlanCover";
+import { HyroxPromo } from "@/components/Hyrox";
 import { RaceTable } from "@/components/RaceTable";
 import { RacesNearMe } from "@/components/RacesNearMe";
 import { RaceMap } from "@/components/RaceMap";
@@ -13,14 +14,14 @@ import { NextRaceCountdown } from "@/components/NextRaceCountdown";
 import { RaceMonthStrip } from "@/components/RaceMonthStrip";
 import { RACE_KINDS, hubColour, raceColour, raceKind } from "@/lib/raceColours";
 import { formatPrice, getProduct } from "@/lib/products";
-import { countdown, hasHalf, hubRaces, liveRaceHubs, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
+import { countdown, hasHalf, hubRaces, liveRaceHubs, mainYear, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
 import { SITE_NAME, abs } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 
 export const revalidate = 21600;
 
 /** The year most of the listed races fall in, for the title. */
-const year = () => upcomingRaces().find((r) => r.date)?.date?.slice(0, 4) ?? String(new Date().getFullYear());
+const year = () => mainYear(upcomingRaces()) ?? String(new Date().getFullYear());
 
 export async function generateMetadata(): Promise<Metadata> {
   const n = upcomingRaces().length;
@@ -61,7 +62,7 @@ export default function RacesPage() {
             <div>
               <h1 className="display text-4xl sm:text-6xl">Find a running race in the UK</h1>
               <p className="mt-4 max-w-2xl text-lg text-muted">
-                {races.length} UK road and trail races for {year()}: half marathons, marathons, 10Ks and trail runs across {nations.length > 3 ? "England, Scotland, Wales and Northern Ireland" : "the UK"}.
+                {races.length} UK road and trail races coming up: half marathons, marathons, 10Ks and trail runs across {nations.length > 3 ? "England, Scotland, Wales and Northern Ireland" : "the UK"}.
                 Every race has its own page with the date, a countdown, the Monday to start a 12-week training plan, and running coaches and parkruns nearby.
               </p>
               <nav aria-label="Race types" className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
@@ -142,6 +143,8 @@ export default function RacesPage() {
         )}
         <RaceTable races={races} />
       </section>
+
+      <HyroxPromo />
 
       <div className="mb-14"><NewYearSignup /></div>
 

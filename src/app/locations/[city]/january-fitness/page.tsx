@@ -9,8 +9,9 @@ import { TrainerCard } from "@/components/TrainerCard";
 import { NYD_PARKRUN_MILES, januaryGroups, januaryIndexable, januaryRacesNear, januaryYear, newYearParkrunsNear } from "@/lib/january";
 import { PARKRUN_RADIUS, parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { RACE_RADIUS } from "@/lib/races";
-import { abs, seoTitle } from "@/lib/site";
-import { allTownStats, countySlug, nearbyTowns } from "@/lib/stats";
+import { abs, fitTitle } from "@/lib/site";
+import { areasIn } from "@/lib/areas";
+import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, nearbyTowns, townTopicIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { TOWN_RADIUS, topicLower } from "@/lib/topics";
 import { cachedSearch, type TrainerSummary } from "@/lib/trainers";
@@ -40,11 +41,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return {};
   const { city, s, groups } = d;
   const y = januaryYear();
-  const what = list(groups.map((g) => topicLower(g.topic.people)).slice(0, 3));
+  // Names as many kinds of help as Google will show (every one of these was cut off, crawl of 22 Dec 2026).
+  const describe = (n: number) =>
+    `Getting fit in January? ${s.total} independent trainers around ${city.name}${n ? `, including ${list(groups.slice(0, n).map((g) => `${g.count} for ${topicLower(g.topic.name)}`))}` : ""}, plus nearby parkruns and races. Free to browse.`;
   return {
     // Worded the way people search in the new year, naming only what this town's page has.
-    title: seoTitle(`Get fit in ${city.name}, January ${y}: ${groups.some((g) => g.topic.slug === "pilates") ? "PTs, Pilates" : "PTs"} and parkruns`),
-    description: `Getting fit in January? ${s.total} independent trainers in and around ${city.name}, including ${what}, plus the parkruns and races nearby. Free to browse, contact trainers direct.`,
+    title: fitTitle(
+      `Get fit in ${city.name}, January ${y}: ${groups.some((g) => g.topic.slug === "pilates") ? "PTs, Pilates" : "PTs"} and parkruns`,
+      `Get fit in ${city.name}, January ${y}: PTs and parkruns`,
+      `Get fit in ${city.name}, January ${y}`,
+    ),
+    description: [3, 2, 1, 0].map(describe).find((t) => t.length <= 158) ?? describe(0),
     alternates: { canonical: `/locations/${city.slug}/january-fitness` },
     robots: januaryIndexable(s) ? undefined : { index: false, follow: true },
   };
@@ -74,16 +81,19 @@ export default async function JanuaryTownPage({ params }: Props) {
   const sections = groups.map((g, i) => {
     const picks = found[i].trainers.filter((t) => !seen.has(t.id)).slice(0, PER_GROUP);
     picks.forEach((t) => seen.add(t.id));
-    // Every group has 3+ trainers, so the town's own specialism page exists.
-    return { ...g, picks, href: `${base}/${g.topic.slug}` };
+    // Links to the town's own page for the specialism, or to the whole town where that page is kept out of Google.
+    return { ...g, picks, href: townTopicIndexable(s, g.topic.slug) ? `${base}/${g.topic.slug}` : null };
   }).filter((x) => x.picks.length);
   const shown = sections.flatMap((x) => x.picks);
 
   const parkruns = parkrunsNear(city, events);
   const nyd = newYearParkrunsNear(city, events);
   const races = januaryRacesNear(city);
+  const cityAreas = areasIn(city.slug);
+  const areaStats = cityAreas.length ? await allAreaStats() : {};
+  const areas = cityAreas.filter((x) => areaIndexable(areaStats[areaKey(x)]));
   const nydRaces = races.filter((r) => r.date === `${y}-01-01`);
-  const nearby = nearbyTowns(city, stats, 6).filter((c) => januaryGroups(stats[c.slug]).length);
+  const nearby = nearbyTowns(city, stats, 6).filter((c) => januaryIndexable(stats[c.slug]));
 
   const faqs: { q: string; a: string }[] = [];
   faqs.push({
@@ -154,8 +164,8 @@ export default async function JanuaryTownPage({ params }: Props) {
                 <h2 className="display text-2xl sm:text-3xl">{g.heading}</h2>
                 <p className="mt-2 max-w-2xl text-muted">{g.blurb}</p>
               </div>
-              <Link href={g.href} className="btn-ghost text-sm">
-                All {g.count} near {town}
+              <Link href={g.href ?? base} className="btn-ghost text-sm">
+                {g.href ? `All ${g.count} near ${town}` : `Every trainer near ${town}`}
               </Link>
             </div>
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
@@ -252,6 +262,7 @@ export default async function JanuaryTownPage({ params }: Props) {
 
       <LinkSections>
           <LinkList title={`Everyone in ${town}`} items={[{ href: base, label: `All personal trainers in ${town}`, count: s.total }]} />
+          <LinkList title={`Areas of ${town}`} items={areas.map((x) => ({ href: `${base}/${x.slug}`, label: x.name, count: areaStats[areaKey(x)]?.total }))} />
           <LinkList title="January in nearby towns" items={nearby.map((c) => ({ href: `/locations/${c.slug}/january-fitness`, label: c.name }))} />
           <LinkList title="Across the UK" items={[{ href: "/january-fitness", label: "January fitness in every town" }, { href: "/online", label: "Online coaches" }]} />
       </LinkSections>

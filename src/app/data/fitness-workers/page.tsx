@@ -231,6 +231,9 @@ export default function FitnessWorkersData() {
           <a href={`mailto:${LEGAL.email}`} className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4">{LEGAL.email}</a>.
         </p>
         <p>
+          <Link href="/data/pilates-hotspots" className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4">See the UK’s Pilates hotspots</Link>
+        </p>
+        <p>
           <Link href="/locations" className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4">Find an independent trainer near you</Link>
         </p>
       </Section>
