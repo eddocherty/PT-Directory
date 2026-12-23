@@ -40,15 +40,15 @@ export function ShopResultsCard({ goals, styles }: { goals?: string[]; styles?: 
   return (
     <Link
       href={`/shop/${p.slug}`}
-      className="group col-span-full flex items-center gap-4 bg-zap p-4 transition hover:bg-[#d8e4fa] sm:gap-6 sm:p-6"
+      className="promo-grow col-span-full flex items-center gap-4 bg-zap p-4 sm:gap-6 sm:p-6"
     >
-      <div className="w-16 shrink-0 sm:w-20"><PlanCover p={p} className="" sizes="80px" /></div>
+      <div className="promo-cover w-16 shrink-0 sm:w-20"><PlanCover p={p} className="" sizes="96px" /></div>
       <div className="min-w-0 flex-1">
         <p className="eyebrow text-accent">Not ready to book a trainer?</p>
         <p className="display mt-1 text-xl sm:text-2xl">Try our {p.short.toLowerCase()} first, for just {formatPrice(p.price)}</p>
         <p className="mt-1 hidden text-sm text-muted sm:block">A printable plan to follow on your own first. Instant PDF download.</p>
       </div>
-      <span className="hidden shrink-0 text-sm font-semibold text-accent sm:inline"><Arrow className="h-4 w-4" /></span>
+      <span className="promo-arrow hidden shrink-0 text-sm font-semibold text-accent sm:inline-block"><Arrow className="h-4 w-4" /></span>
     </Link>
   );
 }

@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
  *   [data-roll]      a number that rolls up like a fruit machine when scrolled to
  *   [data-tilt]      a tile that leans toward the mouse, with a glare
  *   [data-shuffle]   a card whose [data-ini] initials shuffle on hover
+ *   .card-lift       a trainer card that pushes in and springs back out when clicked
  *   [data-para]      a picture that drifts against the mouse ([data-para-img] inside)
  * Plus the thin scroll-progress line at the top of the page.
  * Nothing runs for people who've asked their device to reduce motion, and the mouse effects only run with a mouse.
@@ -44,6 +45,20 @@ export function SiteMotion() {
     on("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(prog); } }, { passive: true });
     prog();
     off.push(() => bar.remove());
+
+    // Trainer cards: pushed in, then spring back out, when clicked or tapped
+    on("click", (e) => {
+      const card = (e.target as Element | null)?.closest?.(".card-lift");
+      card?.animate(
+        [
+          { transform: "scale(.95)", boxShadow: "0 0 0 var(--ink)" },
+          { transform: "scale(.95)", boxShadow: "0 0 0 var(--ink)", offset: 0.25 },
+          { transform: "scale(1.025)", offset: 0.65 },
+          {},
+        ],
+        { duration: 420, easing: "ease-out" },
+      );
+    });
 
     // C: click burst on buttons and tiles
     on("click", (e) => {
