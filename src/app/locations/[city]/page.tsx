@@ -14,6 +14,7 @@ import { parkrunsNear, ukParkruns } from "@/lib/parkrun";
 import { allAreaStats, allTownStats, areaKey, countySlug, describeTown, linkableTopics, nearbyTowns, townIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
 import { januaryIndexable, januaryYear } from "@/lib/january";
+import { hyroxTowns } from "@/lib/hyrox-towns";
 import { JanuaryTown } from "@/components/JanuaryLinks";
 import { TOWN_RADIUS } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
@@ -46,12 +47,14 @@ export default async function CityPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   // Town pages default to the town radius; a visitor can still widen it.
   const f = { ...parseFilters(sp), radius: sp.radius ? parseFilters(sp).radius : TOWN_RADIUS };
-  const [{ trainers, total }, stats, events] = await Promise.all([
+  const [{ trainers, total }, stats, events, hyrox] = await Promise.all([
     cachedSearch({ ...f, lat: city.lat, lng: city.lng }),
     allTownStats(),
     ukParkruns(),
+    hyroxTowns(),
   ]);
   const s = stats[city.slug];
+  const hyroxHere = hyrox.find((t) => t.city.slug === city.slug);
   const topics = s ? linkableTopics(s) : [];
   const nearby = nearbyTowns(city, stats);
   const cityAreas = areasIn(city.slug);
@@ -95,7 +98,10 @@ export default async function CityPage({ params, searchParams }: Props) {
             )}
             <LinkList
               title={`Specialisms in ${city.name}`}
-              items={topics.map((x) => ({ href: `/locations/${city.slug}/${x.topic.slug}`, label: x.topic.people, count: x.count }))}
+              items={[
+                ...topics.map((x) => ({ href: `/locations/${city.slug}/${x.topic.slug}`, label: x.topic.people, count: x.count })),
+                ...(hyroxHere ? [{ href: `/locations/${city.slug}/hyrox`, label: "HYROX coaches", count: hyroxHere.coaches.length }] : []),
+              ]}
             />
             {januaryIndexable(s) && (
               <LinkList

@@ -50,6 +50,7 @@ import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPIC_INTROS, TOWN_RADIUS, topicBySlug, topicLower, topicParam, type Topic } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
 import { articlesForTopics } from "@/lib/articles";
+import { hyroxTowns } from "@/lib/hyrox-towns";
 import { HYROX_TOPICS, hyroxEvents } from "@/lib/hyrox";
 
 type Props = { params: Promise<{ city: string; topic: string }>; searchParams: Promise<RawParams> };
@@ -153,6 +154,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
   const areaStats = cityAreas.length ? await allAreaStats() : {};
   const areas = cityAreas.filter((x) => areaIndexable(areaStats[areaKey(x)]));
   const online = trainers.filter((t) => t.online).length;
+  const hyroxHere = HYROX_TOPICS.has(topic.slug) && (await hyroxTowns()).some((t) => t.city.slug === city.slug);
   const pilates = (topic.slug === "pilates" || topic.slug === "reformer-pilates") && !Object.keys(sp).length
     ? pilatesFaqs(city, topic.slug, stats, count, (await onlineCounts()).pilates ?? 0)
     : null;
@@ -208,6 +210,7 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
               items={[
                 { href: `/specialisms/${topic.slug}`, label: `${topic.people} in every town` },
                 ...(topic.slug === "pilates" || topic.slug === "reformer-pilates" ? [{ href: "/data/pilates-hotspots", label: "The UK’s Pilates hotspots, ranked" }] : []),
+                ...(hyroxHere ? [{ href: `/locations/${city.slug}/hyrox`, label: `HYROX training in ${city.name}` }] : []),
                 ...(HYROX_TOPICS.has(topic.slug) && hyroxEvents().length ? [{ href: "/hyrox", label: "HYROX UK: dates, stations and coaches" }] : []),
               ]}
             />

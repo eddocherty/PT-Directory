@@ -8,6 +8,7 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { groupByRegion } from "@/lib/coach-regions";
 import { HYROX_CHECKED, STATIONS, daysTo, hyroxEvents, hyroxYear } from "@/lib/hyrox";
+import { hyroxTowns } from "@/lib/hyrox-towns";
 import { SITE_NAME, abs, seoTitle } from "@/lib/site";
 import { allTownStats, townTopicIndexable } from "@/lib/stats";
 import { placedTrainersMentioning } from "@/lib/trainers";
@@ -37,7 +38,7 @@ function countdown(start: string) {
 
 export default async function HyroxPage() {
   const events = hyroxEvents();
-  const [trainers, stats] = await Promise.all([placedTrainersMentioning("hyrox").catch(() => []), allTownStats()]);
+  const [trainers, stats, towns] = await Promise.all([placedTrainersMentioning("hyrox").catch(() => []), allTownStats(), hyroxTowns()]);
   const regions = groupByRegion(trainers);
   const places = regions.filter((r) => r.slug !== "online");
   const next = events[0];
@@ -102,6 +103,7 @@ export default async function HyroxPage() {
         {events.length ? (
           <ul className="mt-5 border-t-2 border-ink">
             {events.map((e) => {
+              const coached = towns.some((t) => t.city.slug === e.town);
               const strength = townTopicIndexable(stats[e.town], "strength");
               return (
                 <li key={e.slug} id={e.slug} className="grid scroll-mt-24 gap-x-8 gap-y-2 border-b border-line py-5 sm:grid-cols-[12rem_minmax(0,1fr)_auto]">
@@ -116,7 +118,7 @@ export default async function HyroxPage() {
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm sm:flex-col sm:items-end">
                     <a href={e.url} rel="noopener" target="_blank" className={link}>Event page</a>
-                    <Link href={strength ? `/locations/${e.town}/strength` : `/locations/${e.town}`} className={link}>{strength ? "Strength coaches" : "Trainers"} near {e.city.replace(" Olympia", "")}</Link>
+                    <Link href={`/locations/${e.town}${coached ? "/hyrox" : strength ? "/strength" : ""}`} className={link}>{coached ? "HYROX coaches" : strength ? "Strength coaches" : "Trainers"} near {e.city.replace(" Olympia", "")}</Link>
                   </div>
                 </li>
               );
@@ -218,6 +220,10 @@ export default async function HyroxPage() {
       <Faqs title="HYROX questions, answered" faqs={faqs} />
 
       <LinkSections>
+        <LinkList
+          title="HYROX training by town"
+          items={[...towns].sort((a, b) => a.city.name.localeCompare(b.city.name)).map((t) => ({ href: `/locations/${t.city.slug}/hyrox`, label: t.city.name, count: t.coaches.length }))}
+        />
         <LinkList
           title="Train for it"
           items={[
