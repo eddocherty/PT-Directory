@@ -251,6 +251,22 @@ a.chip:hover::before { transform: rotate(180deg) scale(1.3); }
   .card-lift { transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.4s cubic-bezier(0.2, 0.9, 0.25, 1); }
   .card-lift:hover { transform: translate(-5px, -5px); box-shadow: 7px 7px 0 var(--ink); }
 }
+/* Pressing a trainer card pushes it in; the spring back out runs on click (see SiteMotion) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-lift:active { transform: scale(0.95); box-shadow: 0 0 0 var(--ink); transition-duration: 0.09s; }
+  /* keeps the pressed card's clickable area full size, so a click near the edge still counts */
+  .card-lift:active::after { content: ""; position: absolute; inset: -20px; }
+}
+
+/* Shop banners between the trainer cards: the whole banner grows under the mouse, and the plan cover grows a bit more */
+.promo-grow { position: relative; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.4s cubic-bezier(0.2, 0.9, 0.25, 1), background-color 0.3s; }
+.promo-cover, .promo-arrow { transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .promo-grow:hover, .promo-grow:focus-visible { z-index: 10; transform: scale(1.03); box-shadow: 0 4px 8px rgba(17, 18, 20, 0.06), 0 12px 24px rgba(17, 18, 20, 0.08), 0 24px 48px rgba(36, 87, 197, 0.2); }
+  .promo-grow:hover .promo-cover, .promo-grow:focus-visible .promo-cover { transform: scale(1.16) rotate(-3deg); }
+  .promo-grow:hover .promo-arrow, .promo-grow:focus-visible .promo-arrow { transform: translateX(6px) scale(1.4); }
+}
+@media (hover: hover) { .promo-grow:hover { background-color: #d8e4fa; } }
 
 /* J: ruled rows draw in left to right; hover wipes the row blue; headings slide up out of a mask */
 .rows-armed > li { position: relative; }
