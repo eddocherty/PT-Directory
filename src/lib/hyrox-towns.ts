@@ -1,6 +1,6 @@
 import { exactMiles } from "./geocode";
 import { hyroxEvents, type HyroxEvent } from "./hyrox";
-import { nearestTown, townFor } from "./stats";
+import { GOAL_REPEAT_SHARE, nearestTown, townFor } from "./stats";
 import { CITIES, type City } from "./taxonomy";
 import { MIN_TRAINERS, TOWN_RADIUS } from "./topics";
 import { placedTrainersMentioning, type MentioningTrainer } from "./trainers";
@@ -15,7 +15,7 @@ export function groupByTown(trainers: MentioningTrainer[], towns: City[] = CITIE
     // A coach belongs to the town on their listing, or to the nearest one when we don't cover that place.
     return [{ t, point: t.point, home: (townFor(t.city) ?? nearestTown(t.point).city).slug }];
   });
-  return towns.flatMap((city) => {
+  const found = towns.flatMap((city) => {
     const own = placed.filter((x) => x.home === city.slug).length;
     if (own < MIN_TRAINERS) return [];
     const coaches = placed
@@ -25,6 +25,16 @@ export function groupByTown(trainers: MentioningTrainer[], towns: City[] = CITIE
       .sort((a, b) => a.distance_miles - b.distance_miles || a.name.localeCompare(b.name));
     return [{ city, coaches, own }];
   });
+  // Next-door towns can share almost the same list (Salford and Manchester did), so the one with more coaches keeps it.
+  const kept: HyroxTown[] = [];
+  for (const t of [...found].sort((a, b) => b.own - a.own || a.city.name.localeCompare(b.city.name))) {
+    const repeats = kept.some((k) => {
+      const theirs = new Set(k.coaches.map((c) => c.id));
+      return t.coaches.filter((c) => theirs.has(c.id)).length / t.coaches.length >= GOAL_REPEAT_SHARE;
+    });
+    if (!repeats) kept.push(t);
+  }
+  return kept;
 }
 
 /**
