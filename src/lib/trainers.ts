@@ -152,35 +152,43 @@ export const allTrainers = shared(async (): Promise<PlacedTrainer[]> => {
   }
 });
 
+/** A trainer whose listing mentions a word, with the sentence that says so. */
+export type MentioningTrainer = PlacedTrainer & { mention: string };
+
+/** The sentences in a listing that use a word, so a page can show what each trainer says about it. */
+export const sentencesWith = (text: string, term: string) =>
+  text.split(/(?<=[.!?])\s+/).filter((x) => x.toLowerCase().includes(term.toLowerCase())).join(" ").trim();
+
 /**
  * Published trainers whose listing mentions a word we have no specialism for ("menopause", "hyrox"), by town. The words
  * in a listing are our own summary of what the trainer's website says, so this never guesses. Cached for six hours.
  */
 export const placedTrainersMentioning = unstable_cache(
-  async (term: string): Promise<PlacedTrainer[]> => {
+  async (term: string): Promise<MentioningTrainer[]> => {
     const db = getSupabase();
     // Letters only: the term goes into a filter string.
     if (!db || !/^[a-z]+$/i.test(term)) return [];
     const { data, error } = await db
       .from("trainers")
-      .select("id")
+      .select("id, bio, headline")
       .eq("status", "published")
       .eq("is_sample", false)
       .or(`bio.ilike.%${term}%,headline.ilike.%${term}%,name.ilike.%${term}%`)
       .limit(MAX_ROWS);
     if (error) throw new Error(`placedTrainersMentioning failed: ${error.message}`);
-    const ids = new Set((data ?? []).map((r) => r.id as string));
+    const mentions = new Map((data ?? []).map((r) => [r.id as string, sentencesWith(r.bio ?? "", term) || (r.headline ?? "")]));
     return (await allTrainers())
-      .filter((t) => ids.has(t.id))
+      .filter((t) => mentions.has(t.id))
+      .map((t) => ({ ...t, mention: mentions.get(t.id)! }))
       .sort((a, b) => (a.city ?? "zz").localeCompare(b.city ?? "zz") || a.name.localeCompare(b.name));
   },
-  ["trainers-mentioning-v2"],
+  ["trainers-mentioning-v3"],
   { revalidate: 21600 },
 );
 
-/** The same list without map points, for cards and plain lists. */
+/** The same list without map points or quotes, for cards and plain lists. */
 export const trainersMentioning = async (term: string): Promise<TrainerSummary[]> =>
-  (await placedTrainersMentioning(term)).map(({ point: _point, ...t }) => t);
+  (await placedTrainersMentioning(term)).map(({ point: _point, mention: _mention, ...t }) => t);
 
 /** Average rating and number of published reviews, for the trainers who have any. */
 async function publishedRatings(): Promise<Map<string, { rating_avg: number; review_count: number }>> {

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/products";
 import { liveRaceHubs, upcomingRaces } from "@/lib/races";
+import { hyroxTowns } from "@/lib/hyrox-towns";
 import { januaryIndexable } from "@/lib/january";
 import { abs } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
@@ -38,7 +39,7 @@ const TRAINER_MIN_BIO = 150;
  * position 40, so the bar drops to 150 characters: about 2,180 profiles instead of 740.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [stats, areaStats, uk, online] = await Promise.all([allTownStats(), allAreaStats(), ukCounts(), onlineCounts()]);
+  const [stats, areaStats, uk, online, hyrox] = await Promise.all([allTownStats(), allAreaStats(), ukCounts(), onlineCounts(), hyroxTowns()]);
   const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = await publishedTrainerSlugs(TRAINER_MIN_BIO, { skipTemplated: true }).catch(() => []);
   const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: abs(path),
@@ -86,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/heart-rate-zone-calculator", 0.7),
     page("/races", 0.7, null, ["/photos/race-crowd.jpg"]),
     page("/hyrox", 0.7, null, ["/photos/hyrox-sled-push.jpg"]),
+    ...hyrox.map((t) => page(`/locations/${t.city.slug}/hyrox`, 0.7)),
     page("/christmas-parkruns", 0.7, null, ["/photos/parkrun-finish-sign.jpg"]),
     page("/new-years-day-parkruns", 0.7, null, ["/photos/winter-woodland-runners.jpg"]),
     page("/boxing-day-races", 0.7, null, ["/articles/christmas-gifts-for-people-who-train.jpg"]),
