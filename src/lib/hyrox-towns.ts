@@ -25,9 +25,10 @@ export function groupByTown(trainers: MentioningTrainer[], towns: City[] = CITIE
       .sort((a, b) => a.distance_miles - b.distance_miles || a.name.localeCompare(b.name));
     return [{ city, coaches, own }];
   });
-  // Next-door towns can share almost the same list (Salford and Manchester did), so the one with more coaches keeps it.
+  // Next-door towns can share almost the same list (Salford and Manchester did), so only one keeps it.
+  // The better-known place goes first, so a few new Salford coaches can't take Manchester's page down.
   const kept: HyroxTown[] = [];
-  for (const t of [...found].sort((a, b) => b.own - a.own || a.city.name.localeCompare(b.city.name))) {
+  for (const t of [...found].sort((a, b) => Number(b.city.popular ?? false) - Number(a.city.popular ?? false) || b.own - a.own || a.city.name.localeCompare(b.city.name))) {
     const repeats = kept.some((k) => {
       const theirs = new Set(k.coaches.map((c) => c.id));
       return t.coaches.filter((c) => theirs.has(c.id)).length / t.coaches.length >= GOAL_REPEAT_SHARE;
