@@ -7,6 +7,8 @@ import { RACE_RADIUS, racesNear } from "@/lib/races";
 import { RaceRows } from "./RaceList";
 import { linkableTopics, liveTopics, type TownStats } from "@/lib/stats";
 import { SPORTS, type City } from "@/lib/taxonomy";
+import { spotFaqs, spotsFor } from "@/lib/train-spots";
+import { TrainSpots } from "./TrainSpots";
 import { TOWN_RADIUS, lowerFirst } from "@/lib/topics";
 
 /**
@@ -170,6 +172,8 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
     const text = `${runText}${groups}`;
     faqs.push({ q: `Where can I train outdoors near ${town}?`, a: text, text });
   }
+  const spots = spotsFor(city.slug);
+  if (spots) for (const f of spotFaqs(town, spots)) faqs.push({ q: f.q, a: f.a, text: f.a });
   if (s.online) {
     const text = `Yes. ${plural(s.online, "trainer")} near ${town} also ${s.online === 1 ? "coaches" : "coach"} online, so you can start from home and meet in person later.`;
     faqs.push({ q: `Can I train online with a trainer from ${town}?`, a: <>{text} <Link href="/online" className="underline decoration-line underline-offset-2 hover:text-accent">Browse UK online coaches</Link>.</>, text });
@@ -211,6 +215,7 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
   return (
     <section className="border-t border-line">
       <div className="mx-auto max-w-7xl px-4 py-14">
+        {spots && <TrainSpots town={town} data={spots} />}
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="eyebrow text-accent">From our listings</p>
