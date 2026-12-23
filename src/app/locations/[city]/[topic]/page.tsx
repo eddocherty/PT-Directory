@@ -49,6 +49,7 @@ import type { City } from "@/lib/taxonomy";
 import { CITIES } from "@/lib/taxonomy";
 import { MIN_TRAINERS, TOPIC_INTROS, TOWN_RADIUS, topicBySlug, topicLower, topicParam, type Topic } from "@/lib/topics";
 import { cachedSearch } from "@/lib/trainers";
+import { spotsFor } from "@/lib/train-spots";
 import { articlesForTopics } from "@/lib/articles";
 import { hyroxTowns } from "@/lib/hyrox-towns";
 import { HYROX_TOPICS, hyroxEvents } from "@/lib/hyrox";
@@ -237,14 +238,28 @@ function TownTopicIntro({ city, topic, s, count }: { city: City; topic: Topic; s
   return (
     <>
       {parts.length > 0 && <p>{parts.join(" ")}</p>}
+      <TownLink city={city} total={s.total} />
       {TOPIC_INTROS[topic.slug] && <p>{TOPIC_INTROS[topic.slug]}</p>}
     </>
+  );
+}
+
+/** In-sentence link up to the town page, so Google and visitors both see it as the main page for that town. */
+function TownLink({ city, total }: { city: City; total: number }) {
+  if (!total) return null;
+  return (
+    <p>
+      Not sure what you need yet? Compare all {total.toLocaleString("en-GB")}{" "}
+      <Link href={`/locations/${city.slug}`} className="underline decoration-line underline-offset-2 hover:text-accent">personal trainers in {city.name}</Link>
+      {spotsFor(city.slug) ? ", and see parks, routes and tracks to train at." : "."}
+    </p>
   );
 }
 
 async function AreaPage({ city, area, s, stats, sp }: NonNullable<Awaited<ReturnType<typeof loadArea>>> & { sp: RawParams }) {
   const f = { ...parseFilters(sp), radius: sp.radius ? parseFilters(sp).radius : AREA_RADIUS };
   const { trainers, total } = await cachedSearch({ ...f, lat: area.lat, lng: area.lng });
+  const town = (await allTownStats())[city.slug];
   const others = areasIn(city.slug)
     .filter((x) => x.slug !== area.slug && areaIndexable(stats[areaKey(x)]))
     .map((x) => ({ x, d: Math.hypot(x.lat - area.lat, (x.lng - area.lng) * 0.62) }))
@@ -262,6 +277,7 @@ async function AreaPage({ city, area, s, stats, sp }: NonNullable<Awaited<Return
         title={`Personal trainers in ${area.name}`}
         updated={new Date()}
         subtitle={describeArea(area, city, s)}
+        intro={!Object.keys(sp).length && town && <TownLink city={city} total={town.total} />}
         filters={f}
         action={`/locations/${city.slug}/${area.slug}`}
         hideLocation
@@ -275,7 +291,7 @@ async function AreaPage({ city, area, s, stats, sp }: NonNullable<Awaited<Return
               title={`Nearby in ${city.name}`}
               items={others.map((x) => ({ href: `/locations/${city.slug}/${x.slug}`, label: x.name, count: stats[areaKey(x)]?.total }))}
             />
-            <LinkList title={`All of ${city.name}`} items={[{ href: `/locations/${city.slug}`, label: `Every trainer in ${city.name}` }]} />
+            <LinkList title={`All of ${city.name}`} items={[{ href: `/locations/${city.slug}`, label: `Personal trainers in ${city.name}`, count: town?.total }]} />
           </LinkSections>
         }
       />

@@ -201,7 +201,7 @@ export default async function HyroxTownPage({ params }: Props) {
           items={[
             { href: "/hyrox", label: "HYROX UK: dates, weights and every coach" },
             { href: "/articles/hyrox-for-beginners", label: "HYROX for beginners" },
-            { href: base, label: `All personal trainers in ${town}`, count: s?.total },
+            { href: base, label: `Personal trainers in ${town}`, count: s?.total },
           ]}
         />
       </LinkSections>
