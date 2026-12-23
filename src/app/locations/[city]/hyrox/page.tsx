@@ -82,7 +82,7 @@ export default async function HyroxTownPage({ params }: Props) {
       : []),
     {
       q: "What should I ask a HYROX coach before I book?",
-      a: "Ask whether they hold a HYROX coaching qualification, whether they have raced it themselves, and which of the eight stations you can practise with them. A sled is the hardest one to find elsewhere.",
+      a: "Ask whether they hold a HYROX coaching qualification, whether they have raced it themselves, and which of the eight stations you can practise with them. Ask about the sled in particular, because it’s hard to practise without one.",
     },
   ];
 
@@ -180,7 +180,7 @@ export default async function HyroxTownPage({ params }: Props) {
                     <li key={event.slug}>
                       <Link href={`/hyrox#${event.slug}`} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-sm hover:text-accent">
                         <span className="min-w-0"><span className="font-semibold">{event.city}</span>, {event.when}</span>
-                        <span className="shrink-0 tabular-nums text-muted">{away(miles)}</span>
+                        <span className="shrink-0 tabular-nums text-muted">{miles < 1 ? `in ${town}` : away(miles)}</span>
                       </Link>
                     </li>
                   ))}
