@@ -40,7 +40,7 @@ import { SearchLayout } from "@/components/SearchLayout";
 import { FurtherOut } from "@/components/FurtherOut";
 import { RaceSection } from "@/components/RaceList";
 import Link from "next/link";
-import { RACE_RADIUS, racesNear } from "@/lib/races";
+import { RACE_RADIUS, racesNear, townRacesIndexable } from "@/lib/races";
 import { parseFilters, type RawParams } from "@/lib/filters";
 import { SITE_NAME, abs, titleYear, fitTitle, seoTitle } from "@/lib/site";
 import { AREA_RADIUS, areaBy, areasIn, type Area } from "@/lib/areas";
@@ -187,8 +187,8 @@ export default async function TownTopicPage({ params, searchParams }: Props) {
             <RaceSection
               eyebrow="Something to train for"
               title={`Races near ${city.name}`}
-              intro={<p>Marathons, half marathons and 10Ks starting within {RACE_RADIUS} miles of {city.name}, soonest first. <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">See every UK race we list</Link>.</p>}
-              races={racesNear(city)}
+              intro={<p>Marathons, half marathons and 10Ks starting within {RACE_RADIUS} miles of {city.name}, soonest first. <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">See every UK race we list</Link>{townRacesIndexable(city) && <> or <Link href={`/locations/${city.slug}/races`} className="underline decoration-line underline-offset-2 hover:text-accent">all races near {city.name}</Link></>}.</p>}
+              races={racesNear(city).slice(0, 12)}
               from={city}
             />
           )}

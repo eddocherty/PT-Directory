@@ -40,7 +40,7 @@ export async function GET() {
     line("Register as a trainer", "/register"),
     "",
     "## Running and races",
-    line("UK running races", "/races", "marathons, halves, 10Ks and 5Ks with countdowns"),
+    line("UK running races", "/races", "marathons, halves, 10Ks and 5Ks with countdowns, by distance, month, county and town"),
     line("Christmas and New Year parkruns", "/christmas-parkruns"),
     line("New Year's Day parkruns", "/new-years-day-parkruns"),
     "",

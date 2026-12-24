@@ -16,7 +16,7 @@ export function RaceRows({ races, from }: { races: Race[]; from?: City }) {
         const town = CITIES.find((c) => c.slug === r.town);
         const d = from && town ? Math.round(milesBetween(from, town)) : undefined;
         return (
-          <li key={r.slug}>
+          <li key={`${r.slug}-${r.date}`}>
             <Link
               href={`/races/${r.slug}`}
               className="grid items-baseline gap-x-6 gap-y-0.5 border-b border-line py-3 text-sm hover:border-accent sm:grid-cols-[8.5rem_1fr_auto] [&:hover_.name]:text-accent"

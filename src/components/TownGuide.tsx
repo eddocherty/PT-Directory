@@ -3,7 +3,7 @@ import { JsonLd } from "./JsonLd";
 import { milesBetween } from "@/lib/geocode";
 import { PARKRUN_RADIUS, parkrunUrl, type NearbyParkruns } from "@/lib/parkrun";
 import { festiveFor, festiveOver } from "@/lib/festive-parkruns";
-import { RACE_RADIUS, racesNear } from "@/lib/races";
+import { RACE_RADIUS, racesNear, townRacesIndexable } from "@/lib/races";
 import { RaceRows } from "./RaceList";
 import { linkableTopics, liveTopics, type TownStats } from "@/lib/stats";
 import { SPORTS, type City } from "@/lib/taxonomy";
@@ -270,7 +270,7 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
             <p className="eyebrow text-accent">Something to train for</p>
             <h2 className="display mt-3 text-2xl">Races near {town}</h2>
             <p className="mt-3 max-w-xl text-sm text-muted">
-              Big road races starting within {RACE_RADIUS} miles of {town}, soonest first, each with a countdown and the date to start training.{" "}
+              Road and trail races starting within {RACE_RADIUS} miles of {town}, soonest first, each with a countdown and the date to start training.{" "}
               {has("running") ? (
                 <Link href={`${base}/running`} className="underline decoration-line underline-offset-2 hover:text-accent">Find a running coach near {town}</Link>
               ) : (
@@ -279,6 +279,7 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
               or <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">see every UK race we list</Link>.
             </p>
             <RaceRows races={races} from={city} />
+            {townRacesIndexable(city) && <Link href={`${base}/races`} className="mt-5 inline-block border-b-4 border-accent pb-1 font-bold hover:text-accent">All races near {town}</Link>}
           </div>
         )}
 

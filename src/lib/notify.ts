@@ -36,6 +36,10 @@ export const notifyEd = {
       `Listing: https://${BRAND.domain}/trainers/${r.slug}`,
     ]);
   },
+  /** An organiser sent a race through /races/add. It is only a request: check it, then add it to the race list. */
+  async newRace(from: string, details: string) {
+    await send("New race to check", [`Sent by ${from}.`, "", details, "", `It isn't on the site yet. It's saved in https://${BRAND.domain}/admin under requests.`]);
+  },
   async newSubscriber(sub: Stripe.Subscription, trainerId: string | null) {
     const t = await trainerName(trainerId);
     const pence = sub.items?.data?.[0]?.price?.unit_amount;

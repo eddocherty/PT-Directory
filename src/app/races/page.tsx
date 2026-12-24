@@ -14,7 +14,7 @@ import { NextRaceCountdown } from "@/components/NextRaceCountdown";
 import { RaceMonthStrip } from "@/components/RaceMonthStrip";
 import { RACE_KINDS, hubColour, raceColour, raceKind } from "@/lib/raceColours";
 import { formatPrice, getProduct } from "@/lib/products";
-import { countdown, hasHalf, hubRaces, liveRaceHubs, mainYear, raceWhen, shortDate, startingSoon, upcomingRaces } from "@/lib/races";
+import { countdown, hasHalf, hubRaces, liveRaceHubs, mainYear, raceWhen, shortDate, startingSoon, upcomingDates, upcomingRaces } from "@/lib/races";
 import { SITE_NAME, abs } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const n = upcomingRaces().length;
   return {
     title: `Find a race: UK running races ${year()}, from 10Ks to marathons`,
-    description: `Find a running race in the UK: ${n} big half marathons, marathons and 10Ks for ${year()}, with dates, races near you, a countdown for each and the Monday to start training.`,
+    description: `Find a running race in the UK: ${n} half marathons, marathons, 10Ks and 5Ks for ${year()}, with dates, races near you, a countdown for each and the Monday to start training.`,
     alternates: { canonical: "/races" },
     openGraph: { title: `Find a race: UK running races ${year()} | ${SITE_NAME}`, url: "/races" },
   };
@@ -40,6 +40,14 @@ export default function RacesPage() {
   const types = liveRaceHubs("type");
   const places = liveRaceHubs("nation");
   const months = liveRaceHubs("month");
+  const counties = liveRaceHubs("county");
+  // The whole list is too long for one page, so it shows the next three months; later months have their own pages.
+  const dates = upcomingDates();
+  const allMonths = [...new Set(dates.map((r) => r.date!.slice(0, 7)))];
+  const monthPages = Object.fromEntries(months.map((h) => [hubRaces(h)[0].date!.slice(0, 7), h]));
+  const shownMonths = allMonths.filter((ym, i) => i < 3 || !monthPages[ym]);
+  const laterMonths = allMonths.filter((ym) => !shownMonths.includes(ym));
+  const monthLinks = Object.fromEntries(allMonths.map((ym) => [ym, shownMonths.includes(ym) ? `#m-${ym}` : `/races/${monthPages[ym].slug}`]));
   const plan = getProduct("first-half-marathon-plan")!;
   const bundle = getProduct("new-year-plan-bundle");
   const nations = [...new Set(races.map((r) => CITIES.find((c) => c.slug === r.town)?.nation).filter(Boolean))];
@@ -106,7 +114,7 @@ export default function RacesPage() {
             {next && (
               <NextRaceCountdown slug={next.slug} name={next.name} when={raceWhen(next)} place={next.place} date={next.date!} colour={raceColour(next)} kind={RACE_KINDS.find((k) => k.kind === raceKind(next))!.label} plan={hasHalf(next) ? { href: `/shop/${plan.slug}`, label: `Train for it: 12-week plan, ${formatPrice(plan.price)}` } : undefined} />
             )}
-            <RaceMonthStrip races={races} />
+            <RaceMonthStrip races={dates} hrefs={monthLinks} />
             <div className="space-y-8">
               <RacesNearMe races={nearItems} />
               {soon.length > 0 && (
@@ -116,7 +124,7 @@ export default function RacesPage() {
                     {soon.slice(0, 4).map((r) => {
                       const c = countdown(r)!;
                       return (
-                        <li key={r.slug}>
+                        <li key={`${r.slug}-${r.date}`}>
                           <Link href={`/races/${r.slug}`} className="group flex items-baseline justify-between gap-4 border-b border-line py-2.5">
                             <span className="min-w-0 font-semibold group-hover:text-accent">{r.name}</span>
                             <span className="whitespace-nowrap text-sm text-muted">Week 1 starts <strong className="text-ink">{shortDate(c.planStart)}</strong></span>
@@ -139,9 +147,37 @@ export default function RacesPage() {
             {[...places, ...months].map((h) => (
               <Link key={h.slug} href={`/races/${h.slug}`} className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">{h.name}</Link>
             ))}
+            {counties.length > 0 && <a href="#counties" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">By county</a>}
           </nav>
         )}
-        <RaceTable races={races} />
+        <RaceTable races={dates.filter((r) => shownMonths.includes(r.date!.slice(0, 7)))} />
+        {laterMonths.length > 0 && (
+          <div className="mt-12">
+            <h2 className="display text-3xl">Later months</h2>
+            <ul className="mt-4 grid gap-x-10 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
+              {laterMonths.map((ym) => (
+                <li key={ym}><Link href={monthLinks[ym]} className="flex justify-between gap-4 border-b border-line py-2 font-semibold hover:text-accent"><span>{monthPages[ym].name}</span><span className="text-sm font-normal text-muted">{hubRaces(monthPages[ym]).length}</span></Link></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {counties.length > 0 && (
+          <div id="counties" className="mt-12 scroll-mt-24">
+            <h2 className="display text-3xl">Races by county</h2>
+            <ul className="mt-4 grid gap-x-10 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
+              {counties.map((h) => (
+                <li key={h.slug}><Link href={`/races/${h.slug}`} className="flex justify-between gap-4 border-b border-line py-2 font-semibold hover:text-accent"><span>{h.name}</span><span className="text-sm font-normal text-muted">{hubRaces(h).length}</span></Link></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-y-2 border-ink py-6">
+          <div>
+            <h2 className="display text-2xl">Organise a race?</h2>
+            <p className="mt-1 max-w-xl text-muted">List it here for free. Send us the date and your entry page, and we’ll check it and add it.</p>
+          </div>
+          <Link href="/races/add" className="btn">List your race</Link>
+        </div>
       </section>
 
       <HyroxPromo />
