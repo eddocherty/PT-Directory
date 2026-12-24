@@ -9,7 +9,7 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { FESTIVE_DAYS, RACE_HUBS, countdown, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, mainYear, racesNear, raceWhen, raceYear, shortDate, laterDates, townRacesIndexable, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
+import { FESTIVE_DAYS, RACE_HUBS, countdown, countyOf, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, mainYear, racesNear, raceWhen, raceYear, shortDate, laterDates, townRacesIndexable, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
 import { RaceTable } from "@/components/RaceTable";
 import { AdRows } from "@/components/AdRows";
 import { allTownStats, townTopicIndexable } from "@/lib/stats";
@@ -207,7 +207,7 @@ export default async function RacePage({ params }: Props) {
     location: {
       "@type": "Place",
       name: r.place,
-      address: { "@type": "PostalAddress", addressLocality: town?.name ?? r.place, ...(town ? { addressRegion: town.county } : {}), addressCountry: "GB" },
+      address: { "@type": "PostalAddress", addressLocality: town && r.place.includes(town.name) ? town.name : r.place, ...(countyOf(r) ? { addressRegion: countyOf(r) } : {}), addressCountry: "GB" },
     },
     url: abs(`/races/${r.slug}`),
     sameAs: r.url,

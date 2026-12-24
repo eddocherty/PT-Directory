@@ -19,6 +19,8 @@ export type Race = {
   place: string;
   /** Nearest town we list (a CITIES slug). */
   town: string;
+  /** Only when the start is in a different county from that town. */
+  county?: string;
   /** Race day (the main race if it runs over a weekend), ISO yyyy-mm-dd, only when the organiser has published it. */
   date?: string;
   /** Month it usually runs, 1-12, for races whose next date isn't out yet. */
@@ -36,8 +38,8 @@ const FIRST_RACES: Race[] = [
   { slug: "boxing-day-boomerang", name: "Boxing Day Boomerang 5K & 10K", distances: ["10K", "5K"], place: "Dundonald Castle, near Kilmarnock", town: "ayr", date: "2026-12-26", month: 12, url: "https://www.sientries.co.uk/event/boxing-day-boomerang-2026" },
   { slug: "boxing-day-challenge-egham", name: "Boxing Day Challenge", distances: ["6-hour lapped run", "5K or 10K"], place: "Wraysbury, by the Thames near Egham", town: "slough", date: "2026-12-26", month: 12, url: "https://www.circuitrunning.co.uk/e/boxing-day-challenge-13193" },
   { slug: "chester-round-the-walls", name: "Chester Round the Walls Race", distances: ["About 6K"], place: "Chester Racecourse (the Roodee)", town: "chester", date: "2026-12-26", month: 12, url: "https://wcac.niftyentries.com/Chester-Round-the-Walls-Race-2026" },
-  { slug: "clevedon-boxing-day-race", name: "Clevedon Boxing Day Race", distances: ["4 miles", "Junior 3K"], place: "Clevedon, North Somerset", town: "bristol", date: "2026-12-26", month: 12, url: "https://clevedonac.co.uk/our-races/boxing-day-race/" },
-  { slug: "groggy-doggy", name: "Groggy Doggy", distances: ["5.2 miles", "2.6 miles", "Trail"], place: "Outney Common, Bungay", town: "norwich", date: "2026-12-26", month: 12, url: "https://blackdogs.run/events/groggy-doggy/" },
+  { slug: "clevedon-boxing-day-race", name: "Clevedon Boxing Day Race", distances: ["4 miles", "Junior 3K"], place: "Clevedon, North Somerset", town: "bristol", county: "Somerset", date: "2026-12-26", month: 12, url: "https://clevedonac.co.uk/our-races/boxing-day-race/" },
+  { slug: "groggy-doggy", name: "Groggy Doggy", distances: ["5.2 miles", "2.6 miles", "Trail"], place: "Outney Common, Bungay", town: "norwich", county: "Suffolk", date: "2026-12-26", month: 12, url: "https://blackdogs.run/events/groggy-doggy/" },
   { slug: "runners-v-riders", name: "Runners v Riders", distances: ["3.5 miles", "Trail"], place: "Friday Woods, Colchester", town: "colchester", date: "2026-12-26", month: 12, url: "https://www.entrycentral.com/event/130796" },
   { slug: "stockport-boxing-day-5k", name: "Stockport Harriers Boxing Day 5K", distances: ["5K"], place: "Woodbank Stadium, Stockport", town: "stockport", date: "2026-12-26", month: 12, url: "https://stk10.co.uk/boxingday5km/" },
   { slug: "totley-two-turtle-doves", name: "Two Turtle Doves fell race", distances: ["7.8km", "Trail"], place: "Totley, Sheffield", town: "sheffield", date: "2026-12-26", month: 12, url: "https://www.totleyac.org.uk/two-turtle-doves/" },
@@ -58,14 +60,14 @@ const FIRST_RACES: Race[] = [
   { slug: "clowbridge-5k-nyd", name: "Clowbridge 5K New Year's Day", distances: ["5K", "Trail"], place: "Clowbridge Reservoir, Burnley", town: "burnley", date: "2027-01-01", month: 1, url: "https://www.sientries.co.uk/event/clowbridge-5k-nyd-2027" },
   { slug: "knacker-cracker", name: "Knacker Cracker", distances: ["10K", "Trail"], place: "Box Hill, Surrey", town: "epsom", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/knacker-cracker-2027" },
   { slug: "new-ash-green-10k", name: "New Ash Green 10K", distances: ["10K"], place: "New Ash Green, Kent", town: "maidstone", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/new-ash-green-10k-2027" },
-  { slug: "saturn-new-years-day-run", name: "New Year's Day Run, Staines", distances: ["7-hour lapped run", "5K to marathon"], place: "Thames path, Staines-upon-Thames", town: "slough", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/new-years-day-run-2027" },
+  { slug: "saturn-new-years-day-run", name: "New Year's Day Run, Staines", distances: ["7-hour lapped run", "5K to marathon"], place: "Thames path, Staines-upon-Thames", town: "slough", county: "Surrey", date: "2027-01-01", month: 1, url: "https://www.letsdothis.com/gb/e/new-years-day-run-2027" },
   { slug: "serpentine-new-years-day-10k", name: "Serpentine New Year's Day 10K", distances: ["10K", "3K fun run"], place: "Hyde Park, London", town: "london", date: "2027-01-01", month: 1, url: "https://www.serpentine.org.uk/nyd10k/" },
   { slug: "wymondham-new-years-day-10k", name: "Wymondham New Year's Day 10K", distances: ["10K"], place: "Wymondham, Norfolk", town: "norwich", date: "2027-01-01", month: 1, url: "https://totalracetiming.co.uk/race/713" },
   { slug: "run-aintree", name: "Run Aintree Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Aintree Racecourse, Liverpool", town: "liverpool", date: "2027-01-03", month: 1, url: "https://www.runthrough.co.uk/event/run-aintree-half-marathon-10k-5k-january-2027" },
   { slug: "victoria-park-half", name: "Victoria Park Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Victoria Park, London", town: "london", date: "2027-01-10", month: 1, url: "https://www.runthrough.co.uk/event/victoria-park-half-marathon-10k-5k-january-2027" },
   { slug: "run-heaton-park", name: "Run Heaton Park Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Heaton Park, Manchester", town: "manchester", date: "2027-01-17", month: 1, url: "https://www.runthrough.co.uk/event/run-heaton-park-5k-10k-half-marathon-junior-race-january-2027" },
   { slug: "warwick-half", name: "Warwick Half Marathon", distances: ["Half marathon"], place: "Warwick", town: "stratford-upon-avon", date: "2027-01-31", month: 1, url: "https://www.runthrough.co.uk/event/warwick-half-marathon-january-2027" },
-  { slug: "dorney-lake-half", name: "Run Dorney Lake Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Dorney Lake, near Windsor", town: "slough", date: "2027-02-06", month: 2, url: "https://www.runthrough.co.uk/event/run-dorney-lake-half-marathon-10k-5k-february-2027" },
+  { slug: "dorney-lake-half", name: "Run Dorney Lake Half Marathon, 10K & 5K", distances: ["Half marathon", "10K", "5K"], place: "Dorney Lake, near Windsor", town: "slough", county: "Buckinghamshire", date: "2027-02-06", month: 2, url: "https://www.runthrough.co.uk/event/run-dorney-lake-half-marathon-10k-5k-february-2027" },
   { slug: "tatton-park-10k", name: "Tatton Park 5K & 10K", distances: ["10K", "5K"], place: "Tatton Park, Knutsford", town: "macclesfield", date: "2027-02-06", month: 2, url: "https://www.runthrough.co.uk/event/tatton-park-5k-10k-february-2027" },
   { slug: "leicester-10k", name: "Leicester 10K", distances: ["10K"], place: "Leicester", town: "leicester", date: "2027-02-07", month: 2, url: "https://www.runforall.com/events/10k/leicester-10k/" },
   { slug: "wolverhampton-10k", name: "Wolverhampton 10K", distances: ["10K"], place: "Wolverhampton", town: "wolverhampton", date: "2027-02-07", month: 2, url: "https://www.runthrough.co.uk/event/wolverhampton-10k-february-2027" },
@@ -81,7 +83,7 @@ const FIRST_RACES: Race[] = [
   { slug: "regents-park-10k", name: "Regent's Park 5K & 10K", distances: ["10K", "5K"], place: "Regent's Park, London", town: "london", date: "2027-02-28", month: 2, url: "https://www.runthrough.co.uk/event/regents-park-5k-10k-february-2027" },
   { slug: "tunbridge-wells-half", name: "Tunbridge Wells Half Marathon", distances: ["Half marathon"], place: "Tunbridge Wells", town: "tunbridge-wells", date: "2027-02-28", month: 2, url: "https://www.nice-work.org.uk/e/the-hendy-tunbridge-wells-half-marathon-9201" },
   { slug: "middlesbrough-half", name: "Middlesbrough Half Marathon", distances: ["Half marathon"], place: "Middlesbrough", town: "middlesbrough", date: "2027-03-07", month: 3, url: "https://www.runthrough.co.uk/event/middlesbrough-half-marathon-presented-by-science-in-sport-march-2027" },
-  { slug: "oundle-20", name: "Oundle 20 Mile, 10K and 5K", distances: ["20 miles", "10K", "5K"], place: "Oundle", town: "peterborough", date: "2027-03-07", month: 3, url: "https://www.nice-work.org.uk/e/oundle-20-mile-10k-and-5k-9015" },
+  { slug: "oundle-20", name: "Oundle 20 Mile, 10K and 5K", distances: ["20 miles", "10K", "5K"], place: "Oundle", town: "peterborough", county: "Northamptonshire", date: "2027-03-07", month: 3, url: "https://www.nice-work.org.uk/e/oundle-20-mile-10k-and-5k-9015" },
   { slug: "bath-half", name: "Bath Half", distances: ["Half marathon"], place: "Bath", town: "bath", date: "2027-03-14", month: 3, url: "https://www.londonmarathonevents.co.uk/bath-half" },
   { slug: "cambridge-half", name: "Cambridge Half Marathon", distances: ["Half marathon"], place: "Cambridge", town: "cambridge", date: "2027-03-14", month: 3, url: "https://www.cambridgehalfmarathon.com/" },
   { slug: "colchester-half", name: "Colchester Half Marathon", distances: ["Half marathon"], place: "Colchester", town: "colchester", date: "2027-03-14", month: 3, url: "https://www.nice-work.org.uk/e/colchester-half-marathon-9598" },
@@ -98,7 +100,7 @@ const FIRST_RACES: Race[] = [
   { slug: "brighton-marathon", name: "Brighton Marathon Weekend", distances: ["Marathon", "10K"], place: "Brighton", town: "brighton", date: "2027-04-04", month: 4, url: "https://www.londonmarathonevents.co.uk/brighton-marathon-weekend" },
   { slug: "lincoln-10k", name: "City of Lincoln 10K", distances: ["10K"], place: "Lincoln", town: "lincoln", date: "2027-04-04", month: 4, url: "https://www.runforall.com/events/10k/city-of-lincoln-10k/" },
   { slug: "london-landmarks-half", name: "London Landmarks Half Marathon", distances: ["Half marathon"], place: "Central London", town: "london", date: "2027-04-04", month: 4, url: "https://www.llhm.co.uk/" },
-  { slug: "lydd-half", name: "Lydd Half Marathon and 20 Mile", distances: ["20 miles", "Half marathon"], place: "Lydd, Kent", town: "hastings", date: "2027-04-04", month: 4, url: "https://www.nice-work.org.uk/e/brett-lydd-half-marathon-and-20-mile-9046" },
+  { slug: "lydd-half", name: "Lydd Half Marathon and 20 Mile", distances: ["20 miles", "Half marathon"], place: "Lydd, Kent", town: "hastings", county: "Kent", date: "2027-04-04", month: 4, url: "https://www.nice-work.org.uk/e/brett-lydd-half-marathon-and-20-mile-9046" },
   { slug: "sheffield-half", name: "Sheffield Half Marathon", distances: ["Half marathon"], place: "Sheffield", town: "sheffield", date: "2027-04-04", month: 4, url: "https://www.runforall.com/events/half-marathon/sheffield-half-marathon/" },
   { slug: "st-andrews-brewco-fife-run", name: "St Andrews Brewing Co Fife Run", distances: ["19.5 miles"], place: "Dundee to St Andrews", town: "dundee", date: "2027-04-10", month: 4, url: "https://www.entrycentral.com/fife2027" },
   { slug: "coventry-half", name: "Coventry Half Marathon", distances: ["Half marathon"], place: "Coventry", town: "coventry", date: "2027-04-11", month: 4, url: "https://www.runforall.com/events/half-marathon/coventry-half-marathon" },
@@ -110,7 +112,7 @@ const FIRST_RACES: Race[] = [
   { slug: "shakespeare-marathon", name: "Shakespeare Marathon & Half Marathon", distances: ["Marathon", "Half marathon"], place: "Stratford-upon-Avon", town: "stratford-upon-avon", date: "2027-04-25", month: 4, url: "https://www.runthrough.co.uk/event/shakespeare-marathon-half-marathon-april-2027" },
   { slug: "tissington-trail-marathon", name: "Tissington Trail Marathon and Half Marathon", distances: ["Marathon", "Half marathon", "Trail"], place: "Ashbourne, Derbyshire", town: "derby", date: "2027-04-25", month: 4, url: "https://www.nice-work.org.uk/e/tissington-trail-marathon-and-half-marathon-9140" },
   { slug: "mid-sussex-marathon", name: "Mid Sussex Marathon Weekend", distances: ["Marathon (over three days)"], place: "Mid Sussex", town: "crawley", date: "2027-05-01", month: 5, url: "https://www.nice-work.org.uk/e/mid-sussex-marathon-weekend-9602" },
-  { slug: "run-balmoral", name: "Run Balmoral", distances: ["10K", "Trail"], place: "Balmoral Estate, Royal Deeside", town: "aberdeen", date: "2027-05-01", month: 5, url: "https://www.runbalmoral.com/" },
+  { slug: "run-balmoral", name: "Run Balmoral", distances: ["10K", "Trail"], place: "Balmoral Estate, Royal Deeside", town: "aberdeen", county: "Aberdeenshire", date: "2027-05-01", month: 5, url: "https://www.runbalmoral.com/" },
   { slug: "belfast-marathon", name: "Belfast City Marathon", distances: ["Marathon", "Team relay"], place: "Belfast", town: "belfast", date: "2027-05-02", month: 5, url: "https://belfastcitymarathon.com/" },
   { slug: "gear-10k", name: "GEAR 10K (Great East Anglia Run)", distances: ["10K"], place: "King's Lynn", town: "kings-lynn", date: "2027-05-02", month: 5, url: "https://www.runforall.com/events/10k/gear-10k/" },
   { slug: "great-birmingham-run", name: "Great Birmingham Run", distances: ["Half marathon", "10K"], place: "Birmingham", town: "birmingham", date: "2027-05-02", month: 5, url: "https://www.greatrun.org/events/great-birmingham-run/" },
@@ -134,7 +136,7 @@ const FIRST_RACES: Race[] = [
   { slug: "leeds-10k", name: "Leeds 10K", distances: ["10K"], place: "Leeds", town: "leeds", date: "2027-06-13", month: 6, url: "https://www.runforall.com/events/10k/leeds-10k/" },
   { slug: "southend-half", name: "Southend Half Marathon", distances: ["Half marathon"], place: "Southend-on-Sea", town: "southend-on-sea", date: "2027-06-13", month: 6, url: "https://www.nice-work.org.uk/e/southend-half-marathon-14472" },
   { slug: "belfast-womens-10k", name: "Belfast City Women's 10K", distances: ["10K"], place: "Belfast", town: "belfast", date: "2027-06-20", month: 6, url: "https://belfastcitymarathon.com/" },
-  { slug: "morpeth-10k", name: "Morpeth 10K", distances: ["10K"], place: "Morpeth, Northumberland", town: "newcastle", date: "2027-06-27", month: 6, url: "https://www.runthrough.co.uk/event/morpeth10k-june-2027" },
+  { slug: "morpeth-10k", name: "Morpeth 10K", distances: ["10K"], place: "Morpeth, Northumberland", town: "newcastle", county: "Northumberland", date: "2027-06-27", month: 6, url: "https://www.runthrough.co.uk/event/morpeth10k-june-2027" },
   { slug: "porthcawl-10k", name: "Porthcawl 10K", distances: ["10K"], place: "Porthcawl", town: "bridgend", date: "2027-06-27", month: 6, url: "https://www.run4wales.org/event/porthcawl-10k/" },
   { slug: "tittesworth-water-trail", name: "Tittesworth Water 10K, 22K & 50K", distances: ["Ultra", "10K", "Trail"], place: "Tittesworth Water, Staffordshire", town: "stoke-on-trent", date: "2027-07-04", month: 7, url: "https://www.runthrough.co.uk/event/tittesworth-water-10k-22k-50k-july-2027" },
   { slug: "newcastle-summer-half", name: "Newcastle Half Marathon & 10K", distances: ["Half marathon", "10K"], place: "Newcastle", town: "newcastle", date: "2027-07-11", month: 7, url: "https://www.runthrough.co.uk/event/newcastle-half-marathon-10k-july-2027" },
@@ -148,7 +150,7 @@ const FIRST_RACES: Race[] = [
   { slug: "cdf-10k", name: "CDF 10K", distances: ["10K"], place: "Cardiff", town: "cardiff", date: "2027-09-05", month: 9, url: "https://www.run4wales.org/event/cardiff-10k/" },
   { slug: "great-north-run", name: "Great North Run", distances: ["Half marathon"], place: "Newcastle to South Shields", town: "newcastle", date: "2027-09-12", month: 9, url: "https://www.greatrun.org/events/great-north-run/" },
   { slug: "mansfield-10k", name: "Mansfield 10K", distances: ["10K"], place: "Mansfield", town: "mansfield", date: "2027-09-12", month: 9, url: "https://www.runthrough.co.uk/event/mansfield-10k-september-2027" },
-  { slug: "ladybower-trails", name: "Ladybower Reservoir Trails 21K & 52K", distances: ["Ultra", "Half marathon", "Trail"], place: "Ladybower Reservoir, Peak District", town: "sheffield", date: "2027-09-18", month: 9, url: "https://www.runthrough.co.uk/event/ladybower-reservoir-trails-21k-52k-september-2027" },
+  { slug: "ladybower-trails", name: "Ladybower Reservoir Trails 21K & 52K", distances: ["Ultra", "Half marathon", "Trail"], place: "Ladybower Reservoir, Peak District", town: "sheffield", county: "Derbyshire", date: "2027-09-18", month: 9, url: "https://www.runthrough.co.uk/event/ladybower-reservoir-trails-21k-52k-september-2027" },
   { slug: "ealing-half", name: "Ealing Half Marathon", distances: ["Half marathon", "5K"], place: "Ealing, London", town: "london", date: "2027-09-26", month: 9, url: "https://ealinghalfmarathon.com/" },
   { slug: "folkestone-half", name: "Folkestone Rotary Half Marathon", distances: ["Half marathon"], place: "Folkestone", town: "canterbury", date: "2027-09-26", month: 9, url: "https://www.nice-work.org.uk/e/folkestone-rotary-half-marathon-9459" },
   { slug: "ipswich-half", name: "Ipswich Half Marathon", distances: ["Half marathon"], place: "Ipswich", town: "ipswich", date: "2027-09-26", month: 9, url: "https://www.runforall.com/events/half-marathon/ipswich-half-marathon/" },
@@ -349,8 +351,8 @@ const nationOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.nation;
 const NATION_HUBS: RaceHub[] = NATIONS.map((n) => ({
   slug: `races-in-${n.toLowerCase().replace(/ /g, "-")}`, kind: "nation", name: n, heading: `Running races in ${n}`, match: (r: Race) => nationOf(r) === n,
 }));
-/** Counties by the town each race starts nearest to. A county with one town's name (Bristol) still gets a page: people search for both. */
-const countyOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.county;
+/** The county a race starts in: its nearest town's, unless the race says otherwise. A county with one town's name (Bristol) still gets a page: people search for both. */
+export const countyOf = (r: Race) => r.county ?? CITIES.find((c) => c.slug === r.town)?.county;
 const COUNTY_HUBS: RaceHub[] = [...new Set(RACES.map(countyOf).filter(Boolean) as string[])].sort().map((n) => ({
   slug: `races-in-${n.toLowerCase().replace(/[^a-z]+/g, "-")}`, kind: "county", name: n, heading: `Running races in ${n}`, match: (r: Race) => countyOf(r) === n,
 }));
