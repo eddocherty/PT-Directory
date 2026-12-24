@@ -101,15 +101,15 @@ export default async function SpecialismPage({ params, searchParams }: Props) {
           {topic.slug === "running" && (
             <RaceSection
               eyebrow="Something to train for"
-              title="Big UK races coming up"
+              title="UK races coming up"
               intro={
                 <p>
-                  Marathons, half marathons and 10Ks across the UK, soonest first, each with its own countdown and the date to start training.
+                  Marathons, half marathons and 10Ks across the UK, soonest first, each with its own countdown and the date to start training. These are the next 20: <Link href="/races" className="underline decoration-line underline-offset-2 hover:text-accent">see all {upcomingRaces().length} UK races</Link>.
                   A coach can plan your weeks back from race day. For a free 5k every Saturday, every town page lists its nearest parkruns.
                   Training for your first 13.1? Our <Link href="/shop/first-half-marathon-plan" className="underline decoration-line underline-offset-2 hover:text-accent">12-week beginner half marathon plan</Link> is a printable PDF.
                 </p>
               }
-              races={upcomingRaces()}
+              races={upcomingRaces().slice(0, 20)}
             />
           )}
           <LinkSections>

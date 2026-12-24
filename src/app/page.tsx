@@ -221,7 +221,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Find a race: the next few big UK road races, with a clear way into the full race list on the running page. */}
+      {/* Find a race: the next few UK races, with a clear way into the full race list on the running page. */}
       {races.length > 0 && (
         <section id="find-a-race" className="border-t border-line">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
@@ -229,7 +229,7 @@ export default async function Home() {
               <p className="eyebrow text-accent">Find a race</p>
               <h2 data-reveal="mask" className="display mt-3 text-4xl sm:text-5xl"><span>Got a race in mind?</span></h2>
               <p className="mt-4 max-w-sm text-muted">
-                {races.length} big UK road races coming up, from 5Ks to marathons, each with a countdown and the Monday to start a 12-week plan. Pick one, then find a running coach near you to get you to the start line.
+                {races.length} UK running races coming up, from 5Ks to marathons, each with a countdown and the Monday to start a 12-week plan. Pick one, then find a running coach near you to get you to the start line.
               </p>
               <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
                 <Link href="/races" className="group inline-flex items-center gap-2.5 border-b-4 border-accent pb-1.5 pt-2 text-[15px] font-bold hover:text-accent">

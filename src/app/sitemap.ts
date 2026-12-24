@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/products";
-import { liveRaceHubs, upcomingRaces } from "@/lib/races";
+import { liveRaceHubs, townRacesIndexable, upcomingRaces } from "@/lib/races";
 import { hyroxTowns } from "@/lib/hyrox-towns";
 import { januaryIndexable } from "@/lib/january";
 import { abs } from "@/lib/site";
@@ -94,6 +94,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/january-fitness", 0.7, null, ["/articles/starting-with-a-personal-trainer-in-january.jpg"]),
     ...liveRaceHubs().map((h) => page(`/races/${h.slug}`, 0.6)),
     ...upcomingRaces().filter((r) => r.date).map((r) => page(`/races/${r.slug}`, 0.6)),
+    ...CITIES.filter((c) => townRacesIndexable(c)).map((c) => page(`/locations/${c.slug}/races`, 0.7)),
+    page("/races/add", 0.4),
     page("/shop", 0.6),
     page("/register", 0.7),
     page("/for-trainers", 0.7),

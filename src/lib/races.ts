@@ -1,4 +1,5 @@
 import { milesBetween } from "./geocode";
+import { EXTRA_DATES, ORGANISER_RACES } from "./organiser-races";
 import { CITIES, type City } from "./taxonomy";
 
 /**
@@ -23,9 +24,12 @@ export type Race = {
   /** Month it usually runs, 1-12, for races whose next date isn't out yet. */
   month: number;
   url: string;
+  /** Other dates for a race that runs several times a year, each with its own entry page. */
+  more?: RaceEdition[];
 };
+export type RaceEdition = { date: string; url: string };
 
-export const RACES: Race[] = [
+const FIRST_RACES: Race[] = [
   { slug: "aberdeen-santa-run", name: "Aberdeen Santa Run 5K", distances: ["5K"], place: "Beach promenade, Aberdeen", town: "aberdeen", date: "2026-12-13", month: 12, url: "https://www.entrycentral.com/aberdeensantarun" },
   { slug: "brighton-boxing-day-races", name: "\"Chris Carter\" Boxing Day Races", distances: ["1 to 4 laps (about 1.2 to 4.5 miles)"], place: "Preston Park, Brighton", town: "brighton", date: "2026-12-26", month: 12, url: "https://brightonandhoveac.com/2026-boxing-day-races/" },
   { slug: "aylesbury-boxing-day-5k", name: "Vale of Aylesbury Boxing Day Race", distances: ["5K"], place: "Market Square, Aylesbury", town: "aylesbury", date: "2026-12-26", month: 12, url: "https://www.voaac.org.uk/boxing-day-race-2/" },
@@ -69,7 +73,7 @@ export const RACES: Race[] = [
   { slug: "birmingham-running-festival", name: "Birmingham Running Festival", distances: ["Half marathon", "10K", "5K"], place: "Sutton Park, Sutton Coldfield", town: "birmingham", date: "2027-02-14", month: 2, url: "https://www.runthrough.co.uk/event/birmingham-running-festival-february-2027" },
   { slug: "monsal-metric-marathon", name: "Monsal Metric Marathon and Half Marathon", distances: ["Metric marathon (26.2km)", "Half marathon", "Trail"], place: "Bakewell, Derbyshire", town: "chesterfield", date: "2027-02-14", month: 2, url: "https://www.nice-work.org.uk/e/monsal-metric-marathon-and-half-marathon-15635" },
   { slug: "richmond-park-half", name: "Richmond Park Half Marathon", distances: ["Half marathon"], place: "Richmond Park, London", town: "london", date: "2027-02-14", month: 2, url: "https://www.runthrough.co.uk/event/richmond-park-half-marathon-february-2027" },
-  { slug: "stanley-park-half", name: "Stanley Park 10K & Half Marathon", distances: ["Half marathon", "10K"], place: "Stanley Park, Blackpool", town: "blackpool", date: "2027-02-27", month: 2, url: "https://www.runthrough.co.uk/event/stanley-park-10k-half-marathon-february-2027" },
+  { slug: "stanley-park-half", name: "Stanley Park 10K & Half Marathon", distances: ["Half marathon", "10K"], place: "Stanley Park, Anfield, Liverpool", town: "liverpool", date: "2027-02-27", month: 2, url: "https://www.runthrough.co.uk/event/stanley-park-10k-half-marathon-february-2027" },
   { slug: "bradford-10k", name: "Bradford 10K", distances: ["10K"], place: "Bradford", town: "bradford", date: "2027-02-28", month: 2, url: "https://www.runforall.com/events/10k/bradford-10k/" },
   { slug: "brighton-half", name: "Brighton Half Marathon", distances: ["Half marathon"], place: "Brighton", town: "brighton", date: "2027-02-28", month: 2, url: "https://brightonhalfmarathon.com/" },
   { slug: "city-of-newport-half", name: "City of Newport Half Marathon", distances: ["Half marathon"], place: "Newport", town: "newport", date: "2027-02-28", month: 2, url: "https://cityofnewporthalfmarathon.com/" },
@@ -164,13 +168,39 @@ export const RACES: Race[] = [
   { slug: "bedgebury-half", name: "Bedgebury Forest Half Marathon and 10K", distances: ["Half marathon", "10K", "Trail"], place: "Bedgebury Forest, Kent", town: "tunbridge-wells", date: "2027-10-17", month: 10, url: "https://www.nice-work.org.uk/e/bedgebury-forest-half-marathon-and-10k-9257" },
   { slug: "great-south-run", name: "Great South Run", distances: ["10 miles", "5K"], place: "Portsmouth", town: "portsmouth", date: "2027-10-17", month: 10, url: "https://www.greatrun.org/events/great-south-run/" },
   { slug: "jarrow-10k", name: "Jarrow 10K", distances: ["10K"], place: "Jarrow, South Tyneside", town: "gateshead", date: "2027-10-17", month: 10, url: "https://www.runthrough.co.uk/event/jarrow-10k-october-2027" },
-  { slug: "yorkshire-coast-10k", name: "Yorkshire Coast 10K", distances: ["10K"], place: "Scarborough", town: "york", date: "2027-10-17", month: 10, url: "https://www.runforall.com/events/10k/yorkshire-coast-10k/" },
+  { slug: "yorkshire-coast-10k", name: "Yorkshire Coast 10K", distances: ["10K"], place: "Scarborough", town: "scarborough", date: "2027-10-17", month: 10, url: "https://www.runforall.com/events/10k/yorkshire-coast-10k/" },
   { slug: "yorkshire-marathon", name: "Yorkshire Marathon", distances: ["Marathon", "10 miles"], place: "York", town: "york", date: "2027-10-17", month: 10, url: "https://runforall.com/events/marathon/yorkshire-marathon" },
   { slug: "beachy-head-marathon", name: "Beachy Head Marathon", distances: ["Marathon", "Trail"], place: "Eastbourne", town: "eastbourne", date: "2027-10-23", month: 10, url: "https://www.visiteastbourne.com/marathon/enter/marathon" },
   { slug: "abingdon-marathon", name: "Abingdon Marathon", distances: ["Marathon"], place: "Abingdon", town: "oxford", date: "2027-10-24", month: 10, url: "https://www.abingdonmarathon.org.uk/" },
   { slug: "sunderland-10k", name: "Sunderland 10K", distances: ["10K"], place: "Sunderland", town: "sunderland", date: "2027-11-28", month: 11, url: "https://www.runthrough.co.uk/event/sunderland-november-2027" },
   { slug: "darlington-half", name: "Darlington Half Marathon", distances: ["Half marathon"], place: "Darlington", town: "darlington", date: "2027-12-05", month: 12, url: "https://www.runthrough.co.uk/event/darlington-december-2027" },
 ];
+
+/** Every race we list. A race with several dates a year appears once; use upcomingRaces() or getRace() for its next one. */
+export const RACES: Race[] = [
+  ...FIRST_RACES.map((r) => (EXTRA_DATES[r.slug] ? { ...r, more: EXTRA_DATES[r.slug] } : r)),
+  ...ORGANISER_RACES,
+];
+
+const UK_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" });
+
+/** Each date of a race as a race of its own, soonest first. */
+export function raceEditions(r: Race): Race[] {
+  if (!r.date || !r.more?.length) return [r];
+  return [{ date: r.date, url: r.url }, ...r.more]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((e) => ({ ...r, ...e, month: Number(e.date.slice(5, 7)) }));
+}
+
+/** A race set to its next date, or to its last one once they have all been run. */
+export function nextEdition(r: Race, now = new Date()): Race {
+  const all = raceEditions(r);
+  const today = UK_DAY.format(now);
+  return all.find((e) => !e.date || e.date >= today) ?? all[all.length - 1];
+}
+
+/** Dates still to come after the one a race is set to. */
+export const laterDates = (r: Race) => raceEditions(r).filter((e) => e.date! > (r.date ?? ""));
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -183,19 +213,35 @@ export function raceWhen(r: Race) {
 
 /** Races still to come, soonest first. Undated races sit in their usual month. */
 export function upcomingRaces(now = new Date()): Race[] {
-  const today = now.toISOString().slice(0, 10);
+  const today = UK_DAY.format(now);
   const key = (r: Race) => r.date ?? `${now.getUTCFullYear() + (r.month < now.getUTCMonth() + 1 ? 1 : 0)}-${String(r.month).padStart(2, "0")}-15`;
-  return RACES.filter((r) => !r.date || r.date >= today).sort((a, b) => key(a).localeCompare(key(b)) || a.name.localeCompare(b.name));
+  return RACES.map((r) => nextEdition(r, now)).filter((r) => !r.date || r.date >= today).sort((a, b) => key(a).localeCompare(key(b)) || a.name.localeCompare(b.name));
 }
+
+/** Every date still to come, soonest first: a race that runs more than once shows once for each date. */
+export const upcomingDates = (now = new Date()) =>
+  upcomingRaces(now).flatMap((r) => [r, ...laterDates(r)]).filter((r) => r.date).sort((a, b) => a.date!.localeCompare(b.date!) || a.name.localeCompare(b.name));
 
 export const RACE_RADIUS = 30;
 
+/** Town race pages (/locations/<town>/races) look closer in than the race lists on other pages. */
+export const TOWN_RACE_RADIUS = 20;
+
 /** Upcoming races starting within RACE_RADIUS miles of a town, soonest first. */
-export function racesNear(city: City, now = new Date()): Race[] {
+export function racesNear(city: City, now = new Date(), radius = RACE_RADIUS): Race[] {
   return upcomingRaces(now).filter((r) => {
     const t = CITIES.find((c) => c.slug === r.town);
-    return t && milesBetween(city, t) <= RACE_RADIUS;
+    return t && milesBetween(city, t) <= radius;
   });
+}
+
+/**
+ * Whether a town's race page is worth indexing: at least five races near it, two of them starting in or nearest to
+ * the town itself. Without the second rule, neighbouring towns would all publish the same list.
+ */
+export function townRacesIndexable(city: City, now = new Date()) {
+  const near = racesNear(city, now, TOWN_RACE_RADIUS);
+  return near.length >= 5 && near.filter((r) => r.town === city.slug).length >= 2;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -207,7 +253,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 /** Today's date in the UK, as yyyy-mm-dd. */
 export const ukToday = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
 
-export const getRace = (slug: string) => RACES.find((r) => r.slug === slug);
+export const getRace = (slug: string) => {
+  const r = RACES.find((x) => x.slug === slug);
+  return r && nextEdition(r);
+};
 export const hasHalf = (r: Race) => r.distances.some((d) => /half/i.test(d));
 export const raceYear = (r: Race) => (r.date ? r.date.slice(0, 4) : undefined);
 
@@ -279,11 +328,11 @@ export function startingSoon(now = new Date(), within = 21): Race[] {
 }
 
 /**
- * Race finder pages under /races: by distance, by nation and by month. A page is only indexed (and in the
+ * Race finder pages under /races: by distance, by nation, by county and by month. A page is only indexed (and in the
  * sitemap) while it has MIN_RACES_PER_HUB upcoming races, so none is a thin page. As the race list grows,
  * more month and nation pages switch on by themselves.
  */
-export type RaceHub = { slug: string; kind: "type" | "nation" | "month"; name: string; heading: string; match: (r: Race) => boolean };
+export type RaceHub = { slug: string; kind: "type" | "nation" | "county" | "month"; name: string; heading: string; match: (r: Race) => boolean };
 export const MIN_RACES_PER_HUB = 5;
 
 const isDist = (re: RegExp) => (r: Race) => r.distances.some((d) => re.test(d));
@@ -300,13 +349,22 @@ const nationOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.nation;
 const NATION_HUBS: RaceHub[] = NATIONS.map((n) => ({
   slug: `races-in-${n.toLowerCase().replace(/ /g, "-")}`, kind: "nation", name: n, heading: `Running races in ${n}`, match: (r: Race) => nationOf(r) === n,
 }));
-const MONTH_HUBS: RaceHub[] = [...new Set(RACES.filter((r) => r.date).map((r) => r.date!.slice(0, 7)))].sort().map((ym) => {
+/** Counties by the town each race starts nearest to. A county with one town's name (Bristol) still gets a page: people search for both. */
+const countyOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.county;
+const COUNTY_HUBS: RaceHub[] = [...new Set(RACES.map(countyOf).filter(Boolean) as string[])].sort().map((n) => ({
+  slug: `races-in-${n.toLowerCase().replace(/[^a-z]+/g, "-")}`, kind: "county", name: n, heading: `Running races in ${n}`, match: (r: Race) => countyOf(r) === n,
+}));
+const MONTH_HUBS: RaceHub[] = [...new Set(RACES.flatMap(raceEditions).filter((r) => r.date).map((r) => r.date!.slice(0, 7)))].sort().map((ym) => {
   const label = `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
   return { slug: `${MONTHS[Number(ym.slice(5, 7)) - 1].toLowerCase()}-${ym.slice(0, 4)}`, kind: "month", name: label, heading: `UK running races in ${label}`, match: (r: Race) => r.date?.slice(0, 7) === ym };
 });
-export const RACE_HUBS: RaceHub[] = [...TYPES, ...NATION_HUBS, ...MONTH_HUBS];
+export const RACE_HUBS: RaceHub[] = [...TYPES, ...NATION_HUBS, ...COUNTY_HUBS, ...MONTH_HUBS];
 export const getRaceHub = (slug: string) => RACE_HUBS.find((h) => h.slug === slug);
-export const hubRaces = (h: RaceHub, now = new Date()) => upcomingRaces(now).filter(h.match);
+/** Month pages look at every date of a race, so a monthly 10K shows in each month it runs. The rest show its next date. */
+export const hubRaces = (h: RaceHub, now = new Date()) =>
+  h.kind === "month"
+    ? upcomingDates(now).filter(h.match)
+    : upcomingRaces(now).filter(h.match);
 export const hubLive = (h: RaceHub, now = new Date()) => hubRaces(h, now).length >= MIN_RACES_PER_HUB;
 export const liveRaceHubs = (kind?: RaceHub["kind"], now = new Date()) => RACE_HUBS.filter((h) => (!kind || h.kind === kind) && hubLive(h, now));
 

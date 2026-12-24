@@ -33,7 +33,7 @@ export function RaceTable({ races }: { races: Race[] }) {
             {g.races.map((r) => {
               const c = countdown(r);
               return (
-                <li key={r.slug}>
+                <li key={`${r.slug}-${r.date}`}>
                   <Link href={`/races/${r.slug}`} className="group grid gap-x-6 gap-y-0.5 border-b border-line py-3 md:grid-cols-[9rem_minmax(0,1fr)_7rem_9rem] md:items-baseline">
                     <span className="text-sm tabular-nums text-muted">{raceWhen(r)}</span>
                     <span className="min-w-0">

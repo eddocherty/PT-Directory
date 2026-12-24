@@ -129,3 +129,27 @@ export async function unsubscribeAction(_prev: UnsubState, form: FormData): Prom
   }
   return { ok: true };
 }
+
+/** Organisers sending a race for the race list. Saved with the other listing requests, marked NEW RACE; nothing goes live by itself. */
+export async function submitRaceAction(_prev: RequestState, form: FormData): Promise<RequestState> {
+  if (form.get("website")) return { ok: true }; // honeypot
+  const race = str(form, "race", 120);
+  const date = str(form, "date", 10);
+  const place = str(form, "place", 160);
+  const distances = str(form, "distances", 160);
+  const url = str(form, "url", 300);
+  const name = str(form, "name", 120);
+  const email = str(form, "email", 200);
+  if (!race || !place || !distances) return { error: "Please add the race name, where it starts and the distances." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < new Date().toISOString().slice(0, 10)) return { error: "Please pick a race date that’s still to come." };
+  if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)) return { error: "Please add the full link to the race’s website or entry page, starting with https://" };
+  if (!EMAIL.test(email)) return { error: "Please enter a valid email address." };
+  if (await tooMany("race", 10, 60)) return { error: SLOW_DOWN };
+  const details = [`Race: ${race}`, `Date: ${date}`, `Start: ${place}`, `Distances: ${distances}`, `Link: ${url}`, str(form, "message", 1000) && `Notes: ${str(form, "message", 1000)}`].filter(Boolean).join("\n");
+  const r = await submitListingRequest({ kind: "correction", requester_name: name, requester_email: email, message: `NEW RACE\n${details}` });
+  if (r.ok) {
+    const { notifyEd } = await import("@/lib/notify");
+    await notifyEd.newRace(`${name || "an organiser"} (${email})`, details);
+  }
+  return r;
+}
