@@ -1,8 +1,9 @@
-import { ACTIVE_ENGLAND, ACTIVE_SOURCE, ACTIVE_YEAR, SPOT_LABEL, type TownSpots } from "@/lib/train-spots";
+import { ACTIVE_ENGLAND, ACTIVE_SOURCE, ACTIVE_YEAR, SPOT_LABEL, spotsChecked, type TownSpots } from "@/lib/train-spots";
 
 /** Parks, routes, outdoor gyms, tracks and pools in a town, each linked to the page the facts came from. */
 export function TrainSpots({ town, data }: { town: string; data: TownSpots }) {
   const { lead, active, spots } = data;
+  const checked = new Date(`${spotsChecked(data)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
   return (
     <div className="mb-16">
       <p className="eyebrow text-accent">Parks, routes and tracks</p>
@@ -32,7 +33,7 @@ export function TrainSpots({ town, data }: { town: string; data: TownSpots }) {
           </div>
         )}
       </div>
-      <p className="mt-4 text-xs text-muted">Each name opens the page we checked, on 23 December 2026. Look there for opening times before you travel.</p>
+      <p className="mt-4 text-xs text-muted">Each name opens the page we checked, on {checked}. Look there for opening times before you travel.</p>
     </div>
   );
 }

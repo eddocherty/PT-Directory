@@ -31,6 +31,6 @@ export default function robots(): MetadataRoute.Robots {
         ...FILTER_PARAMS.flatMap((p) => [`/*?${p}=`, `/*&${p}=`]),
       ],
     },
-    sitemap: abs("/sitemap.xml"),
+    sitemap: [abs("/sitemap.xml"), abs("/sitemap-towns.xml")],
   };
 }
