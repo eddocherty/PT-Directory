@@ -68,12 +68,20 @@ export type SearchFilters = {
 
 export const PAGE_SIZE = 24;
 
+/**
+ * How many times a search may run before it gives up. When the database is busy it cancels a search after 3 seconds, and
+ * one cancelled search used to fail a whole build (25 Dec 2026). A build can wait and ask again; a visitor gets one more go.
+ */
+const SEARCH_TRIES = process.env.NEXT_PHASE === "phase-production-build" ? 5 : 2;
+/** Postgres's code for a query cancelled because it took too long. */
+const TIMED_OUT = "57014";
+
 export async function searchTrainers(f: SearchFilters, limit = PAGE_SIZE): Promise<{ trainers: TrainerSummary[]; total: number }> {
   const db = getSupabase();
   if (!db) return { trainers: [], total: 0 };
 
   const page = Math.max(1, f.page ?? 1);
-  const { data, error } = await db.rpc("search_trainers", {
+  const search = () => db.rpc("search_trainers", {
     p_lat: f.lat ?? null,
     p_lng: f.lng ?? null,
     p_radius_miles: f.radius ?? 25,
@@ -89,6 +97,11 @@ export async function searchTrainers(f: SearchFilters, limit = PAGE_SIZE): Promi
     p_limit: limit,
     p_offset: (page - 1) * limit,
   });
+  let { data, error } = await search();
+  for (let tries = 1; error?.code === TIMED_OUT && tries < SEARCH_TRIES; tries++) {
+    await new Promise((done) => setTimeout(done, tries * 1000));
+    ({ data, error } = await search());
+  }
   if (error) throw new Error(`search_trainers failed: ${error.message}`);
   const rows = (data ?? []) as (TrainerSummary & { total_count: number })[];
   return { trainers: rows, total: rows[0]?.total_count ?? 0 };
