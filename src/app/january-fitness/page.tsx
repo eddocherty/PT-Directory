@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { januaryIndexable, januaryYear } from "@/lib/january";
+import { festiveOver } from "@/lib/festive-parkruns";
 import { festiveRaces } from "@/lib/races";
 import { allTownStats } from "@/lib/stats";
 import { seoTitle } from "@/lib/site";
@@ -23,6 +24,7 @@ export default async function JanuaryFitnessPage() {
   const y = januaryYear();
   const stats = await allTownStats();
   const towns = CITIES.filter((c) => januaryIndexable(stats[c.slug]));
+  const newYearPast = festiveOver();
   const races = festiveRaces().filter((r) => r.date === `${y}-01-01`).length;
 
   return (
@@ -90,16 +92,27 @@ export default async function JanuaryFitnessPage() {
             <p className="mt-3 text-muted">Plenty of trainers coach online, with a plan and video check-ins wherever you live.</p>
             <Link href="/online" className="btn mt-5">Online coaches</Link>
           </div>
-          <div>
-            <h2 className="display text-2xl">Start on New Year’s Day</h2>
-            <p className="mt-3 text-muted">
-              Free parkruns on the morning of 1 January{races ? `, and ${races} races to enter` : ""}.
-            </p>
-            <div className="mt-5 flex flex-col gap-2 text-sm">
-              <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">New Year’s Day parkruns</Link>
-              <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">Boxing Day and New Year’s Day races</Link>
+          {newYearPast ? (
+            <div>
+              <h2 className="display text-2xl">Pick a race to aim for</h2>
+              <p className="mt-3 text-muted">A date in the diary makes it easier to keep going. Every race has a countdown and the day to start training.</p>
+              <div className="mt-5 flex flex-col gap-2 text-sm">
+                <Link href="/races" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">UK races by month and place</Link>
+                <Link href="/races/5k-races" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">5K races for a first go</Link>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div>
+              <h2 className="display text-2xl">Start on New Year’s Day</h2>
+              <p className="mt-3 text-muted">
+                Free parkruns on the morning of 1 January{races ? `, and ${races} races to enter` : ""}.
+              </p>
+              <div className="mt-5 flex flex-col gap-2 text-sm">
+                <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">New Year’s Day parkruns</Link>
+                <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">Boxing Day and New Year’s Day races</Link>
+              </div>
+            </div>
+          )}
           <div>
             <h2 className="display text-2xl">Before you book</h2>
             <p className="mt-3 text-muted">What to ask, what a first session is like, and how to make it stick past the second week.</p>

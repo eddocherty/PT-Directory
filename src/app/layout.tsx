@@ -6,6 +6,7 @@ import { LEGAL } from "@/lib/legal";
 import { ROSTRA_URL, INDEXABLE, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 import { Logo } from "@/components/Logo";
 import { FROM_PRICE } from "@/lib/products";
+import { CITIES } from "@/lib/taxonomy";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { Tracker } from "@/components/Tracker";
 import { SiteMotion } from "@/components/SiteMotion";
@@ -14,6 +15,15 @@ import "./globals.css";
 // Fonts are bundled with the site (src/fonts) rather than fetched from Google at build time.
 // Red Hat Display (variable weight) is used for both headings and body text, so one small file covers the whole site.
 const redHat = localFont({ variable: "--font-red-hat", display: "swap", src: "../fonts/red-hat-display-latin-wght-normal.woff2", weight: "300 900" });
+
+/**
+ * Cities linked from the foot of every page. Search Console, 25 Dec 2026: 137 of our 270 town pages had never been shown,
+ * among them Leeds, Bristol and Glasgow, which Google said it had not even heard of. A link from every page it does
+ * visit is the clearest hint that these matter. The list mixes the biggest cities with big towns still missing.
+ */
+const FOOTER_CITIES = "aberdeen belfast birmingham bradford bristol cardiff derby edinburgh glasgow gloucester hull leeds leicester liverpool london luton manchester middlesbrough newcastle newport nottingham peterborough plymouth portsmouth sheffield southampton stockport stoke-on-trent sunderland swansea swindon wakefield warrington watford wolverhampton york"
+  .split(" ")
+  .flatMap((slug) => CITIES.find((c) => c.slug === slug) ?? []);
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -125,6 +135,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/profile-terms" className="text-paper/70 hover:text-paper">Profile terms</Link>
             </div>
           </div>
+          <nav aria-label="Personal trainers by city" className="mx-auto max-w-7xl px-4 pb-10 text-sm">
+            <p className="eyebrow text-paper/50">Personal trainers by city</p>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {FOOTER_CITIES.map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/locations/${c.slug}`} prefetch={false} className="text-paper/70 hover:text-paper">{c.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p className="border-t border-paper/10 px-4 py-4 text-center text-xs text-paper/70">
             © {new Date().getFullYear()} {SITE_NAME}, a trading name of {LEGAL.entity}
           </p>

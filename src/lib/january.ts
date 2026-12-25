@@ -1,4 +1,4 @@
-import { festiveFor, NEW_YEAR } from "./festive-parkruns";
+import { festiveFor, festiveOver, NEW_YEAR } from "./festive-parkruns";
 import { milesBetween } from "./geocode";
 import type { ParkrunEvent } from "./parkrun";
 import { RACE_RADIUS, racesNear, type Race } from "./races";
@@ -19,14 +19,14 @@ export function januaryYear(now = new Date()) {
 }
 
 /** The kinds of help people look for when they start in January, in the order the page shows them. */
-export const JANUARY_GROUPS: { topic: string; heading: string; blurb: string }[] = [
-  { topic: "confidence", heading: "Trainers who work with beginners", blurb: "New to training, or coming back after a long break? These trainers list beginners and confidence as something they help with." },
-  { topic: "weight-loss", heading: "Trainers for weight loss", blurb: "If your new year goal is to lose weight, these trainers list it as a specialism. Ask how they handle food as well as exercise." },
-  { topic: "pilates", heading: "Pilates instructors and studios", blurb: "Low impact and good for a stiff back after Christmas. Many run small classes as well as one-to-ones." },
-  { topic: "bootcamp", heading: "Outdoor bootcamps and small groups", blurb: "Training with a group can make a dark January morning a lot easier to turn up for." },
+export const JANUARY_GROUPS: { topic: string; short: string; heading: string; blurb: string }[] = [
+  { topic: "confidence", short: "beginners", heading: "Trainers who work with beginners", blurb: "New to training, or coming back after a long break? These trainers list beginners and confidence as something they help with." },
+  { topic: "weight-loss", short: "weight loss", heading: "Trainers for weight loss", blurb: "If your new year goal is to lose weight, these trainers list it as a specialism. Ask how they handle food as well as exercise." },
+  { topic: "pilates", short: "Pilates", heading: "Pilates instructors and studios", blurb: "Low impact and good for a stiff back after Christmas. Many run small classes as well as one-to-ones." },
+  { topic: "bootcamp", short: "bootcamps", heading: "Outdoor bootcamps and small groups", blurb: "Training with a group can make a dark January morning a lot easier to turn up for." },
 ];
 
-export type JanuaryGroup = { topic: Topic; heading: string; blurb: string; count: number };
+export type JanuaryGroup = { topic: Topic; short: string; heading: string; blurb: string; count: number };
 
 /** Groups with enough trainers within the town radius to be worth a section. */
 export function januaryGroups(s: TownStats | undefined): JanuaryGroup[] {
@@ -56,12 +56,22 @@ export function januaryRacesNear(city: City, now = new Date()): Race[] {
   return racesNear(city, now).filter((r) => r.date?.startsWith(`${y}-01`));
 }
 
+/** A first race wants eight weeks or more of training, so these start two months out and stop at the end of spring. */
+const FIRST_RACE_WEEKS = 8;
+
+/** 5K and 10K road races near the town that a beginner starting now has time to train for, soonest first: from eight weeks away to the end of May. */
+export function springRacesNear(city: City, now = new Date()): Race[] {
+  const from = new Date(now.getTime() + FIRST_RACE_WEEKS * 7 * 86_400_000).toISOString().slice(0, 10);
+  const until = `${januaryYear(now)}-05-31`;
+  return racesNear(city, now).filter((r) => r.date && r.date >= from && r.date <= until && r.distances.some((d) => /^(5|10)k$/i.test(d)) && !r.distances.some((d) => /trail|ultra/i.test(d)));
+}
+
 /** How far the New Year's Day parkrun list reaches from a town centre. */
 export const NYD_PARKRUN_MILES = 12;
 
-/** parkruns within reach that are on for New Year's Day, nearest first (only for the year the festive list covers). */
+/** parkruns within reach that are on for New Year's Day, nearest first (only until the day has passed). */
 export function newYearParkrunsNear(city: City, events: ParkrunEvent[], now = new Date()) {
-  if (`${januaryYear(now)}-01-01` !== NEW_YEAR) return [];
+  if (`${januaryYear(now)}-01-01` !== NEW_YEAR || festiveOver(now)) return [];
   return events
     .filter((e) => festiveFor(e.slug)?.newYear)
     .map((event) => ({ event, miles: milesBetween(city, event) }))

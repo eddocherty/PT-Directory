@@ -8,6 +8,7 @@ import { AREAS } from "@/lib/areas";
 import { publishedArticles } from "@/lib/articles";
 import { COUNTIES, allAreaStats, allTownStats, ukCounts, areaIndexable, areaKey, liveTopics, townIndexable, townTopicIndexable } from "@/lib/stats";
 import { CITIES } from "@/lib/taxonomy";
+import { townUpdated } from "@/lib/train-spots";
 import { MIN_TRAINERS, TOPICS } from "@/lib/topics";
 import { publishedTrainerSlugs } from "@/lib/trainers";
 import { chartsFor } from "@/lib/charts";
@@ -60,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...TOPICS.filter((t) => (uk.topics[t.slug] ?? 0) >= MIN_TRAINERS).map((t) => page(`/specialisms/${t.slug}`, 0.7)),
     ...COUNTIES.filter((c) => c.towns.some((t) => townIndexable(stats[t.slug]))).map((c) => page(`/counties/${c.slug}`, 0.6)),
     ...CITIES.filter((c) => townIndexable(stats[c.slug])).flatMap((c) => [
-      page(`/locations/${c.slug}`, 0.9),
+      page(`/locations/${c.slug}`, 0.9, townUpdated(c.slug)),
       ...liveTopics(stats[c.slug])
         .filter((x) => townTopicIndexable(stats[c.slug], x.topic.slug))
         .map((x) => page(`/locations/${c.slug}/${x.topic.slug}`, 0.7)),

@@ -6,9 +6,11 @@ import { JsonLd, itemList } from "@/components/JsonLd";
 import { LinkList, LinkSections } from "@/components/LinkList";
 import { RaceRows } from "@/components/RaceList";
 import { TrainerCard } from "@/components/TrainerCard";
-import { NYD_PARKRUN_MILES, januaryGroups, januaryIndexable, januaryRacesNear, januaryYear, newYearParkrunsNear } from "@/lib/january";
+import { NYD_PARKRUN_MILES, januaryGroups, januaryIndexable, januaryRacesNear, januaryYear, newYearParkrunsNear, springRacesNear } from "@/lib/january";
 import { PARKRUN_RADIUS, parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { RACE_RADIUS } from "@/lib/races";
+import { festiveOver } from "@/lib/festive-parkruns";
+import { RACE_RADIUS, townRacesIndexable } from "@/lib/races";
+import { spotsFor } from "@/lib/train-spots";
 import { abs, fitTitle } from "@/lib/site";
 import { areasIn } from "@/lib/areas";
 import { allAreaStats, allTownStats, areaIndexable, areaKey, countySlug, nearbyTowns, townTopicIndexable } from "@/lib/stats";
@@ -21,6 +23,9 @@ export const revalidate = 21600;
 type Props = { params: Promise<{ city: string }> };
 
 const PER_GROUP = 4;
+/** Places anyone can turn up to. Tracks and pools usually charge, so they stay on the town page. */
+const FREE_KINDS = new Set(["park", "route", "hills", "gym"]);
+const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
 const miles = (m: number) => (m < 1 ? "under a mile" : `${Math.round(m)} ${Math.round(m) === 1 ? "mile" : "miles"}`);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? ""));
@@ -43,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const y = januaryYear();
   // Names as many kinds of help as Google will show (every one of these was cut off, crawl of 22 Dec 2026).
   const describe = (n: number) =>
-    `Getting fit in January? ${s.total} independent trainers around ${city.name}${n ? `, including ${list(groups.slice(0, n).map((g) => `${g.count} for ${topicLower(g.topic.name)}`))}` : ""}, plus nearby parkruns and races. Free to browse.`;
+    `Starting in January? Compare ${s.total} personal trainers around ${city.name}${n ? `: ${list(groups.slice(0, n).map((g) => `${g.count} for ${g.short}`))}` : ""}. Plus free parkruns and races near you.`;
   return {
     // Worded the way people search in the new year, naming only what this town's page has.
     title: fitTitle(
@@ -51,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `Get fit in ${city.name}, January ${y}: PTs and parkruns`,
       `Get fit in ${city.name}, January ${y}`,
     ),
-    description: [3, 2, 1, 0].map(describe).find((t) => t.length <= 158) ?? describe(0),
+    description: [4, 3, 2, 1, 0].map(describe).find((t) => t.length <= 158) ?? describe(0),
     alternates: { canonical: `/locations/${city.slug}/january-fitness` },
     robots: januaryIndexable(s) ? undefined : { index: false, follow: true },
   };
@@ -93,6 +98,9 @@ export default async function JanuaryTownPage({ params }: Props) {
   const areaStats = cityAreas.length ? await allAreaStats() : {};
   const areas = cityAreas.filter((x) => areaIndexable(areaStats[areaKey(x)]));
   const nydRaces = races.filter((r) => r.date === `${y}-01-01`);
+  const spring = springRacesNear(city).slice(0, 5);
+  const spots = spotsFor(city.slug);
+  const newYearPast = festiveOver();
   const nearby = nearbyTowns(city, stats, 6).filter((c) => januaryIndexable(stats[c.slug]));
 
   const faqs: { q: string; a: string }[] = [];
@@ -110,10 +118,20 @@ export default async function JanuaryTownPage({ params }: Props) {
       q: `Are there any races near ${town} in January?`,
       a: `Yes. ${list(races.slice(0, 4).map((r) => r.name))} ${races.length === 1 ? "starts" : "start"} within ${RACE_RADIUS} miles of ${town} in January ${y}. Each race's page has the date, a countdown and a link to enter.`,
     });
+  if (spring.length)
+    faqs.push({
+      q: `Which races near ${town} could I train for if I start in January?`,
+      a: `${list(spring.slice(0, 3).map((r) => `${r.name} (${shortDate(r.date!)})`))} ${spring.length === 1 ? "is" : "are"} within ${RACE_RADIUS} miles of ${town} and at least eight weeks away, with a 5K or 10K to enter. Our race pages say when to start training.`,
+    });
+  if (spots)
+    faqs.push({
+      q: `Where can I train for free in ${town}?`,
+      a: `${list(spots.spots.filter((x) => FREE_KINDS.has(x.kinds[0])).slice(0, 4).map((x) => x.name))} are good places to start${parkruns?.total ? `, and parkrun is free every Saturday` : ""}.`,
+    });
   const beginners = s.topics.confidence ?? 0;
   faqs.push({
     q: `Is January a good time to start with a personal trainer?`,
-    a: `Yes, and it's a popular time to start, so trainers' diaries fill up. Message two or three in the first week of the month and ask about qualifications, insurance and what a first session involves.${beginners ? ` ${plural(beginners, "trainer")} near ${town} ${beginners === 1 ? "lists" : "list"} working with beginners.` : ""}${s.online ? ` Online coaching is an option too: ${s.online} of the trainers around ${town} also coach online.` : ""}`,
+    a: `Yes, and it's a popular time to start, so trainers' diaries fill up. Message two or three as early in the month as you can and ask about qualifications, insurance and what a first session involves.${beginners ? ` ${plural(beginners, "trainer")} near ${town} ${beginners === 1 ? "lists" : "list"} working with beginners.` : ""}${s.online ? ` Online coaching is an option too: ${s.online} of the trainers around ${town} also coach online.` : ""}`,
   });
 
   return (
@@ -230,18 +248,59 @@ export default async function JanuaryTownPage({ params }: Props) {
                 </p>
                 <RaceRows races={races} from={city} />
               </>
+            ) : spring.length ? (
+              <p className="mt-3 max-w-xl text-sm text-muted">
+                {newYearPast ? "There are no more January races" : "We don’t list a January race"} within {RACE_RADIUS} miles of {town}, but the spring ones below leave you time to train.
+              </p>
             ) : (
               <p className="mt-3 max-w-xl text-sm text-muted">
                 We don’t list a race within {RACE_RADIUS} miles of {town} in January yet. A spring 10K or half is a good target to train for over the winter:{" "}
                 <Link href="/races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">see every UK race we list</Link>.
               </p>
             )}
+            {spring.length > 0 && (
+              <>
+                <h3 className="mt-8 font-semibold">Start now, race this spring</h3>
+                <p className="mt-1 max-w-xl text-sm text-muted">Races with a 5K or 10K, all at least eight weeks away, so there is time to build up.</p>
+                <RaceRows races={spring} from={city} />
+              </>
+            )}
             <p className="mt-4 text-sm">
-              <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Boxing Day and New Year’s Day races</Link>
+              {townRacesIndexable(city) ? (
+                <Link href={`${base}/races`} className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">All races near {town}</Link>
+              ) : (
+                <Link href="/races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Every UK race we list</Link>
+              )}
+              {!newYearPast && (
+                <>
+                  {" "}or <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Boxing Day and New Year’s Day races</Link>
+                </>
+              )}
             </p>
           </div>
         </div>
       </section>
+
+      {spots && (
+        <section className="border-b border-line">
+          <div className="mx-auto max-w-7xl px-4 py-12">
+            <p className="eyebrow text-accent">Free places to start</p>
+            <h2 className="display mt-3 text-2xl sm:text-3xl">Where to train in {town}</h2>
+            <p className="mt-2 max-w-2xl text-muted">{spots.lead}</p>
+            <ul className="mt-6 max-w-4xl border-t border-ink">
+              {spots.spots.filter((x) => FREE_KINDS.has(x.kinds[0])).slice(0, 4).map((x) => (
+                <li key={x.name} className="grid gap-x-8 gap-y-1 border-b border-line py-3.5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:items-baseline">
+                  <a href={x.url} rel="noopener" target="_blank" className="font-semibold hover:text-accent">{x.name}</a>
+                  <span className="text-sm text-muted">{x.note}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm">
+              <Link href={base} className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Personal trainers in {town}, and more places to train</Link>
+            </p>
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="mx-auto max-w-7xl px-4 py-12">
