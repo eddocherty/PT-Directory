@@ -19,10 +19,11 @@ import { AREAS, AREA_RADIUS } from "@/lib/areas";
 import { milesBetween } from "@/lib/geocode";
 import { Rows, type Row } from "@/components/TownGuide";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { TOWN_RADIUS } from "@/lib/topics";
+import { TOWN_RADIUS, lowerFirst, topicBySlug, topicLower } from "@/lib/topics";
 import { cachedSearch, getTrainer, isThin, pointOf, type Trainer } from "@/lib/trainers";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedPaidProfile, getPaidProfile } from "@/lib/paid";
+import { profileDescription } from "@/lib/profile-snippet";
 import { cachedRostraLink } from "@/lib/rostra-link";
 import { isAdmin } from "@/lib/admin-auth";
 import { PaidLayout } from "@/components/paid/PaidLayout";
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (t.status !== "published") return { title: `${t.name} (hidden)`, robots: { index: false, follow: false } };
   return {
     title: profileTitle(t),
-    description: describe(t),
+    description: profileDescription(t),
     alternates: { canonical: `/trainers/${t.slug}` },
     // Profiles with too little detail stay out of Google; town pages cover them. So do the PureGym listings (Dec 2026):
     // 3,070 pages that share one template bio, which Google treats as near-duplicates and which can weigh on how it
@@ -105,17 +106,6 @@ function profileTitle(t: Trainer) {
     if (focus.length && withFocus.length <= 62) title = withFocus;
   }
   return title;
-}
-
-/** Meta description from facts on the page: the headline, then how and where they train, kept near 155 characters. */
-function describe(t: Trainer) {
-  const styles = t.styles.slice(0, 3).map((s) => nameFor(TRAINING_STYLES, s).toLowerCase());
-  const lead = t.headline?.replace(/\.?$/, ".") ??
-    `${t.business_name && t.business_name !== t.name ? t.business_name : t.name}: independent trainer${t.city ? ` in ${t.city}` : ""}${styles.length ? ` for ${styles.join(", ")}` : ""}.`;
-  const modes = [t.in_person && t.city && `in person in ${t.city}`, t.home_visits && "home visits", t.online && "online coaching"].filter(Boolean) as string[];
-  const extra = modes.length ? ` Offers ${modes.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "";
-  const tail = " See specialisms and contact them directly.";
-  return [lead, extra, tail].reduce((acc, part) => (acc.length + part.length <= 160 ? acc + part : acc), "");
 }
 
 /** LocalBusiness data for Google: only facts shown on the page, and reviews only when real ones exist. */
@@ -168,7 +158,7 @@ function localPicture(
   parkruns: ReturnType<typeof parkrunsNear>,
 ) {
   const style = t.styles[0];
-  const styleName = style ? nameFor(TRAINING_STYLES, style).toLowerCase() : null;
+  const styleName = style ? topicLower(nameFor(TRAINING_STYLES, style)) : null;
   const place = t.city?.trim() || home.city.name;
   const district = t.postcode_district?.trim().toUpperCase();
   const base = `${place}${district ? ` (${district})` : ""}`;
@@ -234,20 +224,35 @@ export default async function TrainerPage({ params }: Props) {
     local ? ukParkruns() : [],
     // Counts include this trainer, so one is taken off below.
     local ? cachedSearch({ lat: point.lat, lng: point.lng, radius: 3 }).then((r) => r.total) : 0,
-    local && style ? cachedSearch({ lat: point.lat, lng: point.lng, radius: TOWN_RADIUS, styles: [style] }).then((r) => r.total) : 0,
+    local && style ? cachedSearch({ lat: point.lat, lng: point.lng, radius: TOWN_RADIUS, styles: [style] }) : null,
   ]);
-  // Up to six other trainers near the same town, ones sharing a style first, for people comparing options.
+  // Other trainers near the same town, ones sharing a style first, for people comparing options.
   const shared = (o: { styles: string[] }) => o.styles.filter((s) => t.styles.includes(s)).length;
   const nearby = (near?.trainers ?? [])
     .filter((o) => o.slug !== t.slug)
     .map((o, i) => ({ o, i }))
     .sort((a, b) => shared(b.o) - shared(a.o) || a.i - b.i)
-    .slice(0, 6)
     .map(({ o }) => o);
-  const picture = local ? localPicture(t, home!, Math.max(0, within3 - 1), Math.max(0, sameStyle - 1), parkrunsNear(point, events)) : null;
+  // The three closest matches go near the top of a free profile, the next six at the end of the page.
+  const matching = sameStyle
+    ? sameStyle.trainers
+        .filter((o) => o.slug !== t.slug)
+        .map((o, i) => ({ o, i }))
+        .sort((a, b) => shared(b.o) - shared(a.o) || a.i - b.i)
+        .map(({ o }) => o)
+    : nearby.filter((o) => shared(o) > 0);
+  const similar = matching.length >= 2 ? matching.slice(0, 3) : [];
+  const others = nearby.filter((o) => !similar.some((x) => x.slug === o.slug)).slice(0, 6);
+  const picture = local ? localPicture(t, home!, Math.max(0, within3 - 1), Math.max(0, (sameStyle?.total ?? 0) - 1), parkrunsNear(point, events)) : null;
   // Specialism links go to this trainer's town page for it when that page exists, otherwise the UK-wide page.
   const topicHref = (slug: string) =>
     town && townTopicIndexable(stats?.[town.slug], slug) ? `/locations/${town.slug}/${slug}` : `/specialisms/${slug}`;
+  // The similar list is headed and linked by the specialism all three share, or by the town when they don't share one.
+  const common = t.styles.find((x) => similar.every((o) => o.styles.includes(x)) && town && townTopicIndexable(stats?.[town.slug], x));
+  const commonPeople = common ? lowerFirst(topicBySlug(common)!.people) : "trainers";
+  const similarHeading = `Similar ${commonPeople} near ${town?.name}`;
+  const similarPeople = `${commonPeople} in ${town?.name}`;
+  const similarHref = common ? topicHref(common) : `/locations/${town?.slug}`;
   // Sole traders read "Contact Nate"; studios and gyms keep their full name ("Contact Gym 72").
   const isPerson = t.source === "puregym" || (!!t.business_name && t.business_name !== t.name && !/^the\s/i.test(t.name));
   // PTs listed from their PureGym trainer page (no site of their own): the button goes to that page.
@@ -384,6 +389,27 @@ export default async function TrainerPage({ params }: Props) {
             </section>
           )}
 
+          {/* People landing from Google mostly left after one page (171 of 194, Dec 2026), and the list of other trainers
+              was at the very bottom. The closest matches now sit under the write-up, with the rest still at the end. */}
+          {similar.length > 0 && town && (
+            <section aria-labelledby="similar">
+              <h2 id="similar" className="display mb-1 text-2xl">{similarHeading}</h2>
+              <ul>
+                {similar.map((o) => (
+                  <li key={o.slug}>
+                    <Link href={`/trainers/${o.slug}`} className="group flex items-baseline justify-between gap-4 border-b border-line py-3 hover:border-accent">
+                      <span className="min-w-0">
+                        <span className="font-semibold [overflow-wrap:anywhere] group-hover:text-accent">{o.name}</span>
+                        {o.headline && <span className="block text-sm text-muted">{o.headline}</span>}
+                      </span>
+                      <span className="shrink-0 text-sm text-muted">{point && o.distance_miles != null ? milesAway(o.distance_miles) : o.city}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href={similarHref} className="btn-ghost mt-4 inline-block text-sm">Compare all {similarPeople}</Link>
+            </section>
+          )}
 
           <section>
             <H2>Specialisms</H2>
@@ -562,9 +588,9 @@ export default async function TrainerPage({ params }: Props) {
               <h2 className="display text-2xl">Other independent trainers near {town.name}</h2>
               <Link href={`/locations/${town.slug}`} className="btn-ghost">See all trainers in {town.name}</Link>
             </div>
-            {nearby.length > 0 && (
+            {others.length > 0 && (
               <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {nearby.map((o) => (
+                {others.map((o) => (
                   <li key={o.slug}>
                     <Link href={`/trainers/${o.slug}`} className="block border border-line p-4 hover:border-ink">
                       <span className="font-semibold">{o.name}</span>

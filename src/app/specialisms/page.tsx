@@ -19,7 +19,7 @@ export default function SpecialismsPage() {
       <LinkList className="mt-12" title="How you train" items={link("style")} />
       <LinkList className="mt-12" title="What you want to work on" items={link("goal")} />
       <LinkList className="mt-12" title="Who trains you" items={link("gender")} />
-      <LinkList className="mt-12" title="Where you train" items={[...link("home"), { href: "/online", label: "Online personal trainers" }]} />
+      <LinkList className="mt-12" title="Where you train" items={[...link("home"), { href: "/personal-training-studios", label: "Personal training studios" }, { href: "/online", label: "Online personal trainers" }]} />
     </div>
   );
 }

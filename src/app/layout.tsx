@@ -99,6 +99,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/trainers" className="text-paper/70 hover:text-paper">Search trainers</Link>
               <Link href="/locations" className="text-paper/70 hover:text-paper">By location</Link>
               <Link href="/specialisms" className="text-paper/70 hover:text-paper">By specialism</Link>
+              <Link href="/personal-training-studios" className="text-paper/70 hover:text-paper">Personal training studios</Link>
               <Link href="/online" className="text-paper/70 hover:text-paper">Online coaching</Link>
               <Link href="/shop" className="text-paper/70 hover:text-paper">Training plans</Link>
               <Link href="/races" className="text-paper/70 hover:text-paper">UK running races</Link>

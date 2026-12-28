@@ -3,6 +3,7 @@ import { PRODUCTS } from "@/lib/products";
 import { MIN_PARKRUNS, parkrunCounties } from "@/lib/parkrun-counties";
 import { liveRaceHubs, recentRaces, townRacesIndexable, upcomingRaces } from "@/lib/races";
 import { hyroxTowns } from "@/lib/hyrox-towns";
+import { studioTowns } from "@/lib/studios";
 import { januaryIndexable } from "@/lib/january";
 import { abs } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
@@ -41,7 +42,7 @@ const TRAINER_MIN_BIO = 150;
  * position 40, so the bar drops to 150 characters: about 2,180 profiles instead of 740.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [stats, areaStats, uk, online, hyrox] = await Promise.all([allTownStats(), allAreaStats(), ukCounts(), onlineCounts(), hyroxTowns()]);
+  const [stats, areaStats, uk, online, hyrox, studios] = await Promise.all([allTownStats(), allAreaStats(), ukCounts(), onlineCounts(), hyroxTowns(), studioTowns()]);
   const parkrunAreas = (await parkrunCounties()).filter((c) => c.events.length >= MIN_PARKRUNS);
   const trainers: Awaited<ReturnType<typeof publishedTrainerSlugs>> = await publishedTrainerSlugs(TRAINER_MIN_BIO, { skipTemplated: true }).catch(() => []);
   const page = (path: string, priority: number, lastModified?: string | null, images?: string[]): MetadataRoute.Sitemap[number] => ({
@@ -91,6 +92,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/races", 0.7, null, ["/photos/race-crowd.jpg"]),
     page("/hyrox", 0.7, null, ["/photos/hyrox-sled-push.jpg"]),
     ...hyrox.map((t) => page(`/locations/${t.city.slug}/hyrox`, 0.7)),
+    page("/personal-training-studios", 0.8),
+    ...studios.map((t) => page(`/locations/${t.city.slug}/personal-training-studios`, 0.7)),
     page("/christmas-parkruns", 0.7, null, ["/photos/parkrun-finish-sign.jpg"]),
     page("/new-years-day-parkruns", 0.7, null, ["/photos/winter-woodland-runners.jpg"]),
     page("/new-years-day-races", 0.7, null, ["/photos/race-crowd.jpg"]),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { isMyDevice, requireAdmin } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/admin-db";
-import { loadDashboard, loadInbox, loadLeads, loadReviews, loadTrainers, OUTREACH_STATUSES, type Dashboard, type TrafficView } from "@/lib/admin-data";
+import { loadAiWeeks, loadDashboard, loadInbox, loadLeads, loadReviews, loadTrainers, OUTREACH_STATUSES, type Dashboard, type TrafficView } from "@/lib/admin-data";
 import { logoutAction, pingIndexNowAction, setMyDeviceAction, setRequestStatus, setReviewStatus } from "./actions";
 import { Stars } from "@/components/Stars";
 import type { AdminReview } from "@/lib/admin-data";
@@ -147,7 +147,7 @@ async function Body({ tab, days, view, href }: { tab: string; days: number; view
   // Overview: only the trainers in the two top-10 lists are loaded, not all 8,000+.
   const top = (k: "views" | "contacts", other: "views" | "contacts") =>
     dash.trainer_stats.filter((x) => Number(x[k]) > 0).sort((a, b) => Number(b[k]) - Number(a[k]) || Number(b[other]) - Number(a[other])).slice(0, 10).map((x) => x.trainer_id);
-  const [trainers, mine] = await Promise.all([loadTrainers(dash.trainer_stats, [...new Set([...top("views", "contacts"), ...top("contacts", "views")])]), isMyDevice()]);
+  const [trainers, mine, ai] = await Promise.all([loadTrainers(dash.trainer_stats, [...new Set([...top("views", "contacts"), ...top("contacts", "views")])]), isMyDevice(), loadAiWeeks().catch(() => [])]);
   const byViews = [...trainers].filter((t) => t.views > 0).sort((a, b) => b.views - a.views || b.contacts - a.contacts).slice(0, 10);
   const byContacts = [...trainers].filter((t) => t.contacts > 0).sort((a, b) => b.contacts - a.contacts || b.views - a.views).slice(0, 10);
 
@@ -176,6 +176,9 @@ async function Body({ tab, days, view, href }: { tab: string; days: number; view
         <Table title="Devices" head={["Device", "Views"]} rows={dash.devices.map((r) => [r.device, fmt(r.views)])} />
         <Table title="Countries" head={["Country", "Views"]} rows={dash.countries.map((r) => [r.country, fmt(r.views)])} />
       </div>
+      {ai.length > 0 && (
+        <Table title="Visitors from ChatGPT and other AI assistants, week by week" head={["Week from", "Views", "Sent by", "Top pages"]} rows={ai.map((w) => [w.week, fmt(w.total), w.sources || "-", w.topPages || "-"])} />
+      )}
       <p className="text-xs text-muted">
         Counted by {BRAND.name} itself, with no cookies on visitors and no IP addresses stored. Unless you pick another view above,
         these numbers are real visitors only. Vercel’s Analytics tab shows a second, independent count, which also leaves out

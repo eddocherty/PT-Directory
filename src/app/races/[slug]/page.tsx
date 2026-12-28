@@ -100,7 +100,7 @@ function HubPage({ hub }: { hub: RaceHub }) {
           <Breadcrumbs items={[{ name: "Races", href: "/races" }, { name: hub.name, href: `/races/${hub.slug}` }]} />
           <h1 className="display mt-6 max-w-4xl text-4xl sm:text-6xl">{hub.heading}{y ? ` ${y}` : ""}</h1>
           <p className="mt-4 max-w-2xl text-lg text-muted">
-            {races.length} {races.length === 1 ? "race" : "races"} coming up, soonest first. Each has its own page with the date, a countdown and the Monday to start training, plus running coaches and parkruns near the start.
+            {races.length} {races.length === 1 ? "race" : "races"} coming up, soonest first.{races[0]?.date ? ` Next: the ${races[0].name} on ${longDate(races[0].date)}, starting in ${races[0].place}.` : ""} Each has its own page with the date, a countdown and the Monday to start training, plus running coaches and parkruns near the start.
           </p>
         </div>
       </section>
@@ -239,7 +239,7 @@ export default async function RacePage({ params }: Props) {
           {past && (
             <div className="border-t-2 border-ink pt-4">
               <p className="eyebrow text-accent">Results</p>
-              <p className="mt-2 text-muted">{resultsFor(r).direct ? "The timing page for this race. Results can take a day or two to appear." : "Organisers usually post results on the race’s own website, or link to their timing company."}</p>
+              <p className="mt-2 text-muted">{resultsFor(r).direct ? "This is where the results go. They can take a day or two to appear." : "Organisers usually post results on the race’s own website, or link to their timing company."}</p>
               <a href={resultsFor(r).url} rel="noopener" target="_blank" className="btn mt-4">{resultsFor(r).direct ? `Results on ${resultsFor(r).host}` : "Go to the race website"}</a>
             </div>
           )}
