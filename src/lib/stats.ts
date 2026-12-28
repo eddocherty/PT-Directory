@@ -261,7 +261,7 @@ export const allAreaStats = shared(unstable_cache(
     });
     return out;
   },
-  ["all-area-stats-v5"],
+  ["all-area-stats-v5", String(AREAS.length)],
   { revalidate: DAY / 4 },
 ));
 
