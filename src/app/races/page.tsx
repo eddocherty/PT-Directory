@@ -41,6 +41,7 @@ export default function RacesPage() {
   const places = liveRaceHubs("nation");
   const months = liveRaceHubs("month");
   const counties = liveRaceHubs("county");
+  const holidays = liveRaceHubs("holiday");
   // The whole list is too long for one page, so it shows the next three months; later months have their own pages.
   const dates = upcomingDates();
   const allMonths = [...new Set(dates.map((r) => r.date!.slice(0, 7)))];
@@ -144,7 +145,8 @@ export default function RacesPage() {
         {(places.length > 0 || months.length > 0) && (
           <nav aria-label="Races by place and month" className="mb-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <span className="text-muted">Browse:</span>
-            {[...places, ...months].map((h) => (
+            <Link href="/races/this-weekend" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">This weekend</Link>
+            {[...holidays, ...places, ...months].map((h) => (
               <Link key={h.slug} href={`/races/${h.slug}`} className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">{h.name}</Link>
             ))}
             {counties.length > 0 && <a href="#counties" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">By county</a>}

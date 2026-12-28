@@ -53,6 +53,8 @@ export const AREAS: Area[] = [
   a("london", "bexleyheath", "Bexleyheath", 51.457, 0.143),
   a("london", "uxbridge", "Uxbridge", 51.546, -0.479),
   a("london", "ilford", "Ilford", 51.559, 0.074),
+  a("london", "purley", "Purley", 51.3373, -0.1141),
+  a("london", "brentford", "Brentford", 51.486, -0.3083),
   // Manchester
   a("manchester", "city-centre", "Manchester city centre", 53.4808, -2.2426),
   a("manchester", "ancoats", "Ancoats and Northern Quarter", 53.4846, -2.2297),

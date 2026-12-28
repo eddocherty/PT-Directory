@@ -36,6 +36,7 @@ export function seasonalItems(now = new Date()): Item[] {
   if (md >= "12-01" || md === "01-01") items.push({ href: "/new-years-day-parkruns", label: "Which parkruns are on New Year’s Day", note: `${n.newYear} events` });
   if (md >= "12-01" && md <= "12-26") items.push({ href: "/boxing-day-races", label: "Boxing Day and New Year’s Day races", note: "Festive runs" });
   if (md >= "12-27" || md === "01-01") items.push({ href: "/new-years-day-races", label: "New Year’s Eve and New Year’s Day races", note: "Who still has places" });
+  if (md >= "01-02" && md <= "12-14") items.push({ href: "/races/this-weekend", label: "Races on this weekend", note: "Near you" });
   if (md >= "12-15" || md <= "01-31") items.push({ href: "/january-fitness", label: "January fitness near you", note: "By town" });
   if (md >= "01-01" && md <= "01-12") article("quitters-day-how-not-to-give-up", "Article");
   if (md >= "01-01" && md <= "01-31") article("new-year-fitness-resolutions-that-last", "Article");

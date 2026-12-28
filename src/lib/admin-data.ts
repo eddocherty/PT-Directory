@@ -189,3 +189,51 @@ export async function loadInbox(): Promise<{ requests: ListingRequest[]; enquiri
     signups: (s.data ?? []) as Signup[],
   };
 }
+
+/** AI assistants that send visitors, by the site their links open from. */
+export const AI_HOSTS: Record<string, string> = {
+  "chatgpt.com": "ChatGPT",
+  "chat.openai.com": "ChatGPT",
+  "perplexity.ai": "Perplexity",
+  "gemini.google.com": "Gemini",
+  "copilot.microsoft.com": "Copilot",
+  "claude.ai": "Claude",
+};
+
+export type AiWeek = { week: string; total: number; sources: string; topPages: string };
+
+/** Real visits from AI assistants, week by week (Monday to Sunday), newest first, with the pages they opened most. */
+export async function loadAiWeeks(weeks = 8): Promise<AiWeek[]> {
+  const db = getAdminDb();
+  if (!db) return [];
+  const since = new Date();
+  since.setUTCHours(0, 0, 0, 0);
+  since.setUTCDate(since.getUTCDate() - ((since.getUTCDay() + 6) % 7) - 7 * (weeks - 1));
+  const rows = await all<{ created_at: string; path: string; referrer_host: string }>((from, to) =>
+    db
+      .from("analytics_events")
+      .select("created_at, path, referrer_host")
+      .eq("kind", "pageview")
+      .eq("traffic", "real")
+      .in("referrer_host", Object.keys(AI_HOSTS))
+      .gte("created_at", since.toISOString())
+      .order("created_at")
+      .range(from, to),
+  );
+  const rank = (xs: string[]) => {
+    const n = new Map<string, number>();
+    for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1);
+    return [...n].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v})`);
+  };
+  return Array.from({ length: weeks }, (_, i) => {
+    const start = new Date(since.getTime() + (weeks - 1 - i) * 7 * 86_400_000);
+    const end = new Date(start.getTime() + 7 * 86_400_000);
+    const mine = rows.filter((r) => new Date(r.created_at) >= start && new Date(r.created_at) < end);
+    return {
+      week: start.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }),
+      total: mine.length,
+      sources: rank(mine.map((r) => AI_HOSTS[r.referrer_host])).join(", "),
+      topPages: rank(mine.map((r) => r.path)).slice(0, 3).join(", "),
+    };
+  });
+}

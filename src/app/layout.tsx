@@ -99,11 +99,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/trainers" className="text-paper/70 hover:text-paper">Search trainers</Link>
               <Link href="/locations" className="text-paper/70 hover:text-paper">By location</Link>
               <Link href="/specialisms" className="text-paper/70 hover:text-paper">By specialism</Link>
+              <Link href="/personal-training-studios" className="text-paper/70 hover:text-paper">Personal training studios</Link>
               <Link href="/online" className="text-paper/70 hover:text-paper">Online coaching</Link>
               <Link href="/shop" className="text-paper/70 hover:text-paper">Training plans</Link>
               <Link href="/races" className="text-paper/70 hover:text-paper">UK running races</Link>
+              <Link href="/races/this-weekend" className="text-paper/70 hover:text-paper">Races this weekend</Link>
+              <Link href="/parkruns" className="text-paper/70 hover:text-paper">Parkrun finder</Link>
               <Link href="/hyrox" className="text-paper/70 hover:text-paper">HYROX UK</Link>
-              <Link href="/christmas-parkruns" className="text-paper/70 hover:text-paper">Christmas parkruns</Link>
               <Link href="/new-years-day-parkruns" className="text-paper/70 hover:text-paper">New Year’s Day parkruns</Link>
               <Link href="/new-years-day-races" className="text-paper/70 hover:text-paper">New Year’s Day races</Link>
               <Link href="/january-fitness" className="text-paper/70 hover:text-paper">January fitness near you</Link>
