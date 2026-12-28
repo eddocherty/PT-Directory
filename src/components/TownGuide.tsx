@@ -5,7 +5,7 @@ import { PARKRUN_RADIUS, parkrunUrl, type NearbyParkruns } from "@/lib/parkrun";
 import { festiveFor, festiveOver } from "@/lib/festive-parkruns";
 import { RACE_RADIUS, racesNear, townRacesIndexable } from "@/lib/races";
 import { RaceRows } from "./RaceList";
-import { linkableTopics, liveTopics, type TownStats } from "@/lib/stats";
+import { countySlug, linkableTopics, liveTopics, type TownStats } from "@/lib/stats";
 import { SPORTS, type City } from "@/lib/taxonomy";
 import { spotFaqs, spotsFor } from "@/lib/train-spots";
 import { TrainSpots } from "./TrainSpots";
@@ -254,6 +254,9 @@ export function TownGuide({ city, s, parkruns, nearby }: { city: City; s: TownSt
                 {parkruns.total > runs.length && <>{plural(parkruns.total, "parkrun")} start within {PARKRUN_RADIUS} miles. </>}
                 {parkruns.juniors > 0 && <>{plural(parkruns.juniors, "junior parkrun")} (2k, Sunday mornings, ages 4 to 14) {parkruns.juniors === 1 ? "is" : "are"} also within {PARKRUN_RADIUS} miles. </>}
                 Distances are straight-line from the centre of {town}. LocalPT isn’t connected to parkrun.
+              </p>
+              <p className="mt-2 text-sm">
+                <Link href={`/parkruns/${countySlug(city.county)}`} className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">All parkruns in {city.county}</Link>
               </p>
               {festive && (
                 <p className="mt-2 text-sm">

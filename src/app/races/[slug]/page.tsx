@@ -9,11 +9,12 @@ import { PlanStrip, RacePlanCard } from "@/components/RacePlan";
 import { TrainerCard } from "@/components/TrainerCard";
 import { Arrow } from "@/components/Arrow";
 import { parkrunUrl, parkrunsNear, ukParkruns } from "@/lib/parkrun";
-import { FESTIVE_DAYS, RACE_HUBS, countdown, countyOf, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, mainYear, racesNear, raceWhen, raceYear, shortDate, laterDates, townRacesIndexable, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
+import { FESTIVE_DAYS, RACE_HUBS, countdown, countyOf, datedHub, getRace, getRaceHub, hasHalf, hubLive, hubRaces, liveRaceHubs, longDate, mainYear, racesNear, raceWhen, raceYear, RESULTS_DAYS, shortDate, laterDates, townRacesIndexable, upcomingRaces, type Race, type RaceHub } from "@/lib/races";
+import { resultsFor } from "@/lib/race-results";
 import { RaceTable } from "@/components/RaceTable";
 import { AdRows } from "@/components/AdRows";
 import { allTownStats, townTopicIndexable } from "@/lib/stats";
-import { SITE_NAME, abs, seoTitle } from "@/lib/site";
+import { SITE_NAME, abs, fitTitle, seoTitle } from "@/lib/site";
 import { CITIES } from "@/lib/taxonomy";
 import { cachedSearch } from "@/lib/trainers";
 
@@ -47,13 +48,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hub = getRaceHub(slug);
   if (hub) {
     const n = hubRaces(hub).length;
-    const y = hub.kind === "month" ? "" : hubYear(hub);
+    const y = datedHub(hub) ? "" : hubYear(hub);
     // Month hubs rank 7-11 for "10k races March 2027"-style searches, so their titles name the distances on offer.
-    const kinds = hub.kind === "month" ? monthKinds(hubRaces(hub)).slice(0, 3).map((x) => kindOf(x.t)) : [];
+    const kinds = datedHub(hub) ? monthKinds(hubRaces(hub)).slice(0, 3).map((x) => kindOf(x.t)) : [];
     return {
       // Dec 2026 queries: "march races 2027", "running events in march 2027", "10k races march 2027".
       title: seoTitle(kinds.length ? `${hub.name} races UK: ${join(kinds)} running events (${n})` : `${hub.heading}${y ? ` ${y}` : ""}: race dates and countdowns`),
-      description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" || hub.kind === "county" ? `running races in ${hub.name}` : `UK running races in ${hub.name}`} coming up${hub.kind === "type" ? "" : ", from 5Ks to marathons"}, with the race date, a countdown for each and the date to start training.`,
+      description: `${n} ${hub.kind === "type" ? `UK ${hub.name.toLowerCase()}` : hub.kind === "nation" || hub.kind === "county" ? `running races in ${hub.name}` : hub.kind === "holiday" ? `UK running races over the ${hub.name} weekend` : `UK running races in ${hub.name}`} coming up${hub.kind === "type" ? "" : ", from 5Ks to marathons"}, with the race date, a countdown for each and the date to start training.`,
       alternates: { canonical: `/races/${hub.slug}` },
       robots: hubLive(hub) ? undefined : { index: false },
     };
@@ -63,26 +64,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = countdown(r);
   const past = !!c && c.days < 0;
   const year = raceYear(r);
-  const description = r.date
+  const showResults = past && c!.days >= -RESULTS_DAYS;
+  const description = past
+    ? `Where to find the ${r.name} ${year} results. The race was run on ${raceWhen(r)} in ${r.place}. Plus races coming up nearby and running coaches.`
+    : r.date
     ? `${r.name} ${year} is on ${raceWhen(r)} in ${r.place}. See how many weeks you have, the Monday to start a 12-week plan, running coaches and parkruns nearby.`
     : `${r.name} usually runs in ${raceWhen(r).replace("Usually ", "")}. When to start training, running coaches and parkruns nearby.`;
   const festiveDay = FESTIVE_DAYS.find((d) => d.date === r.date);
   return {
-    title: seoTitle(festiveDay ? `${r.name} ${year}: date, distances and entry` : titleFor(r.name, year, hasHalf(r), past ? undefined : r.date)),
+    title: showResults ? fitTitle(`${r.name} ${year} results, and races coming up nearby`, `${r.name} ${year} results`) : seoTitle(festiveDay ? `${r.name} ${year}: date, distances and entry` : titleFor(r.name, year, hasHalf(r), past ? undefined : r.date)),
     description,
     alternates: { canonical: `/races/${r.slug}` },
-    robots: past ? { index: false } : undefined,
+    robots: past && !showResults ? { index: false } : undefined,
     openGraph: { title: `${r.name} ${year ?? ""} countdown | ${SITE_NAME}`.replace("  ", " "), description, url: `/races/${r.slug}` },
   };
 }
 
 function HubPage({ hub }: { hub: RaceHub }) {
   const races = hubRaces(hub);
-  const y = hub.kind === "month" ? "" : hubYear(hub);
+  const y = datedHub(hub) ? "" : hubYear(hub);
   const groups: { title: string; hubs: RaceHub[] }[] = [
     { title: "By distance", hubs: liveRaceHubs("type") },
     { title: "By nation", hubs: liveRaceHubs("nation") },
-    { title: "By month", hubs: liveRaceHubs("month") },
+    { title: "By month", hubs: [...liveRaceHubs("month"), ...liveRaceHubs("holiday")] },
     // Only a nation page lists its counties: there are too many to repeat under every list.
     { title: `Counties in ${hub.name}`, hubs: hub.kind === "nation" ? liveRaceHubs("county").filter((h) => hubRaces(h).every(hub.match)) : [] },
   ].map((g) => ({ ...g, hubs: g.hubs.filter((h) => h !== hub) })).filter((g) => g.hubs.length);
@@ -102,11 +106,11 @@ function HubPage({ hub }: { hub: RaceHub }) {
       </section>
       <section className="mx-auto max-w-7xl px-4 py-12">
         {races.length ? <RaceTable races={races} /> : <p className="text-muted">No races listed here right now. <Link href="/races" className="underline">See every UK race</Link>.</p>}
-        {hub.kind === "month" && monthKinds(races).length > 1 && (
+        {datedHub(hub) && monthKinds(races).length > 1 && (
           <div className="mt-12 grid gap-10 sm:grid-cols-2">
             {monthKinds(races).map(({ t, races: rs }) => (
               <div key={t.slug} id={t.slug}>
-                <h2 className="display text-2xl">{t.name} in {hub.name}</h2>
+                <h2 className="display text-2xl">{t.name} {hub.kind === "holiday" ? "at" : "in"} {hub.name}</h2>
                 <ul className="mt-3 border-t border-line">
                   {rs.map((r) => (
                     <li key={`${r.slug}-${r.date}`}>
@@ -186,8 +190,9 @@ export default async function RacePage({ params }: Props) {
 
   const faqs = [
     r.date && { q: `When is the ${r.name} ${year}?`, a: `The ${r.name} ${year} is on ${longDate(r.date)}, starting in ${r.place}. ${past ? "That race has now been run." : `That is ${c!.days >= 14 ? `${c!.weeks} weeks` : `${c!.days} day${c!.days === 1 ? "" : "s"}`} from today.`}` },
+    past && { q: `Where are the ${r.name} ${year} results?`, a: resultsFor(r).direct ? `On ${resultsFor(r).host}, linked at the top of this page. They can take a day or two to appear.` : `Check the race’s own website, linked at the top of this page. Organisers usually post results there, or link to their timing company, within a day or two.` },
     later.length > 0 && { q: `Does the ${r.name} run more than once a year?`, a: `Yes. After ${raceWhen(r)}, it is also on ${join(later.map((e) => longDate(e.date!)))}.` },
-    c && !festiveDay && { q: `When should I start training for the ${r.name}?`, a: `For a 12-week plan, start on ${shortDate(c.planStart, true)}. That makes week 12 your race week, ending with the race on ${raceWhen(r)}.` },
+    c && !past && !festiveDay && { q: `When should I start training for the ${r.name}?`, a: `For a 12-week plan, start on ${shortDate(c.planStart, true)}. That makes week 12 your race week, ending with the race on ${raceWhen(r)}.` },
     { q: `What distances does the ${r.name} have?`, a: `${r.distances.join(", ")}, starting in ${r.place}. Check the official site for start times, entry and any age limits.` },
     half && { q: "Can a beginner run a half marathon in 12 weeks?", a: "Yes, if you can already run for about 30 minutes without stopping (roughly 5 km at an easy pace) and can train four times a week. If you can’t run 5 km yet, spend 4 to 8 weeks building up to it first." },
     { q: `How do I enter the ${r.name}?`, a: `Through the organiser’s official website. Big races often sell out, so check entry opening dates early. ${SITE_NAME} isn’t connected to the event.` },
@@ -222,15 +227,22 @@ export default async function RacePage({ params }: Props) {
         <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end">
           <div>
             <p className="eyebrow text-accent">{r.distances.join(" · ")} · {r.place}</p>
-            <h1 className="display mt-3 text-4xl sm:text-6xl">{r.name}{year ? ` ${year}` : ""}{half ? ": your training countdown" : ""}</h1>
+            <h1 className="display mt-3 text-4xl sm:text-6xl">{r.name}{year ? ` ${year}` : ""}{past ? ": results" : half ? ": your training countdown" : ""}</h1>
             <p className="mt-4 max-w-2xl text-lg text-muted">
               {past
-                ? `This year’s race has been run. The organiser will publish the next date on the official site.`
+                ? `The race was run on ${raceWhen(r)}. The organiser will publish the next date on the official site.`
                 : c
                   ? `Race day is ${raceWhen(r)}. ${half ? `To follow a 12-week plan, week 1 starts on ${shortDate(c.planStart, true)}.` : "Here’s how long you have, and who can help you train for it."}`
                   : `The ${r.name} usually runs in ${raceWhen(r).replace("Usually ", "")}. The organiser hasn’t published the next date yet.`}
             </p>
           </div>
+          {past && (
+            <div className="border-t-2 border-ink pt-4">
+              <p className="eyebrow text-accent">Results</p>
+              <p className="mt-2 text-muted">{resultsFor(r).direct ? "The timing page for this race. Results can take a day or two to appear." : "Organisers usually post results on the race’s own website, or link to their timing company."}</p>
+              <a href={resultsFor(r).url} rel="noopener" target="_blank" className="btn mt-4">{resultsFor(r).direct ? `Results on ${resultsFor(r).host}` : "Go to the race website"}</a>
+            </div>
+          )}
           {c && !past && (
             <dl className="border-t-2 border-ink">
               <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
@@ -408,19 +420,20 @@ const nationOf = (r: Race) => CITIES.find((c) => c.slug === r.town)?.nation;
 function hubFaqs(hub: RaceHub, races: Race[]): { q: string; a: string }[] {
   if (races.length < 2) return [];
   const out: { q: string; a: string }[] = [];
+  const on = hub.kind === "holiday" ? "at" : "in";
   const first = races.find((r) => r.date) ?? races[0];
   const firstHalf = races.find((r) => r.date && hasHalf(r));
   const where = (r: Race) => `${r.name}, on ${r.date ? longDate(r.date) : raceWhen(r)} (${r.place})`;
-  if (hub.kind === "month") {
+  if (datedHub(hub)) {
     const parts = typeHubs()
       .map((t) => ({ t, k: races.filter(t.match).length }))
       .filter((x) => x.k)
       .map((x) => `${x.k} ${kindOf(x.t, x.k)}`);
-    out.push({ q: `What running races are there in ${hub.name}?`, a: `We list ${races.length} UK races in ${hub.name}${parts.length ? `, with ${join(parts)} (some races offer more than one distance)` : ""}. In date order: ${named(races, 8)}.` });
-    out.push({ q: `What is the first race in ${hub.name}?`, a: `${where(first)}.` });
+    out.push({ q: `What running races are there ${on} ${hub.name}?`, a: `We list ${races.length} UK races ${on} ${hub.name}${parts.length ? `, with ${join(parts)} (some races offer more than one distance)` : ""}. In date order: ${named(races, 8)}.` });
+    out.push({ q: `What is the first race ${on} ${hub.name}?`, a: `${where(first)}.` });
     if (firstHalf) {
       const c = countdown(firstHalf);
-      if (c && c.days > 0) out.push({ q: `When should I start training for a half marathon in ${hub.name}?`, a: `For a 12-week plan, start on ${longDate(c.planStart)} for the ${firstHalf.name} on ${longDate(firstHalf.date!)}. Later races that month give you up to a few more weeks.` });
+      if (c && c.days > 0) out.push({ q: `When should I start training for a half marathon ${on} ${hub.name}?`, a: `For a 12-week plan, start on ${longDate(c.planStart)} for the ${firstHalf.name} on ${longDate(firstHalf.date!)}. ${hub.kind === "month" ? "Later races that month give you up to a few more weeks." : "Good Friday is 26 March 2027 and Easter Monday is 29 March."}` });
     }
   } else if (hub.kind === "type") {
     const kind = kindOf(hub);

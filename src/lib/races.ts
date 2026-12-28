@@ -334,7 +334,7 @@ export function startingSoon(now = new Date(), within = 21): Race[] {
  * sitemap) while it has MIN_RACES_PER_HUB upcoming races, so none is a thin page. As the race list grows,
  * more month and nation pages switch on by themselves.
  */
-export type RaceHub = { slug: string; kind: "type" | "nation" | "county" | "month"; name: string; heading: string; match: (r: Race) => boolean };
+export type RaceHub = { slug: string; kind: "type" | "nation" | "county" | "month" | "holiday"; name: string; heading: string; match: (r: Race) => boolean };
 export const MIN_RACES_PER_HUB = 5;
 
 const isDist = (re: RegExp) => (r: Race) => r.distances.some((d) => re.test(d));
@@ -360,11 +360,17 @@ const MONTH_HUBS: RaceHub[] = [...new Set(RACES.flatMap(raceEditions).filter((r)
   const label = `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
   return { slug: `${MONTHS[Number(ym.slice(5, 7)) - 1].toLowerCase()}-${ym.slice(0, 4)}`, kind: "month", name: label, heading: `UK running races in ${label}`, match: (r: Race) => r.date?.slice(0, 7) === ym };
 });
-export const RACE_HUBS: RaceHub[] = [...TYPES, ...NATION_HUBS, ...COUNTY_HUBS, ...MONTH_HUBS];
+/** Long weekends people search by name. Good Friday to Easter Monday. */
+const HOLIDAY_HUBS: RaceHub[] = [
+  { slug: "easter-2027", name: "Easter 2027", from: "2027-03-26", to: "2027-03-29" },
+].map((h) => ({ slug: h.slug, kind: "holiday", name: h.name, heading: `UK running races at ${h.name}`, match: (r: Race) => !!r.date && r.date >= h.from && r.date <= h.to }));
+export const RACE_HUBS: RaceHub[] = [...TYPES, ...NATION_HUBS, ...COUNTY_HUBS, ...MONTH_HUBS, ...HOLIDAY_HUBS];
+/** Pages about a set of dates (a month or a long weekend) rather than a place or a distance. */
+export const datedHub = (h: RaceHub) => h.kind === "month" || h.kind === "holiday";
 export const getRaceHub = (slug: string) => RACE_HUBS.find((h) => h.slug === slug);
-/** Month pages look at every date of a race, so a monthly 10K shows in each month it runs. The rest show its next date. */
+/** Month and holiday pages look at every date of a race, so a monthly 10K shows in each month it runs. The rest show its next date. */
 export const hubRaces = (h: RaceHub, now = new Date()) =>
-  h.kind === "month"
+  datedHub(h)
     ? upcomingDates(now).filter(h.match)
     : upcomingRaces(now).filter(h.match);
 export const hubLive = (h: RaceHub, now = new Date()) => hubRaces(h, now).length >= MIN_RACES_PER_HUB;
@@ -384,3 +390,23 @@ const FESTIVE_DATES = new Set<string>(FESTIVE_DAYS.map((d) => d.date));
 export const festiveRaces = () =>
   RACES.filter((r) => r.date && FESTIVE_DATES.has(r.date)).sort((a, b) => a.date!.localeCompare(b.date!) || a.name.localeCompare(b.name));
 export const festiveRacesOver = (now = new Date()) => ukToday(now) > FESTIVE_DAYS[FESTIVE_DAYS.length - 1].date;
+
+/** The Saturday and Sunday people mean by "this weekend": today's weekend on a Saturday or Sunday, the next one otherwise. */
+export function weekendDates(now = new Date(), weeksOn = 0): { sat: string; sun: string } {
+  const today = day(ukToday(now));
+  const toSat = today.getUTCDay() === 0 ? -1 : 6 - today.getUTCDay();
+  const sat = new Date(today.getTime() + (toSat + 7 * weeksOn) * DAY);
+  return { sat: iso(sat), sun: iso(new Date(sat.getTime() + DAY)) };
+}
+
+/** Every race date from one day to another, both included. Includes dates already run, so "this weekend" stays whole on a Sunday. */
+export const racesBetween = (from: string, to: string) =>
+  RACES.flatMap(raceEditions).filter((r) => r.date && r.date >= from && r.date <= to).sort((a, b) => a.date!.localeCompare(b.date!) || a.name.localeCompare(b.name));
+
+/** How long after race day a finished race's page stays in Google, for people looking for results. */
+export const RESULTS_DAYS = 28;
+/** Races run in the last few weeks, newest first. */
+export function recentRaces(now = new Date(), days = RESULTS_DAYS): Race[] {
+  const today = day(ukToday(now));
+  return racesBetween(iso(new Date(today.getTime() - days * DAY)), iso(new Date(today.getTime() - DAY))).reverse();
+}
