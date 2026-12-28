@@ -109,7 +109,7 @@ export default async function JanuaryFitnessPage() {
               </p>
               <div className="mt-5 flex flex-col gap-2 text-sm">
                 <Link href="/new-years-day-parkruns" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">New Year’s Day parkruns</Link>
-                <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">Boxing Day and New Year’s Day races</Link>
+                <Link href="/new-years-day-races" className="font-semibold underline decoration-line underline-offset-4 hover:text-accent">New Year’s Eve and New Year’s Day races</Link>
               </div>
             </div>
           )}

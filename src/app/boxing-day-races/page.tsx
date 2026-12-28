@@ -14,10 +14,10 @@ export const revalidate = 21600;
 const townOf = (r: Race) => CITIES.find((c) => c.slug === r.town);
 
 export async function generateMetadata(): Promise<Metadata> {
-  const n = festiveRaces().length;
+  const n = festiveRaces().filter((r) => r.date === "2026-12-26").length;
   return {
-    title: `Boxing Day races 2026 near me: ${n} UK runs, plus New Year's Day`,
-    description: `${n} UK races on Boxing Day, New Year's Eve and New Year's Day 2027, from Santa-hat 5Ks to fell races, each with the date checked on the organiser's own site and local trainers nearby.`,
+    title: `Boxing Day races 2026: the ${n} UK runs on 26 December`,
+    description: `${n} UK races on Boxing Day 2026, from Santa-hat 5Ks to fell races, each linked to the organiser's own site, plus the New Year's Eve and New Year's Day races still to come.`,
     alternates: { canonical: "/boxing-day-races" },
     openGraph: { title: `Boxing Day and New Year's Day races | ${SITE_NAME}`, url: "/boxing-day-races", images: [{ url: "/articles/christmas-gifts-for-people-who-train.jpg", width: 1800, height: 1125 }] },
   };
@@ -98,6 +98,11 @@ export default function BoxingDayRacesPage() {
                 {all.length} UK races to run off the turkey or start the year on your feet: club 5Ks, seafront pudding runs, a midnight 10K and a few properly muddy fell races.
                 We checked every date on the organiser’s own site, and each one links to the trainers we list nearby.
               </p>
+              {!over && (
+                <p className="mt-4 max-w-2xl border-l-4 border-accent pl-4 text-sm">
+                  Looking for the next one? <Link href="/new-years-day-races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">New Year’s Eve and New Year’s Day races, and which still have places</Link>.
+                </p>
+              )}
               {over && (
                 <p className="mt-4 max-w-2xl border-l-4 border-accent pl-4 text-sm">
                   These were the 2026 to 2027 festive races. For what’s coming up next, <Link href="/races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">see every UK race we list</Link>.

@@ -105,7 +105,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/hyrox" className="text-paper/70 hover:text-paper">HYROX UK</Link>
               <Link href="/christmas-parkruns" className="text-paper/70 hover:text-paper">Christmas parkruns</Link>
               <Link href="/new-years-day-parkruns" className="text-paper/70 hover:text-paper">New Year’s Day parkruns</Link>
-              <Link href="/boxing-day-races" className="text-paper/70 hover:text-paper">Boxing Day races</Link>
+              <Link href="/new-years-day-races" className="text-paper/70 hover:text-paper">New Year’s Day races</Link>
               <Link href="/january-fitness" className="text-paper/70 hover:text-paper">January fitness near you</Link>
               <Link href="/articles" className="text-paper/70 hover:text-paper">Articles</Link>
               <Link href="/match" className="text-paper/70 hover:text-paper">Find your training match</Link>

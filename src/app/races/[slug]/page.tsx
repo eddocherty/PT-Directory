@@ -275,7 +275,7 @@ export default async function RacePage({ params }: Props) {
               Every UK race we’ve checked for Boxing Day, New Year’s Eve and New Year’s Day, with the trainers we list near each one.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <Link href="/boxing-day-races" className="btn">Boxing Day and New Year’s Day races</Link>
+              {festiveDay.date === "2026-12-26" ? <Link href="/boxing-day-races" className="btn">Boxing Day races</Link> : <Link href="/new-years-day-races" className="btn">New Year’s Eve and New Year’s Day races</Link>}
               <Link href="/january-fitness" className="btn-dark">January fitness near you</Link>
             </div>
           </div>
