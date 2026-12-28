@@ -273,7 +273,7 @@ export default async function JanuaryTownPage({ params }: Props) {
               )}
               {!newYearPast && (
                 <>
-                  {" "}or <Link href="/boxing-day-races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">Boxing Day and New Year’s Day races</Link>
+                  {" "}or <Link href="/new-years-day-races" className="font-semibold underline decoration-line underline-offset-2 hover:text-accent">New Year’s Eve and New Year’s Day races</Link>
                 </>
               )}
             </p>
